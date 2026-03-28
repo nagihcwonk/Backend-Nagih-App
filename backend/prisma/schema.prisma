@@ -1,0 +1,136 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id              BigInt           @id @default(autoincrement())
+  user_uuid       String        @unique @default(uuid())
+  firebase_uid    String?       @unique
+  email           String        @unique
+  password        String
+  name            String
+  is_on_boarded   Boolean       @default(false)
+  provider        String?
+  created_by      BigInt?
+  updated_by      BigInt?
+  deleted_by      BigInt?
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  deleted_at      DateTime?
+
+  sessionsCreated Session[] @relation("SessionCreatedBy")
+  sessionsUpdated Session[] @relation("SessionUpdatedBy")
+  sessionsDeleted Session[] @relation("SessionDeletedBy")
+
+  onBoardingsCreated Onboarding[] @relation("OnboardingCreatedBy")
+  onBoardingsUpdated Onboarding[] @relation("OnboardingUpdatedBy")
+  onBoardingsDeleted Onboarding[] @relation("OnboardingDeletedBy")
+
+  tastePalettesCreated TastePalette[] @relation("TastePaletteCreatedBy")
+  tastePalettesUpdated TastePalette[] @relation("TastePaletteUpdatedBy")
+  tastePalettesDeleted TastePalette[] @relation("TastePaletteDeletedBy")
+
+  sessions      Session[]
+  tastePalette  TastePalette?
+  onboarding    Onboarding?
+
+  @@map("users")
+}
+
+model Session {
+  id              BigInt        @id @default(autoincrement())
+  session_uuid    String        @unique @default(uuid())
+  token           String        @unique
+  user_id         BigInt
+  expires_at      DateTime
+
+  created_by      BigInt?
+  updated_by      BigInt?
+  deleted_by      BigInt?
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+  deleted_at      DateTime?
+
+  createdBy User? @relation("SessionCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("SessionUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("SessionDeletedBy", fields: [deleted_by], references: [id])
+
+  user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Onboarding {
+  id                 BigInt       @id @default(autoincrement())
+  onboarding_uuid    String       @unique @default(uuid())
+  user_id            BigInt       @unique
+  answers            Json          // simpan array jawaban 10 pertanyaan
+  completed          Boolean      @default(false)
+
+  created_by         BigInt?
+  updated_by         BigInt?
+  deleted_by         BigInt?
+  created_at         DateTime      @default(now())
+  updated_at         DateTime      @updatedAt
+  deleted_at         DateTime?
+
+  createdBy User? @relation("OnboardingCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("OnboardingUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("OnboardingDeletedBy", fields: [deleted_by], references: [id])
+
+  user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("on_boardings")
+}
+
+model TastePalette {
+  id                      BigInt        @id @default(autoincrement())
+  taste_palette_uuid      String        @unique @default(uuid())
+  user_id                 BigInt        @unique
+
+  // Dimensi Rasa (0-10)
+  spicy                   Float         @default(0)
+  savory                  Float         @default(0)
+  bear_fruit              Float         @default(0)
+  sweet                   Float         @default(0)
+  strong_odor_tolerance   Float         @default(0)
+
+  // Tipe Selera
+  taste_type              Json     // ["Gurih", "Pedas", "Bold"]
+  
+  // Insight dari AI
+  precision_eater         String?       @db.Text
+  comfort_seeker          String?       @db.Text
+  social_risk_taker       String?       @db.Text
+
+  // Top 10 Rekomendasi Jajanan
+  snack_recommendations   Json     // array of { rank, name, tags }
+
+  // Summary AI
+  summary_ai              String?       @db.Text
+
+  created_by              BigInt?
+  updated_by              BigInt?
+  deleted_by              BigInt?
+  created_at              DateTime      @default(now())
+  updated_at              DateTime      @updatedAt
+  deleted_at              DateTime?
+
+  createdBy User? @relation("TastePaletteCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("TastePaletteUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("TastePaletteDeletedBy", fields: [deleted_by], references: [id])
+
+  user                User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("taste_palettes")
+}
