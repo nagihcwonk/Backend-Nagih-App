@@ -1,0 +1,78 @@
+import {
+  Controller, Get, Post, Put, Delete,
+  Param, Body, UseGuards,
+  UseInterceptors, UploadedFile,
+  Query
+} from '@nestjs/common'
+import { FileInterceptor } from '@nestjs/platform-express'
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger'
+import { diskStorage } from 'multer'
+import { extname } from 'path'
+import { mkdirSync } from 'fs'
+import { RestaurantService } from './restaurant.service'
+import { CreateRestaurantDto, UpdateRestaurantDto } from './dto/restaurant.dto'
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
+import { QueryRestaurantDto } from './dto/query-restaurant.dto'
+
+const storage = diskStorage({
+  destination: (_, __, cb) => {
+    const uploadPath = './uploads/restaurant'
+    mkdirSync(uploadPath, { recursive: true })
+    cb(null, uploadPath)
+  },
+  filename: (_, file, cb) => {
+    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
+    cb(null, `${uniqueSuffix}${extname(file.originalname)}`)
+  },
+})
+
+@ApiTags('Restaurant')
+@ApiBearerAuth('JWT-auth')
+@UseGuards(JwtAuthGuard)
+@Controller('restaurants')
+export class RestaurantController {
+  constructor(private readonly restaurantService: RestaurantService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Get semua restoran' })
+  findAll(@Query() query: QueryRestaurantDto) {
+    return this.restaurantService.findAll(query)
+  }
+
+  @Get(':uuid')
+  @ApiOperation({ summary: 'Get detail restoran by UUID' })
+  findOne(@Param('uuid') uuid: string) {
+    return this.restaurantService.findOne(uuid)
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Tambah restoran baru' })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('image', { storage }))
+  create(
+    @Body() dto: CreateRestaurantDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    const imageUrl = file ? `/uploads/restaurant/${file.filename}` : undefined
+    return this.restaurantService.create(dto, imageUrl)
+  }
+
+  @Put(':uuid')
+  @ApiOperation({ summary: 'Update restoran' })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('image', { storage }))
+  update(
+    @Param('uuid') uuid: string,
+    @Body() dto: UpdateRestaurantDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    const imageUrl = file ? `/uploads/restaurant/${file.filename}` : undefined
+    return this.restaurantService.update(uuid, dto, imageUrl)
+  }
+
+  @Delete(':uuid')
+  @ApiOperation({ summary: 'Hapus restoran (soft delete)' })
+  remove(@Param('uuid') uuid: string) {
+    return this.restaurantService.remove(uuid)
+  }
+}

@@ -21,6 +21,8 @@ model User {
   name            String
   is_on_boarded   Boolean       @default(false)
   provider        String?
+  refreshToken    String?   @db.Text
+  status          String    @default("active")
   created_by      BigInt?
   updated_by      BigInt?
   deleted_by      BigInt?
@@ -39,6 +41,18 @@ model User {
   tastePalettesCreated TastePalette[] @relation("TastePaletteCreatedBy")
   tastePalettesUpdated TastePalette[] @relation("TastePaletteUpdatedBy")
   tastePalettesDeleted TastePalette[] @relation("TastePaletteDeletedBy")
+
+  restaurantCreated Restaurant[] @relation("RestaurantCreatedBy")
+  restaurantUpdated Restaurant[] @relation("RestaurantUpdatedBy")
+  restaurantDeleted Restaurant[] @relation("RestaurantDeletedBy")
+
+  eatOutCreated EatOut[] @relation("EatOutCreatedBy")
+  eatOutUpdated EatOut[] @relation("EatOutUpdatedBy")
+  eatOutDeleted EatOut[] @relation("EatOutDeletedBy")
+
+  eatOutRestaurantCreated EatOutRestaurant[] @relation("EatOutRestaurantCreatedBy")
+  eatOutRestaurantUpdated EatOutRestaurant[] @relation("EatOutRestaurantUpdatedBy")
+  eatOutRestaurantDeleted EatOutRestaurant[] @relation("EatOutRestaurantDeletedBy")
 
   sessions      Session[]
   tastePalette  TastePalette?
@@ -133,4 +147,91 @@ model TastePalette {
   user                User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("taste_palettes")
+}
+
+model Restaurant {
+  id                    BigInt    @id @default(autoincrement())
+  restaurant_uuid       String    @unique @default(uuid())
+  name                  String
+  address               String
+  open_hours            String
+  lat                   Float
+  long                  Float
+  image_url             String?
+
+  created_by            BigInt?
+  updated_by            BigInt?
+  deleted_by            BigInt?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+  deleted_at            DateTime?
+
+  createdBy User? @relation("RestaurantCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("RestaurantUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("RestaurantDeletedBy", fields: [deleted_by], references: [id])
+
+  eatOuts EatOutRestaurant[]
+
+  @@map("restaurants")
+}
+
+model EatOut {
+  id                    BigInt    @id @default(autoincrement())
+  eat_out_uuid          String    @unique @default(uuid())
+  title                 String
+  title_friendly        String
+  description           String?
+  category              String
+  type_mood             String
+  price                 Int
+  rating                Float     @default(0)
+  image_url             String?
+
+  is_halal              Boolean   @default(true)
+  is_near               Boolean   @default(false)
+  is_top_rating         Boolean   @default(false)
+
+  score_pedas           Float     @default(0)
+  score_gurih           Float     @default(0)
+  score_berkuah         Float     @default(0)
+  score_manis           Float     @default(0)
+  score_toleransi_aroma Float     @default(0)
+
+  created_by            BigInt?
+  updated_by            BigInt?
+  deleted_by            BigInt?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+  deleted_at            DateTime?
+
+  createdBy User? @relation("EatOutCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("EatOutUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("EatOutDeletedBy", fields: [deleted_by], references: [id])
+
+  restaurants EatOutRestaurant[]
+
+  @@map("eat_outs")
+}
+
+model EatOutRestaurant {
+  id              BigInt    @id @default(autoincrement())
+  eat_out_id      BigInt
+  restaurant_id   BigInt
+
+  eatOut       EatOut     @relation(fields: [eat_out_id], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurant_id], references: [id], onDelete: Cascade)
+
+  created_by    BigInt?
+  updated_by    BigInt?
+  deleted_by    BigInt?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  deleted_at    DateTime?
+
+  createdBy User? @relation("EatOutRestaurantCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("EatOutRestaurantUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("EatOutRestaurantDeletedBy", fields: [deleted_by], references: [id])
+
+  @@unique([eat_out_id, restaurant_id])
+  @@map("eat_out_restaurants")
 }

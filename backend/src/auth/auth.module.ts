@@ -1,25 +1,21 @@
-import { Module } from '@nestjs/common';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { PassportModule } from '@nestjs/passport';
-import { JwtModule } from '@nestjs/jwt';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { JwtStrategy } from './jwt.strategy';
+import { Module } from '@nestjs/common'
+import { JwtModule } from '@nestjs/jwt'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+import { AuthService } from './auth.service'
+import { AuthController } from './auth.controller'
+import { JwtStrategy } from '@/common/strategies/jwt.strategy'
+import { RefreshTokenStrategy } from '@/common/strategies/refresh-token.strategy'
+import { FirebaseModule } from '@/firebase/firebase.module'
 
 @Module({
-  imports: [
-    PassportModule,
-    JwtModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.get('JWT_SECRET'),
-        signOptions: { expiresIn: '7d' },
-      }),
+  imports: [JwtModule.registerAsync({
+    useFactory: (config: ConfigService) => ({
+      secret: config.get('JWT_SECRET'),
+      signOptions: { expiresIn: '7d' },
     }),
-  ],
-  providers: [AuthService, JwtStrategy],
+    inject: [ConfigService],
+  }), FirebaseModule],
   controllers: [AuthController],
-  exports: [JwtModule],
+  providers: [AuthService, JwtStrategy, RefreshTokenStrategy],
 })
 export class AuthModule {}

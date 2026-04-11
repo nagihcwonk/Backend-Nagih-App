@@ -54,7 +54,10 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Onboarding: 'Onboarding',
-  TastePalette: 'TastePalette'
+  TastePalette: 'TastePalette',
+  Restaurant: 'Restaurant',
+  EatOut: 'EatOut',
+  EatOutRestaurant: 'EatOutRestaurant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -82,6 +85,8 @@ export const UserScalarFieldEnum = {
   name: 'name',
   is_on_boarded: 'is_on_boarded',
   provider: 'provider',
+  refreshToken: 'refreshToken',
+  status: 'status',
   created_by: 'created_by',
   updated_by: 'updated_by',
   deleted_by: 'deleted_by',
@@ -153,6 +158,71 @@ export const TastePaletteScalarFieldEnum = {
 export type TastePaletteScalarFieldEnum = (typeof TastePaletteScalarFieldEnum)[keyof typeof TastePaletteScalarFieldEnum]
 
 
+export const RestaurantScalarFieldEnum = {
+  id: 'id',
+  restaurant_uuid: 'restaurant_uuid',
+  name: 'name',
+  address: 'address',
+  open_hours: 'open_hours',
+  lat: 'lat',
+  long: 'long',
+  image_url: 'image_url',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type RestaurantScalarFieldEnum = (typeof RestaurantScalarFieldEnum)[keyof typeof RestaurantScalarFieldEnum]
+
+
+export const EatOutScalarFieldEnum = {
+  id: 'id',
+  eat_out_uuid: 'eat_out_uuid',
+  title: 'title',
+  title_friendly: 'title_friendly',
+  description: 'description',
+  category: 'category',
+  type_mood: 'type_mood',
+  price: 'price',
+  rating: 'rating',
+  image_url: 'image_url',
+  is_halal: 'is_halal',
+  is_near: 'is_near',
+  is_top_rating: 'is_top_rating',
+  score_pedas: 'score_pedas',
+  score_gurih: 'score_gurih',
+  score_berkuah: 'score_berkuah',
+  score_manis: 'score_manis',
+  score_toleransi_aroma: 'score_toleransi_aroma',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type EatOutScalarFieldEnum = (typeof EatOutScalarFieldEnum)[keyof typeof EatOutScalarFieldEnum]
+
+
+export const EatOutRestaurantScalarFieldEnum = {
+  id: 'id',
+  eat_out_id: 'eat_out_id',
+  restaurant_id: 'restaurant_id',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type EatOutRestaurantScalarFieldEnum = (typeof EatOutRestaurantScalarFieldEnum)[keyof typeof EatOutRestaurantScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -182,7 +252,9 @@ export const UserOrderByRelevanceFieldEnum = {
   email: 'email',
   password: 'password',
   name: 'name',
-  provider: 'provider'
+  provider: 'provider',
+  refreshToken: 'refreshToken',
+  status: 'status'
 } as const
 
 export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
@@ -229,4 +301,28 @@ export const TastePaletteOrderByRelevanceFieldEnum = {
 } as const
 
 export type TastePaletteOrderByRelevanceFieldEnum = (typeof TastePaletteOrderByRelevanceFieldEnum)[keyof typeof TastePaletteOrderByRelevanceFieldEnum]
+
+
+export const RestaurantOrderByRelevanceFieldEnum = {
+  restaurant_uuid: 'restaurant_uuid',
+  name: 'name',
+  address: 'address',
+  open_hours: 'open_hours',
+  image_url: 'image_url'
+} as const
+
+export type RestaurantOrderByRelevanceFieldEnum = (typeof RestaurantOrderByRelevanceFieldEnum)[keyof typeof RestaurantOrderByRelevanceFieldEnum]
+
+
+export const EatOutOrderByRelevanceFieldEnum = {
+  eat_out_uuid: 'eat_out_uuid',
+  title: 'title',
+  title_friendly: 'title_friendly',
+  description: 'description',
+  category: 'category',
+  type_mood: 'type_mood',
+  image_url: 'image_url'
+} as const
+
+export type EatOutOrderByRelevanceFieldEnum = (typeof EatOutOrderByRelevanceFieldEnum)[keyof typeof EatOutOrderByRelevanceFieldEnum]
 

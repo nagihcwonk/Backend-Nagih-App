@@ -19,6 +19,7 @@ export class ResponseInterceptor implements NestInterceptor {
         status: statusCode,
         message: data?.message ?? 'Success',
         data: data?.data ?? data ?? null,
+        meta: data?.meta ?? null,
       })),
     );
   }

@@ -387,7 +387,10 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Onboarding: 'Onboarding',
-  TastePalette: 'TastePalette'
+  TastePalette: 'TastePalette',
+  Restaurant: 'Restaurant',
+  EatOut: 'EatOut',
+  EatOutRestaurant: 'EatOutRestaurant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -403,7 +406,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "onboarding" | "tastePalette"
+    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -671,6 +674,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Restaurant: {
+      payload: Prisma.$RestaurantPayload<ExtArgs>
+      fields: Prisma.RestaurantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RestaurantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RestaurantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload>
+        }
+        findFirst: {
+          args: Prisma.RestaurantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RestaurantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload>
+        }
+        findMany: {
+          args: Prisma.RestaurantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload>[]
+        }
+        create: {
+          args: Prisma.RestaurantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload>
+        }
+        createMany: {
+          args: Prisma.RestaurantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.RestaurantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload>
+        }
+        update: {
+          args: Prisma.RestaurantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload>
+        }
+        deleteMany: {
+          args: Prisma.RestaurantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RestaurantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.RestaurantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantPayload>
+        }
+        aggregate: {
+          args: Prisma.RestaurantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRestaurant>
+        }
+        groupBy: {
+          args: Prisma.RestaurantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RestaurantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantCountAggregateOutputType> | number
+        }
+      }
+    }
+    EatOut: {
+      payload: Prisma.$EatOutPayload<ExtArgs>
+      fields: Prisma.EatOutFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EatOutFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EatOutFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload>
+        }
+        findFirst: {
+          args: Prisma.EatOutFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EatOutFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload>
+        }
+        findMany: {
+          args: Prisma.EatOutFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload>[]
+        }
+        create: {
+          args: Prisma.EatOutCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload>
+        }
+        createMany: {
+          args: Prisma.EatOutCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.EatOutDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload>
+        }
+        update: {
+          args: Prisma.EatOutUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload>
+        }
+        deleteMany: {
+          args: Prisma.EatOutDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EatOutUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.EatOutUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutPayload>
+        }
+        aggregate: {
+          args: Prisma.EatOutAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEatOut>
+        }
+        groupBy: {
+          args: Prisma.EatOutGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EatOutCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutCountAggregateOutputType> | number
+        }
+      }
+    }
+    EatOutRestaurant: {
+      payload: Prisma.$EatOutRestaurantPayload<ExtArgs>
+      fields: Prisma.EatOutRestaurantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EatOutRestaurantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EatOutRestaurantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload>
+        }
+        findFirst: {
+          args: Prisma.EatOutRestaurantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EatOutRestaurantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload>
+        }
+        findMany: {
+          args: Prisma.EatOutRestaurantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload>[]
+        }
+        create: {
+          args: Prisma.EatOutRestaurantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload>
+        }
+        createMany: {
+          args: Prisma.EatOutRestaurantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.EatOutRestaurantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload>
+        }
+        update: {
+          args: Prisma.EatOutRestaurantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload>
+        }
+        deleteMany: {
+          args: Prisma.EatOutRestaurantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EatOutRestaurantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.EatOutRestaurantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutRestaurantPayload>
+        }
+        aggregate: {
+          args: Prisma.EatOutRestaurantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEatOutRestaurant>
+        }
+        groupBy: {
+          args: Prisma.EatOutRestaurantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutRestaurantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EatOutRestaurantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutRestaurantCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -719,6 +920,8 @@ export const UserScalarFieldEnum = {
   name: 'name',
   is_on_boarded: 'is_on_boarded',
   provider: 'provider',
+  refreshToken: 'refreshToken',
+  status: 'status',
   created_by: 'created_by',
   updated_by: 'updated_by',
   deleted_by: 'deleted_by',
@@ -790,6 +993,71 @@ export const TastePaletteScalarFieldEnum = {
 export type TastePaletteScalarFieldEnum = (typeof TastePaletteScalarFieldEnum)[keyof typeof TastePaletteScalarFieldEnum]
 
 
+export const RestaurantScalarFieldEnum = {
+  id: 'id',
+  restaurant_uuid: 'restaurant_uuid',
+  name: 'name',
+  address: 'address',
+  open_hours: 'open_hours',
+  lat: 'lat',
+  long: 'long',
+  image_url: 'image_url',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type RestaurantScalarFieldEnum = (typeof RestaurantScalarFieldEnum)[keyof typeof RestaurantScalarFieldEnum]
+
+
+export const EatOutScalarFieldEnum = {
+  id: 'id',
+  eat_out_uuid: 'eat_out_uuid',
+  title: 'title',
+  title_friendly: 'title_friendly',
+  description: 'description',
+  category: 'category',
+  type_mood: 'type_mood',
+  price: 'price',
+  rating: 'rating',
+  image_url: 'image_url',
+  is_halal: 'is_halal',
+  is_near: 'is_near',
+  is_top_rating: 'is_top_rating',
+  score_pedas: 'score_pedas',
+  score_gurih: 'score_gurih',
+  score_berkuah: 'score_berkuah',
+  score_manis: 'score_manis',
+  score_toleransi_aroma: 'score_toleransi_aroma',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type EatOutScalarFieldEnum = (typeof EatOutScalarFieldEnum)[keyof typeof EatOutScalarFieldEnum]
+
+
+export const EatOutRestaurantScalarFieldEnum = {
+  id: 'id',
+  eat_out_id: 'eat_out_id',
+  restaurant_id: 'restaurant_id',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type EatOutRestaurantScalarFieldEnum = (typeof EatOutRestaurantScalarFieldEnum)[keyof typeof EatOutRestaurantScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -819,7 +1087,9 @@ export const UserOrderByRelevanceFieldEnum = {
   email: 'email',
   password: 'password',
   name: 'name',
-  provider: 'provider'
+  provider: 'provider',
+  refreshToken: 'refreshToken',
+  status: 'status'
 } as const
 
 export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
@@ -866,6 +1136,30 @@ export const TastePaletteOrderByRelevanceFieldEnum = {
 } as const
 
 export type TastePaletteOrderByRelevanceFieldEnum = (typeof TastePaletteOrderByRelevanceFieldEnum)[keyof typeof TastePaletteOrderByRelevanceFieldEnum]
+
+
+export const RestaurantOrderByRelevanceFieldEnum = {
+  restaurant_uuid: 'restaurant_uuid',
+  name: 'name',
+  address: 'address',
+  open_hours: 'open_hours',
+  image_url: 'image_url'
+} as const
+
+export type RestaurantOrderByRelevanceFieldEnum = (typeof RestaurantOrderByRelevanceFieldEnum)[keyof typeof RestaurantOrderByRelevanceFieldEnum]
+
+
+export const EatOutOrderByRelevanceFieldEnum = {
+  eat_out_uuid: 'eat_out_uuid',
+  title: 'title',
+  title_friendly: 'title_friendly',
+  description: 'description',
+  category: 'category',
+  type_mood: 'type_mood',
+  image_url: 'image_url'
+} as const
+
+export type EatOutOrderByRelevanceFieldEnum = (typeof EatOutOrderByRelevanceFieldEnum)[keyof typeof EatOutOrderByRelevanceFieldEnum]
 
 
 
@@ -1028,6 +1322,9 @@ export type GlobalOmitConfig = {
   session?: Prisma.SessionOmit
   onboarding?: Prisma.OnboardingOmit
   tastePalette?: Prisma.TastePaletteOmit
+  restaurant?: Prisma.RestaurantOmit
+  eatOut?: Prisma.EatOutOmit
+  eatOutRestaurant?: Prisma.EatOutRestaurantOmit
 }
 
 /* Types for Logging */

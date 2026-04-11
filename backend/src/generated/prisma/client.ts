@@ -59,3 +59,18 @@ export type Onboarding = Prisma.OnboardingModel
  * 
  */
 export type TastePalette = Prisma.TastePaletteModel
+/**
+ * Model Restaurant
+ * 
+ */
+export type Restaurant = Prisma.RestaurantModel
+/**
+ * Model EatOut
+ * 
+ */
+export type EatOut = Prisma.EatOutModel
+/**
+ * Model EatOutRestaurant
+ * 
+ */
+export type EatOutRestaurant = Prisma.EatOutRestaurantModel
