@@ -25,7 +25,7 @@ const fields: AuthFormField[] = [{
   type: 'password',
   placeholder: 'Enter your password',
   required: true,
-  defaultValue: 'password123'
+  defaultValue: 'admin123'
 }]
 
 const schema = z.object({
