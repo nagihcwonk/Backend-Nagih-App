@@ -24,6 +24,11 @@ export class CreateRestaurantDto {
   @Type(() => Number)
   @IsNumber()
   long: number
+
+  @ApiPropertyOptional({ example: 'https://maps.app.goo.gl/xxx' })
+  @IsOptional()
+  @IsString()
+  google_maps_url?: string
 }
 
 export class UpdateRestaurantDto extends PartialType(CreateRestaurantDto) {}

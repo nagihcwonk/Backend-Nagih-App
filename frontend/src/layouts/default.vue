@@ -36,17 +36,19 @@ const groups = computed(() => [{
   id: 'links',
   label: 'Go to',
   items: links.value.flat()
-}, {
-  id: 'code',
-  label: 'Code',
-  items: [{
-    id: 'source',
-    label: 'View page source',
-    icon: 'simple-icons:github',
-    to: `https://github.com/nuxt-ui-templates/dashboard-vue/blob/main/src/pages${route.path === '/' ? '/index' : route.path}.vue`,
-    target: '_blank'
-  }]
-}])
+}, 
+// {
+//   id: 'code',
+//   label: 'Code',
+//   items: [{
+//     id: 'source',
+//     label: 'View page source',
+//     icon: 'simple-icons:github',
+//     to: `https://github.com/nuxt-ui-templates/dashboard-vue/blob/main/src/pages${route.path === '/' ? '/index' : route.path}.vue`,
+//     target: '_blank'
+//   }]
+// }
+])
 
 const cookie = useStorage('cookie-consent', 'pending')
 if (cookie.value !== 'accepted') {

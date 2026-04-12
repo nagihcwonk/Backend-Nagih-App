@@ -9,6 +9,7 @@ export interface Restaurant {
   open_hours: string
   lat: number
   long: number
+  google_maps_url?: string
   image_url?: string
   created_at: string
 }
@@ -26,6 +27,7 @@ export interface CreateRestaurantPayload {
   open_hours: string
   lat: number
   long: number
+  google_maps_url?: string
   image?: File | null
 }
 
@@ -34,7 +36,9 @@ const buildFormData = (payload: CreateRestaurantPayload): FormData => {
   const { image, ...rest } = payload
 
   Object.entries(rest).forEach(([key, value]) => {
-    formData.append(key, String(value))
+    if (value !== undefined && value !== null && value !== '') {
+      formData.append(key, String(value))
+    }
   })
 
   if (image) formData.append('image', image)

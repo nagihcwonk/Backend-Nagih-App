@@ -123,6 +123,21 @@ const columns: TableColumn<Restaurant>[] = [
       ])
   },
   {
+  accessorKey: 'google_maps_url',
+    header: 'Google Maps',
+    cell: ({ row }) =>
+      row.original.google_maps_url
+        ? h('a', {
+            href: row.original.google_maps_url,
+            target: '_blank',
+            class: 'flex items-center gap-1 text-primary hover:underline text-sm'
+          }, [
+            h('span', { class: 'i-lucide-map-pin size-3.5' }),
+            h('span', 'Buka Maps')
+          ])
+        : h('span', { class: 'text-muted text-sm' }, '-')
+  },
+  {
     accessorKey: 'lat',
     header: 'Koordinat',
     cell: ({ row }) =>
@@ -152,7 +167,7 @@ const columns: TableColumn<Restaurant>[] = [
           <UDashboardSidebarCollapse />
         </template>
         <template #right>
-          <UButton label="+ Restoran" color="primary" icon="i-lucide-plus" to="/restaurant/create" />
+          <UButton label="Restoran" color="primary" icon="i-lucide-plus" to="/restaurant/create" />
         </template>
       </UDashboardNavbar>
     </template>

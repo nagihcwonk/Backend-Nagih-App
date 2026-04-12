@@ -24,6 +24,7 @@ const schema = z.object({
   open_hours: z.string().min(1, 'Wajib diisi'),
   lat:        z.number(),
   long:       z.number(),
+  google_maps_url: z.string().url('URL tidak valid').optional().or(z.literal('')),
 })
 
 type Schema = z.output<typeof schema>
@@ -34,6 +35,7 @@ const defaultState = (): Schema => ({
   open_hours: '',
   lat:        0,
   long:       0,
+  google_maps_url: '',
 })
 
 const state         = reactive<Schema>(defaultState())
@@ -58,6 +60,7 @@ onMounted(async () => {
       state.open_hours = restaurant.open_hours
       state.lat        = restaurant.lat
       state.long       = restaurant.long
+      state.google_maps_url = restaurant.google_maps_url ?? ''
       existingImage.value = restaurant.image_url
         ? `${baseUrl}${restaurant.image_url}`
         : null
@@ -73,6 +76,7 @@ const onReset = () => {
   state.open_hours = ''
   state.lat        = 0
   state.long       = 0
+  state.google_maps_url = ''
   imageFile.value     = null
   existingImage.value = null
 }
@@ -146,6 +150,15 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
             v-model="state.open_hours"
             placeholder="07:00-21:00"
             icon="i-lucide-clock"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UFormField label="Link Google Maps" name="google_maps_url" hint="Opsional">
+          <UInput
+            v-model="state.google_maps_url"
+            placeholder="https://maps.app.goo.gl/xxx"
+            icon="i-lucide-map"
             class="w-full"
           />
         </UFormField>

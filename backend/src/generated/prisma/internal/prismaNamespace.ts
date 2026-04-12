@@ -1002,6 +1002,7 @@ export const RestaurantScalarFieldEnum = {
   lat: 'lat',
   long: 'long',
   image_url: 'image_url',
+  google_maps_url: 'google_maps_url',
   created_by: 'created_by',
   updated_by: 'updated_by',
   deleted_by: 'deleted_by',
@@ -1143,7 +1144,8 @@ export const RestaurantOrderByRelevanceFieldEnum = {
   name: 'name',
   address: 'address',
   open_hours: 'open_hours',
-  image_url: 'image_url'
+  image_url: 'image_url',
+  google_maps_url: 'google_maps_url'
 } as const
 
 export type RestaurantOrderByRelevanceFieldEnum = (typeof RestaurantOrderByRelevanceFieldEnum)[keyof typeof RestaurantOrderByRelevanceFieldEnum]

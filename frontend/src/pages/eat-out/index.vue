@@ -174,7 +174,7 @@ const columns: TableColumn<EatOut>[] = [
           <UDashboardSidebarCollapse />
         </template>
         <template #right>
-          <UButton label="+ Eat Out" color="primary" icon="i-lucide-plus" to="/eat-out/create" />
+          <UButton label="Eat Out" color="primary" icon="i-lucide-plus" to="/eat-out/create" />
         </template>
       </UDashboardNavbar>
     </template>

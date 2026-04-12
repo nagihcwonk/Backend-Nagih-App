@@ -158,6 +158,7 @@ model Restaurant {
   lat                   Float
   long                  Float
   image_url             String?
+  google_maps_url       String?
 
   created_by            BigInt?
   updated_by            BigInt?
