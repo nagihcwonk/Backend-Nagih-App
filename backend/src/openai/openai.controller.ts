@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { OpenaiService } from './openai.service';
 import { ChatDto, ChatHistoryDto } from './dto/chat.dto';
+import { GenerateImageDto } from './dto/generate-image.dto';
 
 @ApiTags('AI')
 @Controller('ai')
@@ -50,5 +51,31 @@ export class OpenaiController {
 
     res.write('data: [DONE]\n\n');
     res.end();
+  }
+
+  @Post('generate-image')
+  @ApiOperation({
+    summary: 'Generate gambar menggunakan DALL-E 3',
+    description: 'Generate gambar dari prompt lalu otomatis disimpan ke server. URL lokal tidak expire.',
+  })
+  @ApiBody({ type: GenerateImageDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Gambar berhasil dibuat dan disimpan',
+    schema: {
+      example: {
+        image_url: '/uploads/generated/1744123456789-123456.png',
+        openai_url: 'https://oaidalleapiprodscus.blob.core.windows.net/...',
+        prompt: 'Soto Betawi lezat dengan kuah santan',
+        duration_generate_seconds: 14.23,
+        duration_download_seconds: 1.87,
+        duration_total_seconds: 16.10,
+        model: 'dall-e-3',
+        generated_at: '2026-04-12T07:00:00.000Z'
+      }
+    }
+  })
+  generateImage(@Body() dto: GenerateImageDto) {
+    return this.openaiService.generateImage(dto.prompt)
   }
 }

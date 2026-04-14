@@ -52,3 +52,13 @@ export type EatOut = Prisma.EatOutModel
  * 
  */
 export type EatOutRestaurant = Prisma.EatOutRestaurantModel
+/**
+ * Model EatOutLike
+ * 
+ */
+export type EatOutLike = Prisma.EatOutLikeModel
+/**
+ * Model EatOutHistory
+ * 
+ */
+export type EatOutHistory = Prisma.EatOutHistoryModel

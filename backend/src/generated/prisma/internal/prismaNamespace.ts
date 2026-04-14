@@ -390,7 +390,9 @@ export const ModelName = {
   TastePalette: 'TastePalette',
   Restaurant: 'Restaurant',
   EatOut: 'EatOut',
-  EatOutRestaurant: 'EatOutRestaurant'
+  EatOutRestaurant: 'EatOutRestaurant',
+  EatOutLike: 'EatOutLike',
+  EatOutHistory: 'EatOutHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -406,7 +408,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant"
+    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -872,6 +874,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EatOutLike: {
+      payload: Prisma.$EatOutLikePayload<ExtArgs>
+      fields: Prisma.EatOutLikeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EatOutLikeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EatOutLikeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload>
+        }
+        findFirst: {
+          args: Prisma.EatOutLikeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EatOutLikeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload>
+        }
+        findMany: {
+          args: Prisma.EatOutLikeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload>[]
+        }
+        create: {
+          args: Prisma.EatOutLikeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload>
+        }
+        createMany: {
+          args: Prisma.EatOutLikeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.EatOutLikeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload>
+        }
+        update: {
+          args: Prisma.EatOutLikeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload>
+        }
+        deleteMany: {
+          args: Prisma.EatOutLikeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EatOutLikeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.EatOutLikeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutLikePayload>
+        }
+        aggregate: {
+          args: Prisma.EatOutLikeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEatOutLike>
+        }
+        groupBy: {
+          args: Prisma.EatOutLikeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutLikeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EatOutLikeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutLikeCountAggregateOutputType> | number
+        }
+      }
+    }
+    EatOutHistory: {
+      payload: Prisma.$EatOutHistoryPayload<ExtArgs>
+      fields: Prisma.EatOutHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EatOutHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EatOutHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.EatOutHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EatOutHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.EatOutHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.EatOutHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.EatOutHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.EatOutHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload>
+        }
+        update: {
+          args: Prisma.EatOutHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.EatOutHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EatOutHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.EatOutHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EatOutHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.EatOutHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEatOutHistory>
+        }
+        groupBy: {
+          args: Prisma.EatOutHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EatOutHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EatOutHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1059,6 +1193,31 @@ export const EatOutRestaurantScalarFieldEnum = {
 export type EatOutRestaurantScalarFieldEnum = (typeof EatOutRestaurantScalarFieldEnum)[keyof typeof EatOutRestaurantScalarFieldEnum]
 
 
+export const EatOutLikeScalarFieldEnum = {
+  id: 'id',
+  like_uuid: 'like_uuid',
+  user_id: 'user_id',
+  eat_out_id: 'eat_out_id',
+  is_liked: 'is_liked',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type EatOutLikeScalarFieldEnum = (typeof EatOutLikeScalarFieldEnum)[keyof typeof EatOutLikeScalarFieldEnum]
+
+
+export const EatOutHistoryScalarFieldEnum = {
+  id: 'id',
+  history_uuid: 'history_uuid',
+  user_id: 'user_id',
+  eat_out_id: 'eat_out_id',
+  action: 'action',
+  created_at: 'created_at'
+} as const
+
+export type EatOutHistoryScalarFieldEnum = (typeof EatOutHistoryScalarFieldEnum)[keyof typeof EatOutHistoryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1162,6 +1321,21 @@ export const EatOutOrderByRelevanceFieldEnum = {
 } as const
 
 export type EatOutOrderByRelevanceFieldEnum = (typeof EatOutOrderByRelevanceFieldEnum)[keyof typeof EatOutOrderByRelevanceFieldEnum]
+
+
+export const EatOutLikeOrderByRelevanceFieldEnum = {
+  like_uuid: 'like_uuid'
+} as const
+
+export type EatOutLikeOrderByRelevanceFieldEnum = (typeof EatOutLikeOrderByRelevanceFieldEnum)[keyof typeof EatOutLikeOrderByRelevanceFieldEnum]
+
+
+export const EatOutHistoryOrderByRelevanceFieldEnum = {
+  history_uuid: 'history_uuid',
+  action: 'action'
+} as const
+
+export type EatOutHistoryOrderByRelevanceFieldEnum = (typeof EatOutHistoryOrderByRelevanceFieldEnum)[keyof typeof EatOutHistoryOrderByRelevanceFieldEnum]
 
 
 
@@ -1327,6 +1501,8 @@ export type GlobalOmitConfig = {
   restaurant?: Prisma.RestaurantOmit
   eatOut?: Prisma.EatOutOmit
   eatOutRestaurant?: Prisma.EatOutRestaurantOmit
+  eatOutLike?: Prisma.EatOutLikeOmit
+  eatOutHistory?: Prisma.EatOutHistoryOmit
 }
 
 /* Types for Logging */

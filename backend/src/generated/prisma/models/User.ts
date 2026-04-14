@@ -337,6 +337,8 @@ export type UserWhereInput = {
   sessions?: Prisma.SessionListRelationFilter
   tastePalette?: Prisma.XOR<Prisma.TastePaletteNullableScalarRelationFilter, Prisma.TastePaletteWhereInput> | null
   onboarding?: Prisma.XOR<Prisma.OnboardingNullableScalarRelationFilter, Prisma.OnboardingWhereInput> | null
+  eatOutLikes?: Prisma.EatOutLikeListRelationFilter
+  eatOutHistory?: Prisma.EatOutHistoryListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -377,6 +379,8 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   tastePalette?: Prisma.TastePaletteOrderByWithRelationInput
   onboarding?: Prisma.OnboardingOrderByWithRelationInput
+  eatOutLikes?: Prisma.EatOutLikeOrderByRelationAggregateInput
+  eatOutHistory?: Prisma.EatOutHistoryOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -421,6 +425,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.SessionListRelationFilter
   tastePalette?: Prisma.XOR<Prisma.TastePaletteNullableScalarRelationFilter, Prisma.TastePaletteWhereInput> | null
   onboarding?: Prisma.XOR<Prisma.OnboardingNullableScalarRelationFilter, Prisma.OnboardingWhereInput> | null
+  eatOutLikes?: Prisma.EatOutLikeListRelationFilter
+  eatOutHistory?: Prisma.EatOutHistoryListRelationFilter
 }, "id" | "user_uuid" | "firebase_uid" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -507,6 +513,8 @@ export type UserCreateInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -547,6 +555,8 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -587,6 +597,8 @@ export type UserUpdateInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -627,6 +639,8 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1139,6 +1153,34 @@ export type UserUpdateOneWithoutEatOutRestaurantDeletedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEatOutRestaurantDeletedInput, Prisma.UserUpdateWithoutEatOutRestaurantDeletedInput>, Prisma.UserUncheckedUpdateWithoutEatOutRestaurantDeletedInput>
 }
 
+export type UserCreateNestedOneWithoutEatOutLikesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEatOutLikesInput, Prisma.UserUncheckedCreateWithoutEatOutLikesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEatOutLikesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEatOutLikesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEatOutLikesInput, Prisma.UserUncheckedCreateWithoutEatOutLikesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEatOutLikesInput
+  upsert?: Prisma.UserUpsertWithoutEatOutLikesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEatOutLikesInput, Prisma.UserUpdateWithoutEatOutLikesInput>, Prisma.UserUncheckedUpdateWithoutEatOutLikesInput>
+}
+
+export type UserCreateNestedOneWithoutEatOutHistoryInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEatOutHistoryInput, Prisma.UserUncheckedCreateWithoutEatOutHistoryInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEatOutHistoryInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEatOutHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEatOutHistoryInput, Prisma.UserUncheckedCreateWithoutEatOutHistoryInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEatOutHistoryInput
+  upsert?: Prisma.UserUpsertWithoutEatOutHistoryInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEatOutHistoryInput, Prisma.UserUpdateWithoutEatOutHistoryInput>, Prisma.UserUncheckedUpdateWithoutEatOutHistoryInput>
+}
+
 export type UserCreateWithoutSessionsCreatedInput = {
   id?: bigint | number
   user_uuid?: string
@@ -1176,6 +1218,8 @@ export type UserCreateWithoutSessionsCreatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsCreatedInput = {
@@ -1215,6 +1259,8 @@ export type UserUncheckedCreateWithoutSessionsCreatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsCreatedInput = {
@@ -1259,6 +1305,8 @@ export type UserCreateWithoutSessionsUpdatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsUpdatedInput = {
@@ -1298,6 +1346,8 @@ export type UserUncheckedCreateWithoutSessionsUpdatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsUpdatedInput = {
@@ -1342,6 +1392,8 @@ export type UserCreateWithoutSessionsDeletedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsDeletedInput = {
@@ -1381,6 +1433,8 @@ export type UserUncheckedCreateWithoutSessionsDeletedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsDeletedInput = {
@@ -1425,6 +1479,8 @@ export type UserCreateWithoutSessionsInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantCreateNestedManyWithoutDeletedByInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1464,6 +1520,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutDeletedByInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1519,6 +1577,8 @@ export type UserUpdateWithoutSessionsCreatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsCreatedInput = {
@@ -1558,6 +1618,8 @@ export type UserUncheckedUpdateWithoutSessionsCreatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSessionsUpdatedInput = {
@@ -1608,6 +1670,8 @@ export type UserUpdateWithoutSessionsUpdatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsUpdatedInput = {
@@ -1647,6 +1711,8 @@ export type UserUncheckedUpdateWithoutSessionsUpdatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSessionsDeletedInput = {
@@ -1697,6 +1763,8 @@ export type UserUpdateWithoutSessionsDeletedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsDeletedInput = {
@@ -1736,6 +1804,8 @@ export type UserUncheckedUpdateWithoutSessionsDeletedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSessionsInput = {
@@ -1786,6 +1856,8 @@ export type UserUpdateWithoutSessionsInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUpdateManyWithoutDeletedByNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1825,6 +1897,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOnBoardingsCreatedInput = {
@@ -1864,6 +1938,8 @@ export type UserCreateWithoutOnBoardingsCreatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnBoardingsCreatedInput = {
@@ -1903,6 +1979,8 @@ export type UserUncheckedCreateWithoutOnBoardingsCreatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnBoardingsCreatedInput = {
@@ -1947,6 +2025,8 @@ export type UserCreateWithoutOnBoardingsUpdatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnBoardingsUpdatedInput = {
@@ -1986,6 +2066,8 @@ export type UserUncheckedCreateWithoutOnBoardingsUpdatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnBoardingsUpdatedInput = {
@@ -2030,6 +2112,8 @@ export type UserCreateWithoutOnBoardingsDeletedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnBoardingsDeletedInput = {
@@ -2069,6 +2153,8 @@ export type UserUncheckedCreateWithoutOnBoardingsDeletedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnBoardingsDeletedInput = {
@@ -2113,6 +2199,8 @@ export type UserCreateWithoutOnboardingInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantCreateNestedManyWithoutDeletedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnboardingInput = {
@@ -2152,6 +2240,8 @@ export type UserUncheckedCreateWithoutOnboardingInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutDeletedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnboardingInput = {
@@ -2207,6 +2297,8 @@ export type UserUpdateWithoutOnBoardingsCreatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnBoardingsCreatedInput = {
@@ -2246,6 +2338,8 @@ export type UserUncheckedUpdateWithoutOnBoardingsCreatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOnBoardingsUpdatedInput = {
@@ -2296,6 +2390,8 @@ export type UserUpdateWithoutOnBoardingsUpdatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnBoardingsUpdatedInput = {
@@ -2335,6 +2431,8 @@ export type UserUncheckedUpdateWithoutOnBoardingsUpdatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOnBoardingsDeletedInput = {
@@ -2385,6 +2483,8 @@ export type UserUpdateWithoutOnBoardingsDeletedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnBoardingsDeletedInput = {
@@ -2424,6 +2524,8 @@ export type UserUncheckedUpdateWithoutOnBoardingsDeletedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOnboardingInput = {
@@ -2474,6 +2576,8 @@ export type UserUpdateWithoutOnboardingInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUpdateManyWithoutDeletedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnboardingInput = {
@@ -2513,6 +2617,8 @@ export type UserUncheckedUpdateWithoutOnboardingInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTastePalettesCreatedInput = {
@@ -2552,6 +2658,8 @@ export type UserCreateWithoutTastePalettesCreatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePalettesCreatedInput = {
@@ -2591,6 +2699,8 @@ export type UserUncheckedCreateWithoutTastePalettesCreatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePalettesCreatedInput = {
@@ -2635,6 +2745,8 @@ export type UserCreateWithoutTastePalettesUpdatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePalettesUpdatedInput = {
@@ -2674,6 +2786,8 @@ export type UserUncheckedCreateWithoutTastePalettesUpdatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePalettesUpdatedInput = {
@@ -2718,6 +2832,8 @@ export type UserCreateWithoutTastePalettesDeletedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePalettesDeletedInput = {
@@ -2757,6 +2873,8 @@ export type UserUncheckedCreateWithoutTastePalettesDeletedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePalettesDeletedInput = {
@@ -2801,6 +2919,8 @@ export type UserCreateWithoutTastePaletteInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantCreateNestedManyWithoutDeletedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePaletteInput = {
@@ -2840,6 +2960,8 @@ export type UserUncheckedCreateWithoutTastePaletteInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutDeletedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePaletteInput = {
@@ -2895,6 +3017,8 @@ export type UserUpdateWithoutTastePalettesCreatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePalettesCreatedInput = {
@@ -2934,6 +3058,8 @@ export type UserUncheckedUpdateWithoutTastePalettesCreatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTastePalettesUpdatedInput = {
@@ -2984,6 +3110,8 @@ export type UserUpdateWithoutTastePalettesUpdatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePalettesUpdatedInput = {
@@ -3023,6 +3151,8 @@ export type UserUncheckedUpdateWithoutTastePalettesUpdatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTastePalettesDeletedInput = {
@@ -3073,6 +3203,8 @@ export type UserUpdateWithoutTastePalettesDeletedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePalettesDeletedInput = {
@@ -3112,6 +3244,8 @@ export type UserUncheckedUpdateWithoutTastePalettesDeletedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTastePaletteInput = {
@@ -3162,6 +3296,8 @@ export type UserUpdateWithoutTastePaletteInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUpdateManyWithoutDeletedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePaletteInput = {
@@ -3201,6 +3337,8 @@ export type UserUncheckedUpdateWithoutTastePaletteInput = {
   eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRestaurantCreatedInput = {
@@ -3240,6 +3378,8 @@ export type UserCreateWithoutRestaurantCreatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestaurantCreatedInput = {
@@ -3279,6 +3419,8 @@ export type UserUncheckedCreateWithoutRestaurantCreatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestaurantCreatedInput = {
@@ -3323,6 +3465,8 @@ export type UserCreateWithoutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestaurantUpdatedInput = {
@@ -3362,6 +3506,8 @@ export type UserUncheckedCreateWithoutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestaurantUpdatedInput = {
@@ -3406,6 +3552,8 @@ export type UserCreateWithoutRestaurantDeletedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestaurantDeletedInput = {
@@ -3445,6 +3593,8 @@ export type UserUncheckedCreateWithoutRestaurantDeletedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestaurantDeletedInput = {
@@ -3500,6 +3650,8 @@ export type UserUpdateWithoutRestaurantCreatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestaurantCreatedInput = {
@@ -3539,6 +3691,8 @@ export type UserUncheckedUpdateWithoutRestaurantCreatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRestaurantUpdatedInput = {
@@ -3589,6 +3743,8 @@ export type UserUpdateWithoutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestaurantUpdatedInput = {
@@ -3628,6 +3784,8 @@ export type UserUncheckedUpdateWithoutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRestaurantDeletedInput = {
@@ -3678,6 +3836,8 @@ export type UserUpdateWithoutRestaurantDeletedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestaurantDeletedInput = {
@@ -3717,6 +3877,8 @@ export type UserUncheckedUpdateWithoutRestaurantDeletedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEatOutCreatedInput = {
@@ -3756,6 +3918,8 @@ export type UserCreateWithoutEatOutCreatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutCreatedInput = {
@@ -3795,6 +3959,8 @@ export type UserUncheckedCreateWithoutEatOutCreatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutCreatedInput = {
@@ -3839,6 +4005,8 @@ export type UserCreateWithoutEatOutUpdatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutUpdatedInput = {
@@ -3878,6 +4046,8 @@ export type UserUncheckedCreateWithoutEatOutUpdatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutUpdatedInput = {
@@ -3922,6 +4092,8 @@ export type UserCreateWithoutEatOutDeletedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutDeletedInput = {
@@ -3961,6 +4133,8 @@ export type UserUncheckedCreateWithoutEatOutDeletedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutDeletedInput = {
@@ -4016,6 +4190,8 @@ export type UserUpdateWithoutEatOutCreatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutCreatedInput = {
@@ -4055,6 +4231,8 @@ export type UserUncheckedUpdateWithoutEatOutCreatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutUpdatedInput = {
@@ -4105,6 +4283,8 @@ export type UserUpdateWithoutEatOutUpdatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutUpdatedInput = {
@@ -4144,6 +4324,8 @@ export type UserUncheckedUpdateWithoutEatOutUpdatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutDeletedInput = {
@@ -4194,6 +4376,8 @@ export type UserUpdateWithoutEatOutDeletedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutDeletedInput = {
@@ -4233,6 +4417,8 @@ export type UserUncheckedUpdateWithoutEatOutDeletedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEatOutRestaurantCreatedInput = {
@@ -4272,6 +4458,8 @@ export type UserCreateWithoutEatOutRestaurantCreatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutRestaurantCreatedInput = {
@@ -4311,6 +4499,8 @@ export type UserUncheckedCreateWithoutEatOutRestaurantCreatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutRestaurantCreatedInput = {
@@ -4355,6 +4545,8 @@ export type UserCreateWithoutEatOutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutRestaurantUpdatedInput = {
@@ -4394,6 +4586,8 @@ export type UserUncheckedCreateWithoutEatOutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutRestaurantUpdatedInput = {
@@ -4438,6 +4632,8 @@ export type UserCreateWithoutEatOutRestaurantDeletedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutRestaurantDeletedInput = {
@@ -4477,6 +4673,8 @@ export type UserUncheckedCreateWithoutEatOutRestaurantDeletedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
   onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutRestaurantDeletedInput = {
@@ -4532,6 +4730,8 @@ export type UserUpdateWithoutEatOutRestaurantCreatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutRestaurantCreatedInput = {
@@ -4571,6 +4771,8 @@ export type UserUncheckedUpdateWithoutEatOutRestaurantCreatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutRestaurantUpdatedInput = {
@@ -4621,6 +4823,8 @@ export type UserUpdateWithoutEatOutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutRestaurantUpdatedInput = {
@@ -4660,6 +4864,8 @@ export type UserUncheckedUpdateWithoutEatOutRestaurantUpdatedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutRestaurantDeletedInput = {
@@ -4710,6 +4916,8 @@ export type UserUpdateWithoutEatOutRestaurantDeletedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutRestaurantDeletedInput = {
@@ -4749,6 +4957,368 @@ export type UserUncheckedUpdateWithoutEatOutRestaurantDeletedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
   onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutEatOutLikesInput = {
+  id?: bigint | number
+  user_uuid?: string
+  firebase_uid?: string | null
+  email: string
+  password: string
+  name: string
+  is_on_boarded?: boolean
+  provider?: string | null
+  refreshToken?: string | null
+  status?: string
+  created_by?: bigint | number | null
+  updated_by?: bigint | number | null
+  deleted_by?: bigint | number | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  sessionsCreated?: Prisma.SessionCreateNestedManyWithoutCreatedByInput
+  sessionsUpdated?: Prisma.SessionCreateNestedManyWithoutUpdatedByInput
+  sessionsDeleted?: Prisma.SessionCreateNestedManyWithoutDeletedByInput
+  onBoardingsCreated?: Prisma.OnboardingCreateNestedManyWithoutCreatedByInput
+  onBoardingsUpdated?: Prisma.OnboardingCreateNestedManyWithoutUpdatedByInput
+  onBoardingsDeleted?: Prisma.OnboardingCreateNestedManyWithoutDeletedByInput
+  tastePalettesCreated?: Prisma.TastePaletteCreateNestedManyWithoutCreatedByInput
+  tastePalettesUpdated?: Prisma.TastePaletteCreateNestedManyWithoutUpdatedByInput
+  tastePalettesDeleted?: Prisma.TastePaletteCreateNestedManyWithoutDeletedByInput
+  restaurantCreated?: Prisma.RestaurantCreateNestedManyWithoutCreatedByInput
+  restaurantUpdated?: Prisma.RestaurantCreateNestedManyWithoutUpdatedByInput
+  restaurantDeleted?: Prisma.RestaurantCreateNestedManyWithoutDeletedByInput
+  eatOutCreated?: Prisma.EatOutCreateNestedManyWithoutCreatedByInput
+  eatOutUpdated?: Prisma.EatOutCreateNestedManyWithoutUpdatedByInput
+  eatOutDeleted?: Prisma.EatOutCreateNestedManyWithoutDeletedByInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantCreateNestedManyWithoutCreatedByInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantCreateNestedManyWithoutUpdatedByInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantCreateNestedManyWithoutDeletedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutEatOutLikesInput = {
+  id?: bigint | number
+  user_uuid?: string
+  firebase_uid?: string | null
+  email: string
+  password: string
+  name: string
+  is_on_boarded?: boolean
+  provider?: string | null
+  refreshToken?: string | null
+  status?: string
+  created_by?: bigint | number | null
+  updated_by?: bigint | number | null
+  deleted_by?: bigint | number | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  sessionsCreated?: Prisma.SessionUncheckedCreateNestedManyWithoutCreatedByInput
+  sessionsUpdated?: Prisma.SessionUncheckedCreateNestedManyWithoutUpdatedByInput
+  sessionsDeleted?: Prisma.SessionUncheckedCreateNestedManyWithoutDeletedByInput
+  onBoardingsCreated?: Prisma.OnboardingUncheckedCreateNestedManyWithoutCreatedByInput
+  onBoardingsUpdated?: Prisma.OnboardingUncheckedCreateNestedManyWithoutUpdatedByInput
+  onBoardingsDeleted?: Prisma.OnboardingUncheckedCreateNestedManyWithoutDeletedByInput
+  tastePalettesCreated?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutCreatedByInput
+  tastePalettesUpdated?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutUpdatedByInput
+  tastePalettesDeleted?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutDeletedByInput
+  restaurantCreated?: Prisma.RestaurantUncheckedCreateNestedManyWithoutCreatedByInput
+  restaurantUpdated?: Prisma.RestaurantUncheckedCreateNestedManyWithoutUpdatedByInput
+  restaurantDeleted?: Prisma.RestaurantUncheckedCreateNestedManyWithoutDeletedByInput
+  eatOutCreated?: Prisma.EatOutUncheckedCreateNestedManyWithoutCreatedByInput
+  eatOutUpdated?: Prisma.EatOutUncheckedCreateNestedManyWithoutUpdatedByInput
+  eatOutDeleted?: Prisma.EatOutUncheckedCreateNestedManyWithoutDeletedByInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutCreatedByInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutUpdatedByInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutDeletedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutEatOutLikesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEatOutLikesInput, Prisma.UserUncheckedCreateWithoutEatOutLikesInput>
+}
+
+export type UserUpsertWithoutEatOutLikesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEatOutLikesInput, Prisma.UserUncheckedUpdateWithoutEatOutLikesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEatOutLikesInput, Prisma.UserUncheckedCreateWithoutEatOutLikesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEatOutLikesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEatOutLikesInput, Prisma.UserUncheckedUpdateWithoutEatOutLikesInput>
+}
+
+export type UserUpdateWithoutEatOutLikesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  firebase_uid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_on_boarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionsCreated?: Prisma.SessionUpdateManyWithoutCreatedByNestedInput
+  sessionsUpdated?: Prisma.SessionUpdateManyWithoutUpdatedByNestedInput
+  sessionsDeleted?: Prisma.SessionUpdateManyWithoutDeletedByNestedInput
+  onBoardingsCreated?: Prisma.OnboardingUpdateManyWithoutCreatedByNestedInput
+  onBoardingsUpdated?: Prisma.OnboardingUpdateManyWithoutUpdatedByNestedInput
+  onBoardingsDeleted?: Prisma.OnboardingUpdateManyWithoutDeletedByNestedInput
+  tastePalettesCreated?: Prisma.TastePaletteUpdateManyWithoutCreatedByNestedInput
+  tastePalettesUpdated?: Prisma.TastePaletteUpdateManyWithoutUpdatedByNestedInput
+  tastePalettesDeleted?: Prisma.TastePaletteUpdateManyWithoutDeletedByNestedInput
+  restaurantCreated?: Prisma.RestaurantUpdateManyWithoutCreatedByNestedInput
+  restaurantUpdated?: Prisma.RestaurantUpdateManyWithoutUpdatedByNestedInput
+  restaurantDeleted?: Prisma.RestaurantUpdateManyWithoutDeletedByNestedInput
+  eatOutCreated?: Prisma.EatOutUpdateManyWithoutCreatedByNestedInput
+  eatOutUpdated?: Prisma.EatOutUpdateManyWithoutUpdatedByNestedInput
+  eatOutDeleted?: Prisma.EatOutUpdateManyWithoutDeletedByNestedInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUpdateManyWithoutCreatedByNestedInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUpdateManyWithoutUpdatedByNestedInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUpdateManyWithoutDeletedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEatOutLikesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  firebase_uid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_on_boarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionsCreated?: Prisma.SessionUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessionsUpdated?: Prisma.SessionUncheckedUpdateManyWithoutUpdatedByNestedInput
+  sessionsDeleted?: Prisma.SessionUncheckedUpdateManyWithoutDeletedByNestedInput
+  onBoardingsCreated?: Prisma.OnboardingUncheckedUpdateManyWithoutCreatedByNestedInput
+  onBoardingsUpdated?: Prisma.OnboardingUncheckedUpdateManyWithoutUpdatedByNestedInput
+  onBoardingsDeleted?: Prisma.OnboardingUncheckedUpdateManyWithoutDeletedByNestedInput
+  tastePalettesCreated?: Prisma.TastePaletteUncheckedUpdateManyWithoutCreatedByNestedInput
+  tastePalettesUpdated?: Prisma.TastePaletteUncheckedUpdateManyWithoutUpdatedByNestedInput
+  tastePalettesDeleted?: Prisma.TastePaletteUncheckedUpdateManyWithoutDeletedByNestedInput
+  restaurantCreated?: Prisma.RestaurantUncheckedUpdateManyWithoutCreatedByNestedInput
+  restaurantUpdated?: Prisma.RestaurantUncheckedUpdateManyWithoutUpdatedByNestedInput
+  restaurantDeleted?: Prisma.RestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
+  eatOutCreated?: Prisma.EatOutUncheckedUpdateManyWithoutCreatedByNestedInput
+  eatOutUpdated?: Prisma.EatOutUncheckedUpdateManyWithoutUpdatedByNestedInput
+  eatOutDeleted?: Prisma.EatOutUncheckedUpdateManyWithoutDeletedByNestedInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutCreatedByNestedInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutUpdatedByNestedInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutEatOutHistoryInput = {
+  id?: bigint | number
+  user_uuid?: string
+  firebase_uid?: string | null
+  email: string
+  password: string
+  name: string
+  is_on_boarded?: boolean
+  provider?: string | null
+  refreshToken?: string | null
+  status?: string
+  created_by?: bigint | number | null
+  updated_by?: bigint | number | null
+  deleted_by?: bigint | number | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  sessionsCreated?: Prisma.SessionCreateNestedManyWithoutCreatedByInput
+  sessionsUpdated?: Prisma.SessionCreateNestedManyWithoutUpdatedByInput
+  sessionsDeleted?: Prisma.SessionCreateNestedManyWithoutDeletedByInput
+  onBoardingsCreated?: Prisma.OnboardingCreateNestedManyWithoutCreatedByInput
+  onBoardingsUpdated?: Prisma.OnboardingCreateNestedManyWithoutUpdatedByInput
+  onBoardingsDeleted?: Prisma.OnboardingCreateNestedManyWithoutDeletedByInput
+  tastePalettesCreated?: Prisma.TastePaletteCreateNestedManyWithoutCreatedByInput
+  tastePalettesUpdated?: Prisma.TastePaletteCreateNestedManyWithoutUpdatedByInput
+  tastePalettesDeleted?: Prisma.TastePaletteCreateNestedManyWithoutDeletedByInput
+  restaurantCreated?: Prisma.RestaurantCreateNestedManyWithoutCreatedByInput
+  restaurantUpdated?: Prisma.RestaurantCreateNestedManyWithoutUpdatedByInput
+  restaurantDeleted?: Prisma.RestaurantCreateNestedManyWithoutDeletedByInput
+  eatOutCreated?: Prisma.EatOutCreateNestedManyWithoutCreatedByInput
+  eatOutUpdated?: Prisma.EatOutCreateNestedManyWithoutUpdatedByInput
+  eatOutDeleted?: Prisma.EatOutCreateNestedManyWithoutDeletedByInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantCreateNestedManyWithoutCreatedByInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantCreateNestedManyWithoutUpdatedByInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantCreateNestedManyWithoutDeletedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutEatOutHistoryInput = {
+  id?: bigint | number
+  user_uuid?: string
+  firebase_uid?: string | null
+  email: string
+  password: string
+  name: string
+  is_on_boarded?: boolean
+  provider?: string | null
+  refreshToken?: string | null
+  status?: string
+  created_by?: bigint | number | null
+  updated_by?: bigint | number | null
+  deleted_by?: bigint | number | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  sessionsCreated?: Prisma.SessionUncheckedCreateNestedManyWithoutCreatedByInput
+  sessionsUpdated?: Prisma.SessionUncheckedCreateNestedManyWithoutUpdatedByInput
+  sessionsDeleted?: Prisma.SessionUncheckedCreateNestedManyWithoutDeletedByInput
+  onBoardingsCreated?: Prisma.OnboardingUncheckedCreateNestedManyWithoutCreatedByInput
+  onBoardingsUpdated?: Prisma.OnboardingUncheckedCreateNestedManyWithoutUpdatedByInput
+  onBoardingsDeleted?: Prisma.OnboardingUncheckedCreateNestedManyWithoutDeletedByInput
+  tastePalettesCreated?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutCreatedByInput
+  tastePalettesUpdated?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutUpdatedByInput
+  tastePalettesDeleted?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutDeletedByInput
+  restaurantCreated?: Prisma.RestaurantUncheckedCreateNestedManyWithoutCreatedByInput
+  restaurantUpdated?: Prisma.RestaurantUncheckedCreateNestedManyWithoutUpdatedByInput
+  restaurantDeleted?: Prisma.RestaurantUncheckedCreateNestedManyWithoutDeletedByInput
+  eatOutCreated?: Prisma.EatOutUncheckedCreateNestedManyWithoutCreatedByInput
+  eatOutUpdated?: Prisma.EatOutUncheckedCreateNestedManyWithoutUpdatedByInput
+  eatOutDeleted?: Prisma.EatOutUncheckedCreateNestedManyWithoutDeletedByInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutCreatedByInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutUpdatedByInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutDeletedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutEatOutHistoryInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEatOutHistoryInput, Prisma.UserUncheckedCreateWithoutEatOutHistoryInput>
+}
+
+export type UserUpsertWithoutEatOutHistoryInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEatOutHistoryInput, Prisma.UserUncheckedUpdateWithoutEatOutHistoryInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEatOutHistoryInput, Prisma.UserUncheckedCreateWithoutEatOutHistoryInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEatOutHistoryInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEatOutHistoryInput, Prisma.UserUncheckedUpdateWithoutEatOutHistoryInput>
+}
+
+export type UserUpdateWithoutEatOutHistoryInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  firebase_uid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_on_boarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionsCreated?: Prisma.SessionUpdateManyWithoutCreatedByNestedInput
+  sessionsUpdated?: Prisma.SessionUpdateManyWithoutUpdatedByNestedInput
+  sessionsDeleted?: Prisma.SessionUpdateManyWithoutDeletedByNestedInput
+  onBoardingsCreated?: Prisma.OnboardingUpdateManyWithoutCreatedByNestedInput
+  onBoardingsUpdated?: Prisma.OnboardingUpdateManyWithoutUpdatedByNestedInput
+  onBoardingsDeleted?: Prisma.OnboardingUpdateManyWithoutDeletedByNestedInput
+  tastePalettesCreated?: Prisma.TastePaletteUpdateManyWithoutCreatedByNestedInput
+  tastePalettesUpdated?: Prisma.TastePaletteUpdateManyWithoutUpdatedByNestedInput
+  tastePalettesDeleted?: Prisma.TastePaletteUpdateManyWithoutDeletedByNestedInput
+  restaurantCreated?: Prisma.RestaurantUpdateManyWithoutCreatedByNestedInput
+  restaurantUpdated?: Prisma.RestaurantUpdateManyWithoutUpdatedByNestedInput
+  restaurantDeleted?: Prisma.RestaurantUpdateManyWithoutDeletedByNestedInput
+  eatOutCreated?: Prisma.EatOutUpdateManyWithoutCreatedByNestedInput
+  eatOutUpdated?: Prisma.EatOutUpdateManyWithoutUpdatedByNestedInput
+  eatOutDeleted?: Prisma.EatOutUpdateManyWithoutDeletedByNestedInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUpdateManyWithoutCreatedByNestedInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUpdateManyWithoutUpdatedByNestedInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUpdateManyWithoutDeletedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEatOutHistoryInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  firebase_uid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_on_boarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionsCreated?: Prisma.SessionUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessionsUpdated?: Prisma.SessionUncheckedUpdateManyWithoutUpdatedByNestedInput
+  sessionsDeleted?: Prisma.SessionUncheckedUpdateManyWithoutDeletedByNestedInput
+  onBoardingsCreated?: Prisma.OnboardingUncheckedUpdateManyWithoutCreatedByNestedInput
+  onBoardingsUpdated?: Prisma.OnboardingUncheckedUpdateManyWithoutUpdatedByNestedInput
+  onBoardingsDeleted?: Prisma.OnboardingUncheckedUpdateManyWithoutDeletedByNestedInput
+  tastePalettesCreated?: Prisma.TastePaletteUncheckedUpdateManyWithoutCreatedByNestedInput
+  tastePalettesUpdated?: Prisma.TastePaletteUncheckedUpdateManyWithoutUpdatedByNestedInput
+  tastePalettesDeleted?: Prisma.TastePaletteUncheckedUpdateManyWithoutDeletedByNestedInput
+  restaurantCreated?: Prisma.RestaurantUncheckedUpdateManyWithoutCreatedByNestedInput
+  restaurantUpdated?: Prisma.RestaurantUncheckedUpdateManyWithoutUpdatedByNestedInput
+  restaurantDeleted?: Prisma.RestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
+  eatOutCreated?: Prisma.EatOutUncheckedUpdateManyWithoutCreatedByNestedInput
+  eatOutUpdated?: Prisma.EatOutUncheckedUpdateManyWithoutUpdatedByNestedInput
+  eatOutDeleted?: Prisma.EatOutUncheckedUpdateManyWithoutDeletedByNestedInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutCreatedByNestedInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutUpdatedByNestedInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -4776,6 +5346,8 @@ export type UserCountOutputType = {
   eatOutRestaurantUpdated: number
   eatOutRestaurantDeleted: number
   sessions: number
+  eatOutLikes: number
+  eatOutHistory: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4798,6 +5370,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   eatOutRestaurantUpdated?: boolean | UserCountOutputTypeCountEatOutRestaurantUpdatedArgs
   eatOutRestaurantDeleted?: boolean | UserCountOutputTypeCountEatOutRestaurantDeletedArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
+  eatOutLikes?: boolean | UserCountOutputTypeCountEatOutLikesArgs
+  eatOutHistory?: boolean | UserCountOutputTypeCountEatOutHistoryArgs
 }
 
 /**
@@ -4943,6 +5517,20 @@ export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.SessionWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEatOutLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EatOutLikeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEatOutHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EatOutHistoryWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4982,6 +5570,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   tastePalette?: boolean | Prisma.User$tastePaletteArgs<ExtArgs>
   onboarding?: boolean | Prisma.User$onboardingArgs<ExtArgs>
+  eatOutLikes?: boolean | Prisma.User$eatOutLikesArgs<ExtArgs>
+  eatOutHistory?: boolean | Prisma.User$eatOutHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -5029,6 +5619,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   tastePalette?: boolean | Prisma.User$tastePaletteArgs<ExtArgs>
   onboarding?: boolean | Prisma.User$onboardingArgs<ExtArgs>
+  eatOutLikes?: boolean | Prisma.User$eatOutLikesArgs<ExtArgs>
+  eatOutHistory?: boolean | Prisma.User$eatOutHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -5056,6 +5648,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     tastePalette: Prisma.$TastePalettePayload<ExtArgs> | null
     onboarding: Prisma.$OnboardingPayload<ExtArgs> | null
+    eatOutLikes: Prisma.$EatOutLikePayload<ExtArgs>[]
+    eatOutHistory: Prisma.$EatOutHistoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -5435,6 +6029,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tastePalette<T extends Prisma.User$tastePaletteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$tastePaletteArgs<ExtArgs>>): Prisma.Prisma__TastePaletteClient<runtime.Types.Result.GetResult<Prisma.$TastePalettePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   onboarding<T extends Prisma.User$onboardingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$onboardingArgs<ExtArgs>>): Prisma.Prisma__OnboardingClient<runtime.Types.Result.GetResult<Prisma.$OnboardingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  eatOutLikes<T extends Prisma.User$eatOutLikesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$eatOutLikesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EatOutLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  eatOutHistory<T extends Prisma.User$eatOutHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$eatOutHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EatOutHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6314,6 +6910,54 @@ export type User$onboardingArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.OnboardingInclude<ExtArgs> | null
   where?: Prisma.OnboardingWhereInput
+}
+
+/**
+ * User.eatOutLikes
+ */
+export type User$eatOutLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EatOutLike
+   */
+  select?: Prisma.EatOutLikeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EatOutLike
+   */
+  omit?: Prisma.EatOutLikeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EatOutLikeInclude<ExtArgs> | null
+  where?: Prisma.EatOutLikeWhereInput
+  orderBy?: Prisma.EatOutLikeOrderByWithRelationInput | Prisma.EatOutLikeOrderByWithRelationInput[]
+  cursor?: Prisma.EatOutLikeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EatOutLikeScalarFieldEnum | Prisma.EatOutLikeScalarFieldEnum[]
+}
+
+/**
+ * User.eatOutHistory
+ */
+export type User$eatOutHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EatOutHistory
+   */
+  select?: Prisma.EatOutHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EatOutHistory
+   */
+  omit?: Prisma.EatOutHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EatOutHistoryInclude<ExtArgs> | null
+  where?: Prisma.EatOutHistoryWhereInput
+  orderBy?: Prisma.EatOutHistoryOrderByWithRelationInput | Prisma.EatOutHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.EatOutHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EatOutHistoryScalarFieldEnum | Prisma.EatOutHistoryScalarFieldEnum[]
 }
 
 /**

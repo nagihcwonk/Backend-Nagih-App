@@ -10,6 +10,9 @@ import { TastePaletteModule } from './taste-palette/taste-palette.module';
 import { FirebaseModule } from './firebase/firebase.module';
 import { EatOutModule } from './eat-out/eat-out.module';
 import { RestaurantModule } from './restaurant/restaurant.module';
+import { EatOutLikeModule } from './eat-out-like/eat-out-like.module';
+import { EatOutHistoryModule } from './eat-out-history/eat-out-history.module';
+import { FoodInsightModule } from './food-insight/food-insight.module';
 
 @Module({
   imports: [
@@ -21,7 +24,10 @@ import { RestaurantModule } from './restaurant/restaurant.module';
     TastePaletteModule,
     FirebaseModule,
     EatOutModule,
-    RestaurantModule
+    RestaurantModule,
+    EatOutLikeModule,
+    EatOutHistoryModule,
+    FoodInsightModule
   ],
   controllers: [AppController],
   providers: [AppService],

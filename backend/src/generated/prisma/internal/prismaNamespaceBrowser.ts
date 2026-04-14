@@ -57,7 +57,9 @@ export const ModelName = {
   TastePalette: 'TastePalette',
   Restaurant: 'Restaurant',
   EatOut: 'EatOut',
-  EatOutRestaurant: 'EatOutRestaurant'
+  EatOutRestaurant: 'EatOutRestaurant',
+  EatOutLike: 'EatOutLike',
+  EatOutHistory: 'EatOutHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -224,6 +226,31 @@ export const EatOutRestaurantScalarFieldEnum = {
 export type EatOutRestaurantScalarFieldEnum = (typeof EatOutRestaurantScalarFieldEnum)[keyof typeof EatOutRestaurantScalarFieldEnum]
 
 
+export const EatOutLikeScalarFieldEnum = {
+  id: 'id',
+  like_uuid: 'like_uuid',
+  user_id: 'user_id',
+  eat_out_id: 'eat_out_id',
+  is_liked: 'is_liked',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type EatOutLikeScalarFieldEnum = (typeof EatOutLikeScalarFieldEnum)[keyof typeof EatOutLikeScalarFieldEnum]
+
+
+export const EatOutHistoryScalarFieldEnum = {
+  id: 'id',
+  history_uuid: 'history_uuid',
+  user_id: 'user_id',
+  eat_out_id: 'eat_out_id',
+  action: 'action',
+  created_at: 'created_at'
+} as const
+
+export type EatOutHistoryScalarFieldEnum = (typeof EatOutHistoryScalarFieldEnum)[keyof typeof EatOutHistoryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -327,4 +354,19 @@ export const EatOutOrderByRelevanceFieldEnum = {
 } as const
 
 export type EatOutOrderByRelevanceFieldEnum = (typeof EatOutOrderByRelevanceFieldEnum)[keyof typeof EatOutOrderByRelevanceFieldEnum]
+
+
+export const EatOutLikeOrderByRelevanceFieldEnum = {
+  like_uuid: 'like_uuid'
+} as const
+
+export type EatOutLikeOrderByRelevanceFieldEnum = (typeof EatOutLikeOrderByRelevanceFieldEnum)[keyof typeof EatOutLikeOrderByRelevanceFieldEnum]
+
+
+export const EatOutHistoryOrderByRelevanceFieldEnum = {
+  history_uuid: 'history_uuid',
+  action: 'action'
+} as const
+
+export type EatOutHistoryOrderByRelevanceFieldEnum = (typeof EatOutHistoryOrderByRelevanceFieldEnum)[keyof typeof EatOutHistoryOrderByRelevanceFieldEnum]
 

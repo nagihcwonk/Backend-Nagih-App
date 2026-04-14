@@ -58,6 +58,9 @@ model User {
   tastePalette  TastePalette?
   onboarding    Onboarding?
 
+  eatOutLikes    EatOutLike[]    @relation("EatOutLikes")
+  eatOutHistory  EatOutHistory[] @relation("EatOutHistory")
+
   @@map("users")
 }
 
@@ -211,6 +214,9 @@ model EatOut {
 
   restaurants EatOutRestaurant[]
 
+  likes    EatOutLike[]    @relation("EatOutLikes")
+  history  EatOutHistory[] @relation("EatOutHistory")
+
   @@map("eat_outs")
 }
 
@@ -235,4 +241,34 @@ model EatOutRestaurant {
 
   @@unique([eat_out_id, restaurant_id])
   @@map("eat_out_restaurants")
+}
+
+model EatOutLike {
+  id          BigInt   @id @default(autoincrement())
+  like_uuid   String   @unique @default(uuid())
+  user_id     BigInt
+  eat_out_id  BigInt
+  is_liked    Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  user   User   @relation("EatOutLikes", fields: [user_id], references: [id], onDelete: Cascade)
+  eatOut EatOut @relation("EatOutLikes", fields: [eat_out_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, eat_out_id])
+  @@map("eat_out_likes")
+}
+
+model EatOutHistory {
+  id            BigInt   @id @default(autoincrement())
+  history_uuid  String   @unique @default(uuid())
+  user_id       BigInt
+  eat_out_id    BigInt
+  action        String   // 'view' | 'like' | 'unlike' | 'recommend'
+  created_at    DateTime @default(now())
+
+  user   User   @relation("EatOutHistory", fields: [user_id], references: [id], onDelete: Cascade)
+  eatOut EatOut @relation("EatOutHistory", fields: [eat_out_id], references: [id], onDelete: Cascade)
+
+  @@map("eat_out_histories")
 }
