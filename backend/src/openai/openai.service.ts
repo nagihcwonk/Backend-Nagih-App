@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { createWriteStream, mkdirSync } from 'fs';
@@ -13,16 +13,39 @@ export class OpenaiService implements OnModuleInit {
   onModuleInit() {
     this.client = new OpenAI({
       apiKey: this.configService.get<string>('OPENAI_API_KEY'),
-      // baseURL: this.configService.get<string>('OPENAI_BASE_URL'),
+      baseURL: this.configService.get<string>('OPENAI_BASE_URL'),
     });
   }
 
-  async chat(prompt: string): Promise<string> {
-    const response = await this.client.chat.completions.create({
-      model: 'seed-2-0-lite',
-      messages: [{ role: 'user', content: prompt }],
-    });
-    return response.choices[0].message.content ?? '';
+  async chat(prompt: string, retries = 2): Promise<string> {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const response = await this.client.chat.completions.create({
+          model: 'seed-2-0-lite',
+          messages: [{ role: 'user', content: prompt }],
+        })
+        return response.choices[0].message.content ?? ''
+      } catch (error: any) {
+        const status = error?.status ?? error?.response?.status
+  
+        // Rate limit → tunggu sebentar lalu retry
+        if (status === 429 && attempt < retries) {
+          const waitMs = (attempt + 1) * 2000 // 2s, 4s
+          console.warn(`Rate limit hit, retrying in ${waitMs}ms...`)
+          await new Promise(resolve => setTimeout(resolve, waitMs))
+          continue
+        }
+  
+        // Token habis / unauthorized → langsung throw
+        if (status === 401 || status === 402) {
+          throw new ServiceUnavailableException('Layanan AI tidak tersedia saat ini')
+        }
+  
+        // Error lain setelah semua retry habis
+        throw new ServiceUnavailableException('Layanan AI gagal merespons')
+      }
+    }
+    throw new ServiceUnavailableException('Layanan AI tidak tersedia')
   }
 
   async chatWithHistory(

@@ -4,6 +4,7 @@ import type { TableColumn } from '@nuxt/ui'
 import { type Row } from '@tanstack/table-core'
 import { useRestaurant, type Restaurant } from '@/composables/useRestaurant'
 import { useRouter } from 'vue-router'
+import ConfirmDelete from '@/components/base/ConfirmDelete.vue'
 
 const UButton       = resolveComponent('UButton')
 const UCheckbox     = resolveComponent('UCheckbox')
@@ -22,6 +23,13 @@ const columnVisibility = ref()
 const currentPage      = ref(1)
 const pageSize         = ref(10)
 
+const confirmOpen    = ref(false)
+const confirmLoading = ref(false)
+const selectedRow    = ref<Restaurant | null>(null)
+
+const confirmBulkOpen    = ref(false)
+const confirmBulkLoading = ref(false)
+
 const loadData = () => fetchRestaurants({
   page:   currentPage.value,
   limit:  pageSize.value,
@@ -37,25 +45,43 @@ watch(search, () => {
 
 watch(currentPage, () => loadData())
 
-const onDelete = async (row: Restaurant) => {
+const onDeleteClick = (row: Restaurant) => {
+  selectedRow.value = row
+  confirmOpen.value = true
+}
+
+const onBulkDeleteClick = () => {
+  confirmBulkOpen.value = true
+}
+
+const onConfirmDelete = async () => {
+  if (!selectedRow.value) return
+  confirmLoading.value = true
   try {
-    await deleteRestaurant(row.restaurant_uuid)
-    toast.add({ title: 'Berhasil', description: `${row.name} berhasil dihapus`, color: 'success' })
+    await deleteRestaurant(selectedRow.value.restaurant_uuid)
+    toast.add({ title: 'Berhasil', description: `${selectedRow.value.name} berhasil dihapus`, color: 'success' })
+    confirmOpen.value = false
     loadData()
   } catch {
     toast.add({ title: 'Gagal', description: 'Terjadi kesalahan', color: 'error' })
+  } finally {
+    confirmLoading.value = false
   }
 }
 
-const onBulkDelete = async () => {
+const onConfirmBulkDelete = async () => {
   const selectedRows = table.value?.tableApi?.getFilteredSelectedRowModel().rows ?? []
+  confirmBulkLoading.value = true
   try {
     await Promise.all(selectedRows.map(row => deleteRestaurant(row.original.restaurant_uuid)))
     toast.add({ title: 'Berhasil', description: `${selectedRows.length} restoran berhasil dihapus`, color: 'success' })
+    confirmBulkOpen.value = false
     rowSelection.value = {}
     loadData()
   } catch {
     toast.add({ title: 'Gagal', description: 'Terjadi kesalahan saat hapus', color: 'error' })
+  } finally {
+    confirmBulkLoading.value = false
   }
 }
 
@@ -72,7 +98,7 @@ function getRowItems(row: Row<Restaurant>) {
       label: 'Hapus',
       icon: 'i-lucide-trash',
       color: 'error',
-      onSelect() { onDelete(row.original) }
+      onSelect() { onDeleteClick(row.original) }
     }
   ]
 }
@@ -188,7 +214,7 @@ const columns: TableColumn<Restaurant>[] = [
             color="error"
             variant="subtle"
             icon="i-lucide-trash"
-            @click="onBulkDelete"
+            @click="onBulkDeleteClick"
           >
             <template #trailing>
               <UKbd>{{ table?.tableApi?.getFilteredSelectedRowModel().rows.length }}</UKbd>
@@ -245,6 +271,24 @@ const columns: TableColumn<Restaurant>[] = [
           :total="meta.total"
         />
       </div>
+
+      <!-- Single delete -->
+      <ConfirmDelete
+        v-model:open="confirmOpen"
+        :title="`Hapus ${selectedRow?.name}?`"
+        :loading="confirmLoading"
+        @confirm="onConfirmDelete"
+        @cancel="selectedRow = null"
+      />
+
+      <!-- Bulk delete -->
+      <ConfirmDelete
+        v-model:open="confirmBulkOpen"
+        :title="`Hapus ${table?.tableApi?.getFilteredSelectedRowModel().rows.length} restoran?`"
+        description="Semua restoran yang dipilih akan dihapus secara permanen."
+        :loading="confirmBulkLoading"
+        @confirm="onConfirmBulkDelete"
+      />
     </template>
   </UDashboardPanel>
 </template>

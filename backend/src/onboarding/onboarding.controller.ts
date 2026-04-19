@@ -22,4 +22,10 @@ export class OnboardingController {
   submit(@Req() req: any, @Body() dto: SubmitOnboardingDto) {
     return this.onboardingService.submitOnboarding(req.user.id, dto);
   }
+
+  @Post('reset')
+  @ApiOperation({ summary: 'Reset onboarding untuk mengulang dari awal' })
+  reset(@Req() req: any) {
+    return this.onboardingService.resetOnboarding(req.user.id)
+  }
 }

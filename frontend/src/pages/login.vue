@@ -4,6 +4,7 @@ import type { FormSubmitEvent, AuthFormField } from '@nuxt/ui'
 import { useAuth } from '@/composables/useAuth'
 
 const { login } = useAuth()
+const toast = useToast()
 
 const fields: AuthFormField[] = [{
   name: 'email',
@@ -11,21 +12,21 @@ const fields: AuthFormField[] = [{
   label: 'Email',
   placeholder: 'Enter your email',
   required: true,
-  defaultValue: 'admin@example.com'
+  defaultValue: 'admin@nagih.tech'
 }, {
   name: 'name',
   type: 'text',
   label: 'Username',
   placeholder: 'Enter your username',
   required: true,
-  defaultValue: 'admin'
+  defaultValue: 'Admin Nagih'
 }, {
   name: 'password',
   label: 'Password',
   type: 'password',
   placeholder: 'Enter your password',
   required: true,
-  defaultValue: 'admin123'
+  defaultValue: 'password123'
 }]
 
 const schema = z.object({
@@ -39,8 +40,29 @@ type Schema = z.output<typeof schema>
 const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
   try {
     await login(payload.data)
-  } catch (error) {
-    console.log(error)
+  } catch (error: any) {
+    const status  = error?.response?.status
+    const message = error?.response?.data?.message
+
+    if (status === 401) {
+      toast.add({
+        title: 'Login Gagal',
+        description: message ?? 'Email atau password salah',
+        color: 'error',
+      })
+    } else if (status === 404) {
+      toast.add({
+        title: 'Akun Tidak Ditemukan',
+        description: 'Email tidak terdaftar',
+        color: 'error',
+      })
+    } else {
+      toast.add({
+        title: 'Terjadi Kesalahan',
+        description: message ?? 'Silakan coba lagi',
+        color: 'error',
+      })
+    }
   }
 }
 </script>

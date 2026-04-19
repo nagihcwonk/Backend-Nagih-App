@@ -61,6 +61,8 @@ model User {
   eatOutLikes    EatOutLike[]    @relation("EatOutLikes")
   eatOutHistory  EatOutHistory[] @relation("EatOutHistory")
 
+  tasteProfileRecommendation TasteProfileRecommendation[] @relation("TasteProfileRecommendation")
+
   @@map("users")
 }
 
@@ -271,4 +273,16 @@ model EatOutHistory {
   eatOut EatOut @relation("EatOutHistory", fields: [eat_out_id], references: [id], onDelete: Cascade)
 
   @@map("eat_out_histories")
+}
+
+model TasteProfileRecommendation {
+  id              BigInt   @id @default(autoincrement())
+  rec_uuid        String   @unique @default(uuid())
+  user_id         BigInt   @unique
+  recommendations Json
+  generated_at    DateTime @default(now())
+  expires_at      DateTime
+
+  user User @relation("TasteProfileRecommendation", fields: [user_id], references: [id], onDelete: Cascade)
+  @@map("taste_profile_recommendations")
 }

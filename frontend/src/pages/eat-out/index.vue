@@ -24,6 +24,13 @@ const columnVisibility   = ref()
 const currentPage        = ref(1)
 const pageSize           = ref(10)
 
+const confirmOpen    = ref(false)
+const confirmLoading = ref(false)
+const selectedRow    = ref<EatOut | null>(null)
+
+const confirmBulkOpen    = ref(false)
+const confirmBulkLoading = ref(false)
+
 const baseUrl = import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
 
 // Build query params dari semua filter
@@ -47,25 +54,43 @@ watch([search, moodFilter, halalFilter], () => {
 
 watch(currentPage, () => loadData())
 
-const onDelete = async (row: EatOut) => {
+const onDeleteClick = (row: EatOut) => {
+  selectedRow.value = row
+  confirmOpen.value = true
+}
+
+const onBulkDeleteClick = () => {
+  confirmBulkOpen.value = true
+}
+
+const onConfirmDelete = async () => {
+  if (!selectedRow.value) return
+  confirmLoading.value = true
   try {
-    await deleteEatOut(row.eat_out_uuid)
-    toast.add({ title: 'Berhasil', description: `${row.title} berhasil dihapus`, color: 'success' })
+    await deleteEatOut(selectedRow.value.eat_out_uuid)
+    toast.add({ title: 'Berhasil', description: `${selectedRow.value.title} berhasil dihapus`, color: 'success' })
+    confirmOpen.value = false
     loadData()
   } catch {
     toast.add({ title: 'Gagal', description: 'Terjadi kesalahan', color: 'error' })
+  } finally {
+    confirmLoading.value = false
   }
 }
 
-const onBulkDelete = async () => {
+const onConfirmBulkDelete = async () => {
   const selectedRows = table.value?.tableApi?.getFilteredSelectedRowModel().rows ?? []
+  confirmBulkLoading.value = true
   try {
     await Promise.all(selectedRows.map(row => deleteEatOut(row.original.eat_out_uuid)))
-    toast.add({ title: 'Berhasil', description: `${selectedRows.length} data berhasil dihapus`, color: 'success' })
+    toast.add({ title: 'Berhasil', description: `${selectedRows.length} eat out berhasil dihapus`, color: 'success' })
+    confirmBulkOpen.value = false
     rowSelection.value = {}
     loadData()
   } catch {
     toast.add({ title: 'Gagal', description: 'Terjadi kesalahan saat hapus', color: 'error' })
+  } finally {
+    confirmBulkLoading.value = false
   }
 }
 
@@ -82,7 +107,7 @@ function getRowItems(row: Row<EatOut>) {
       label: 'Hapus',
       icon: 'i-lucide-trash',
       color: 'error',
-      onSelect() { onDelete(row.original) }
+      onSelect() { onDeleteClick(row.original) }
     }
   ]
 }
@@ -196,7 +221,7 @@ const columns: TableColumn<EatOut>[] = [
             color="error"
             variant="subtle"
             icon="i-lucide-trash"
-            @click="onBulkDelete"
+            @click="onBulkDeleteClick"
           >
             <template #trailing>
               <UKbd>{{ table?.tableApi?.getFilteredSelectedRowModel().rows.length }}</UKbd>
@@ -279,6 +304,24 @@ const columns: TableColumn<EatOut>[] = [
           :total="meta.total"
         />
       </div>
+
+      <!-- Single delete -->
+      <ConfirmDelete
+        v-model:open="confirmOpen"
+        :title="`Hapus ${selectedRow?.title}?`"
+        :loading="confirmLoading"
+        @confirm="onConfirmDelete"
+        @cancel="selectedRow = null"
+      />
+
+      <!-- Bulk delete -->
+      <ConfirmDelete
+        v-model:open="confirmBulkOpen"
+        :title="`Hapus ${table?.tableApi?.getFilteredSelectedRowModel().rows.length} eat out?`"
+        description="Semua eat out yang dipilih akan dihapus secara permanen."
+        :loading="confirmBulkLoading"
+        @confirm="onConfirmBulkDelete"
+      />
     </template>
   </UDashboardPanel>
 </template>

@@ -13,9 +13,13 @@ import { RestaurantModule } from './restaurant/restaurant.module';
 import { EatOutLikeModule } from './eat-out-like/eat-out-like.module';
 import { EatOutHistoryModule } from './eat-out-history/eat-out-history.module';
 import { FoodInsightModule } from './food-insight/food-insight.module';
+import { UserModule } from './user/user.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { TasteProfileModule } from './taste-profile/taste-profile.module';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     OpenaiModule,
@@ -27,7 +31,9 @@ import { FoodInsightModule } from './food-insight/food-insight.module';
     RestaurantModule,
     EatOutLikeModule,
     EatOutHistoryModule,
-    FoodInsightModule
+    FoodInsightModule,
+    UserModule,
+    TasteProfileModule
   ],
   controllers: [AppController],
   providers: [AppService],

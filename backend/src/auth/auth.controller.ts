@@ -31,6 +31,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @ApiBearerAuth('JWT-auth')
   @UseGuards(RefreshTokenGuard)
   @ApiOperation({ summary: 'Refresh access token' })
   refresh(@CurrentUser() user: any) {
@@ -38,6 +39,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @ApiBearerAuth('JWT-auth')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Logout' })
@@ -46,6 +48,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiBearerAuth('JWT-auth')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user' })

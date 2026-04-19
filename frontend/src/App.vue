@@ -24,7 +24,7 @@ useHead({
 
 <template>
   <Suspense>
-    <UApp>
+    <UApp :toaster="{ position: 'top-right' }">
       <RouterView :is="layout" />
     </UApp>
   </Suspense>

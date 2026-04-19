@@ -62,3 +62,8 @@ export type EatOutLike = Prisma.EatOutLikeModel
  * 
  */
 export type EatOutHistory = Prisma.EatOutHistoryModel
+/**
+ * Model TasteProfileRecommendation
+ * 
+ */
+export type TasteProfileRecommendation = Prisma.TasteProfileRecommendationModel

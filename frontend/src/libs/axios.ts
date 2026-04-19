@@ -60,6 +60,10 @@ axiosInstance.interceptors.response.use(
           .catch(err => Promise.reject(err))
       }
 
+      if (window.location.pathname === '/login') {
+        return Promise.reject(error)
+      }
+
       originalRequest._retry = true
       isRefreshing = true
 

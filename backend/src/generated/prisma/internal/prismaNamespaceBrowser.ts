@@ -59,7 +59,8 @@ export const ModelName = {
   EatOut: 'EatOut',
   EatOutRestaurant: 'EatOutRestaurant',
   EatOutLike: 'EatOutLike',
-  EatOutHistory: 'EatOutHistory'
+  EatOutHistory: 'EatOutHistory',
+  TasteProfileRecommendation: 'TasteProfileRecommendation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -251,6 +252,18 @@ export const EatOutHistoryScalarFieldEnum = {
 export type EatOutHistoryScalarFieldEnum = (typeof EatOutHistoryScalarFieldEnum)[keyof typeof EatOutHistoryScalarFieldEnum]
 
 
+export const TasteProfileRecommendationScalarFieldEnum = {
+  id: 'id',
+  rec_uuid: 'rec_uuid',
+  user_id: 'user_id',
+  recommendations: 'recommendations',
+  generated_at: 'generated_at',
+  expires_at: 'expires_at'
+} as const
+
+export type TasteProfileRecommendationScalarFieldEnum = (typeof TasteProfileRecommendationScalarFieldEnum)[keyof typeof TasteProfileRecommendationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -369,4 +382,11 @@ export const EatOutHistoryOrderByRelevanceFieldEnum = {
 } as const
 
 export type EatOutHistoryOrderByRelevanceFieldEnum = (typeof EatOutHistoryOrderByRelevanceFieldEnum)[keyof typeof EatOutHistoryOrderByRelevanceFieldEnum]
+
+
+export const TasteProfileRecommendationOrderByRelevanceFieldEnum = {
+  rec_uuid: 'rec_uuid'
+} as const
+
+export type TasteProfileRecommendationOrderByRelevanceFieldEnum = (typeof TasteProfileRecommendationOrderByRelevanceFieldEnum)[keyof typeof TasteProfileRecommendationOrderByRelevanceFieldEnum]
 

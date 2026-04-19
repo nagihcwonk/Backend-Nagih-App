@@ -67,10 +67,12 @@ const isSubmitting          = ref(false)
 const isLoadingData         = ref(false)
 
 const typeMoodOptions = [
-  { label: 'Comfort', value: 'comfort' },
-  { label: 'Healthy', value: 'healthy' },
-  { label: 'Spicy',   value: 'spicy' },
-  { label: 'Sweet',   value: 'sweet' },
+  { label: 'Lelah', value: 'lelah' },
+  { label: 'Santai', value: 'santai' },
+  { label: 'Semangat',   value: 'semangat' },
+  { label: 'Stress',   value: 'stress' },
+  { label: 'Lapar Banget',   value: 'lapar_banget' },
+  { label: 'Senang',   value: 'senang' },
 ]
 
 const restaurantOptions = computed(() =>

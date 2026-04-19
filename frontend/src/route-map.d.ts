@@ -135,6 +135,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/user/': RouteRecordInfo<
+      '/user/',
+      '/user',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/user/[id]/edit': RouteRecordInfo<
+      '/user/[id]/edit',
+      '/user/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
   }
 
   /**
@@ -239,6 +253,18 @@ declare module 'vue-router/auto-routes' {
     'src/pages/settings/security.vue': {
       routes:
         | '/settings/security'
+      views:
+        | never
+    }
+    'src/pages/user/index.vue': {
+      routes:
+        | '/user/'
+      views:
+        | never
+    }
+    'src/pages/user/[id]/edit.vue': {
+      routes:
+        | '/user/[id]/edit'
       views:
         | never
     }

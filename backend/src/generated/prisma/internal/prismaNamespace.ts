@@ -392,7 +392,8 @@ export const ModelName = {
   EatOut: 'EatOut',
   EatOutRestaurant: 'EatOutRestaurant',
   EatOutLike: 'EatOutLike',
-  EatOutHistory: 'EatOutHistory'
+  EatOutHistory: 'EatOutHistory',
+  TasteProfileRecommendation: 'TasteProfileRecommendation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -408,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory"
+    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1006,6 +1007,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TasteProfileRecommendation: {
+      payload: Prisma.$TasteProfileRecommendationPayload<ExtArgs>
+      fields: Prisma.TasteProfileRecommendationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TasteProfileRecommendationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TasteProfileRecommendationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload>
+        }
+        findFirst: {
+          args: Prisma.TasteProfileRecommendationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TasteProfileRecommendationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload>
+        }
+        findMany: {
+          args: Prisma.TasteProfileRecommendationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload>[]
+        }
+        create: {
+          args: Prisma.TasteProfileRecommendationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload>
+        }
+        createMany: {
+          args: Prisma.TasteProfileRecommendationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.TasteProfileRecommendationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload>
+        }
+        update: {
+          args: Prisma.TasteProfileRecommendationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload>
+        }
+        deleteMany: {
+          args: Prisma.TasteProfileRecommendationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TasteProfileRecommendationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.TasteProfileRecommendationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TasteProfileRecommendationPayload>
+        }
+        aggregate: {
+          args: Prisma.TasteProfileRecommendationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTasteProfileRecommendation>
+        }
+        groupBy: {
+          args: Prisma.TasteProfileRecommendationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TasteProfileRecommendationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TasteProfileRecommendationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TasteProfileRecommendationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1218,6 +1285,18 @@ export const EatOutHistoryScalarFieldEnum = {
 export type EatOutHistoryScalarFieldEnum = (typeof EatOutHistoryScalarFieldEnum)[keyof typeof EatOutHistoryScalarFieldEnum]
 
 
+export const TasteProfileRecommendationScalarFieldEnum = {
+  id: 'id',
+  rec_uuid: 'rec_uuid',
+  user_id: 'user_id',
+  recommendations: 'recommendations',
+  generated_at: 'generated_at',
+  expires_at: 'expires_at'
+} as const
+
+export type TasteProfileRecommendationScalarFieldEnum = (typeof TasteProfileRecommendationScalarFieldEnum)[keyof typeof TasteProfileRecommendationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1336,6 +1415,13 @@ export const EatOutHistoryOrderByRelevanceFieldEnum = {
 } as const
 
 export type EatOutHistoryOrderByRelevanceFieldEnum = (typeof EatOutHistoryOrderByRelevanceFieldEnum)[keyof typeof EatOutHistoryOrderByRelevanceFieldEnum]
+
+
+export const TasteProfileRecommendationOrderByRelevanceFieldEnum = {
+  rec_uuid: 'rec_uuid'
+} as const
+
+export type TasteProfileRecommendationOrderByRelevanceFieldEnum = (typeof TasteProfileRecommendationOrderByRelevanceFieldEnum)[keyof typeof TasteProfileRecommendationOrderByRelevanceFieldEnum]
 
 
 
@@ -1503,6 +1589,7 @@ export type GlobalOmitConfig = {
   eatOutRestaurant?: Prisma.EatOutRestaurantOmit
   eatOutLike?: Prisma.EatOutLikeOmit
   eatOutHistory?: Prisma.EatOutHistoryOmit
+  tasteProfileRecommendation?: Prisma.TasteProfileRecommendationOmit
 }
 
 /* Types for Logging */
