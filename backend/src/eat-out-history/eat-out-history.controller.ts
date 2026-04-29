@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Body, Query, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { EatOutHistoryService } from './eat-out-history.service'
@@ -13,7 +13,7 @@ export class EatOutHistoryController {
   constructor(private readonly service: EatOutHistoryService) {}
 
   @Post('record')
-  @ApiOperation({ summary: 'Catat interaksi user dengan eat out (view, recommend, dll)' })
+  @ApiOperation({ summary: 'Catat interaksi user dengan eat out / taste profile' })
   record(
     @CurrentUser('id') userId: number,
     @Body() dto: RecordHistoryDto,
@@ -22,7 +22,10 @@ export class EatOutHistoryController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get riwayat eat out user' })
+  @ApiOperation({ summary: 'Get riwayat user (digroup by tanggal: Hari Ini, Kemarin, dll)' })
+  @ApiQuery({ name: 'period', required: false, enum: ['today', 'week', 'month'] })
+  @ApiQuery({ name: 'mode',   required: false, enum: ['eat_out', 'taste_profile'] })
+  @ApiQuery({ name: 'action', required: false, enum: ['view', 'like', 'unlike', 'recommend'] })
   findAll(
     @CurrentUser('id') userId: number,
     @Query() query: QueryHistoryDto,
@@ -31,7 +34,7 @@ export class EatOutHistoryController {
   }
 
   @Get('stats')
-  @ApiOperation({ summary: 'Get statistik riwayat (total rekomendasi, like, unique food)' })
+  @ApiOperation({ summary: 'Get statistik riwayat + breakdown per mode' })
   getStats(@CurrentUser('id') userId: number) {
     return this.service.getStats(userId)
   }

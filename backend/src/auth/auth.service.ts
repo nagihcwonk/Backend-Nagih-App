@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
   ConflictException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { PrismaService } from '../../prisma/prisma.service'
@@ -12,102 +13,132 @@ import * as bcrypt from 'bcryptjs'
 import { FirebaseService } from '@/firebase/firebase.service'
 import { SocialLoginDto } from './dto/social-login.dto'
 import * as crypto from 'crypto'
-
+import { OtpService } from '../otp/otp.service'
+import { MailService } from '@/mail/mail.service'
 
 @Injectable()
 export class AuthService {
   constructor(
-    private prisma: PrismaService,
-    private jwtService: JwtService,
-    private firebaseService: FirebaseService,
+    private prisma:      PrismaService,
+    private jwtService:  JwtService,
+    private firebase:    FirebaseService,
+    private otpService:  OtpService,
+    private mailService:  MailService,
   ) {}
 
-  async socialLogin(dto: SocialLoginDto) {
-    let decoded: any
-    try {
-      decoded = await this.firebaseService.verifyIdToken(dto.id_token)
-    } catch (err) {
-      throw new UnauthorizedException('Token Firebase tidak valid atau sudah expired')
-    }
-  
-    try { // ✅ wrap sisanya dengan try-catch untuk lihat error
-      const providerIds = decoded.firebase?.identities
-      const isGoogle = providerIds?.['google.com']?.length > 0
-      const isApple  = providerIds?.['apple.com']?.length > 0
-      const isEmail  = providerIds?.['password']?.length > 0
-  
-      if (dto.provider === 'google' && !isGoogle) {
-        throw new UnauthorizedException('Token bukan dari Google')
-      }
-      if (dto.provider === 'apple' && !isApple) {
-        throw new UnauthorizedException('Token bukan dari Apple')
-      }
-  
-      const firebaseUid = decoded.uid
-      const email       = decoded.email ?? null
-      const name        = decoded.name  ?? decoded.email?.split('@')[0] ?? 'User'
-  
-      const randomPassword = crypto.randomBytes(32).toString('hex')
-      const hashedPassword = await bcrypt.hash(randomPassword, 10)
-  
-      const user = await this.prisma.user.upsert({
-        where:  { firebase_uid: firebaseUid },
-        update: { name, email },
-        create: {
-          firebase_uid: firebaseUid,
-          email,
-          name,
-          password: hashedPassword,
-          provider: dto.provider,
-          status: 'active',
-        },
-      })
-  
-      const payload = { 
-        sub: Number(user.id),  // ✅ convert BigInt ke Number
-        email: user.email, 
-        name: user.name 
-      }
-      const tokens = await this.generateTokens(Number(user.id), user.email)
-      
-      return {
-        message: 'Login berhasil',
-        data: {
-          access_token: tokens.access_token,
-          user: {
-            id:       Number(user.id),  // ✅ convert juga di response
-            name:     user.name,
-            email:    user.email,
-            provider: user.provider,
-          },
-        },
-      }
-    } catch (err) {
-      throw err
-    }
-  }
+  // ==================== REGISTER → Kirim OTP ====================
 
   async register(dto: RegisterDto) {
-    const exists = await this.prisma.user.findUnique({ where: { email: dto.email } })
-    if (exists) throw new ConflictException('Email sudah terdaftar')
+    try {
+      const exists = await this.prisma.user.findUnique({ where: { email: dto.email } })
+      if (exists) throw new ConflictException('Email sudah terdaftar')
+  
+      const hashedPassword = await bcrypt.hash(dto.password, 10)
 
-    const hashedPassword = await bcrypt.hash(dto.password, 10)
-    const user = await this.prisma.user.create({
-      data: { 
-        name: dto.name, 
-        email: dto.email, 
-        password: hashedPassword 
-      },
-    })
-
-    const tokens = await this.generateTokens(Number(user.id), user.email)
-    await this.saveRefreshToken(Number(user.id), tokens.refresh_token)
-    return { message: 'Registrasi berhasil', data: tokens }
+      // 1. Generate OTP dulu
+      const code = Math.floor(1000 + Math.random() * 9000).toString()
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
+  
+      // 2. Kirim email DULU — kalau gagal, tidak ada yang tersimpan ke DB
+      await this.mailService.sendOtp(dto.email, dto.name, code)
+  
+      // 3. Baru simpan user + OTP ke DB setelah email berhasil
+      await this.prisma.$transaction([
+        this.prisma.user.create({
+          data: {
+            name:     dto.name,
+            email:    dto.email,
+            password: hashedPassword,
+            status:   'pending',
+          },
+        }),
+        this.prisma.otpCode.create({
+          data: {
+            email: dto.email,
+            code,
+            expires_at: expiresAt,
+          },
+        }),
+      ])
+  
+      return {
+        message: 'Registrasi berhasil! Kode OTP telah dikirim ke email kamu.',
+        data:    { email: dto.email },
+      }
+    } catch (error) {
+      console.error('Register error:', error)
+      throw error
+    }
   }
 
+  // ==================== VERIFY OTP → Aktifkan akun ====================
+
+  async verifyOtp(email: string, code: string) {
+    const user = await this.prisma.user.findUnique({ where: { email } })
+    if (!user) throw new BadRequestException('Email tidak ditemukan')
+
+    if (user.status === 'active') {
+      throw new BadRequestException('Akun sudah terverifikasi')
+    }
+
+    // Verifikasi OTP
+    await this.otpService.verifyOtp(email, code)
+
+    // Aktifkan akun
+    await this.prisma.user.update({
+      where: { email },
+      data:  { status: 'active' },
+    })
+
+    // Auto login setelah verifikasi
+    const tokens = await this.generateTokens(Number(user.id), user.email)
+    await this.saveRefreshToken(Number(user.id), tokens.refresh_token)
+
+    return {
+      message: 'Email berhasil diverifikasi! Selamat datang di NAGIH 🎉',
+      data: {
+        ...tokens,
+        user: {
+          id:    Number(user.id),
+          name:  user.name,
+          email: user.email,
+        },
+      },
+    }
+  }
+
+  // ==================== RESEND OTP ====================
+
+  async resendOtp(email: string) {
+    const user = await this.prisma.user.findUnique({ where: { email } })
+    if (!user) throw new BadRequestException('Email tidak ditemukan')
+
+    if (user.status === 'active') {
+      throw new BadRequestException('Akun sudah terverifikasi')
+    }
+
+    await this.otpService.sendOtp(email, user.name)
+
+    return {
+      message: 'Kode OTP baru telah dikirim ke email kamu',
+      data:    { email },
+    }
+  }
+
+  // ==================== LOGIN ====================
+
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email, name: dto.name } })
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email, name: dto.name }
+    })
     if (!user) throw new UnauthorizedException('Email atau password salah')
+
+    // Cek akun sudah diverifikasi
+    if (user.status === 'pending') {
+      throw new UnauthorizedException(
+        'Email belum diverifikasi. Silakan cek email kamu untuk kode OTP.'
+      )
+    }
 
     if (user.provider !== null && user.provider !== '') {
       throw new UnauthorizedException(
@@ -130,6 +161,64 @@ export class AuthService {
     }
   }
 
+  // ==================== SOCIAL LOGIN ====================
+
+  async socialLogin(dto: SocialLoginDto) {
+    let decoded: any
+    try {
+      decoded = await this.firebase.verifyIdToken(dto.id_token)
+    } catch {
+      throw new UnauthorizedException('Token Firebase tidak valid atau sudah expired')
+    }
+
+    try {
+      const providerIds = decoded.firebase?.identities
+      const isGoogle    = providerIds?.['google.com']?.length > 0
+      const isApple     = providerIds?.['apple.com']?.length > 0
+
+      if (dto.provider === 'google' && !isGoogle) throw new UnauthorizedException('Token bukan dari Google')
+      if (dto.provider === 'apple'  && !isApple)  throw new UnauthorizedException('Token bukan dari Apple')
+
+      const firebaseUid    = decoded.uid
+      const email          = decoded.email ?? null
+      const name           = decoded.name ?? decoded.email?.split('@')[0] ?? 'User'
+      const randomPassword = crypto.randomBytes(32).toString('hex')
+      const hashedPassword = await bcrypt.hash(randomPassword, 10)
+
+      const user = await this.prisma.user.upsert({
+        where:  { firebase_uid: firebaseUid },
+        update: { name, email },
+        create: {
+          firebase_uid: firebaseUid,
+          email,
+          name,
+          password: hashedPassword,
+          provider: dto.provider,
+          status:   'active', // social login langsung aktif
+        },
+      })
+
+      const tokens = await this.generateTokens(Number(user.id), user.email)
+
+      return {
+        message: 'Login berhasil',
+        data: {
+          access_token: tokens.access_token,
+          user: {
+            id:       Number(user.id),
+            name:     user.name,
+            email:    user.email,
+            provider: user.provider,
+          },
+        },
+      }
+    } catch (err) {
+      throw err
+    }
+  }
+
+  // ==================== REFRESH & LOGOUT ====================
+
   async refresh(userId: number, refreshToken: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user?.refreshToken) throw new ForbiddenException('Akses ditolak')
@@ -145,28 +234,30 @@ export class AuthService {
   async logout(userId: number) {
     await this.prisma.user.update({
       where: { id: userId },
-      data: { refreshToken: null },
+      data:  { refreshToken: null },
     })
     return { message: 'Logout berhasil', data: null }
   }
 
   async me(userId: number) {
     const user = await this.prisma.user.findUnique({
-      where: { id: userId },
+      where:  { id: userId },
       select: { id: true, name: true, email: true, created_at: true },
     })
     return { message: 'Data user', data: user }
   }
 
+  // ==================== HELPERS ====================
+
   private async generateTokens(userId: number, email: string) {
     const payload = { sub: userId, email }
     const [access_token, refresh_token] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: process.env.JWT_ACCESS_SECRET,
+        secret:    process.env.JWT_ACCESS_SECRET,
         expiresIn: process.env.JWT_ACCESS_EXPIRES as any,
       }),
       this.jwtService.signAsync(payload, {
-        secret: process.env.JWT_REFRESH_SECRET,
+        secret:    process.env.JWT_REFRESH_SECRET,
         expiresIn: process.env.JWT_REFRESH_EXPIRES as any,
       }),
     ])
@@ -177,7 +268,7 @@ export class AuthService {
     const hashed = await bcrypt.hash(refreshToken, 10)
     await this.prisma.user.update({
       where: { id: userId },
-      data: { refreshToken: hashed },
+      data:  { refreshToken: hashed },
     })
   }
 }

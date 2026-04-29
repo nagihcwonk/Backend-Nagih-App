@@ -24,6 +24,13 @@ const links = computed(() => [[
     onSelect: () => { open.value = false }
   },
   {
+    label: 'Taste Profile',
+    icon: 'i-lucide-utensils',
+    to: '/taste-profile',
+    active: route.path.startsWith('/taste-profile'),
+    onSelect: () => { open.value = false }
+  },
+  {
     label: 'Eat Out',
     icon: 'i-lucide-utensils',
     to: '/eat-out',

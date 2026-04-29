@@ -393,7 +393,14 @@ export const ModelName = {
   EatOutRestaurant: 'EatOutRestaurant',
   EatOutLike: 'EatOutLike',
   EatOutHistory: 'EatOutHistory',
-  TasteProfileRecommendation: 'TasteProfileRecommendation'
+  TasteProfileRecommendation: 'TasteProfileRecommendation',
+  NearbyRestaurantCache: 'NearbyRestaurantCache',
+  OtpCode: 'OtpCode',
+  MasterTasteProfiles: 'MasterTasteProfiles',
+  MasterTasteProfileEatOut: 'MasterTasteProfileEatOut',
+  CookSelfRecipe: 'CookSelfRecipe',
+  CookSelfLike: 'CookSelfLike',
+  CookSelfHistory: 'CookSelfHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -409,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation"
+    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation" | "nearbyRestaurantCache" | "otpCode" | "masterTasteProfiles" | "masterTasteProfileEatOut" | "cookSelfRecipe" | "cookSelfLike" | "cookSelfHistory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1073,6 +1080,468 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NearbyRestaurantCache: {
+      payload: Prisma.$NearbyRestaurantCachePayload<ExtArgs>
+      fields: Prisma.NearbyRestaurantCacheFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NearbyRestaurantCacheFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NearbyRestaurantCacheFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload>
+        }
+        findFirst: {
+          args: Prisma.NearbyRestaurantCacheFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NearbyRestaurantCacheFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload>
+        }
+        findMany: {
+          args: Prisma.NearbyRestaurantCacheFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload>[]
+        }
+        create: {
+          args: Prisma.NearbyRestaurantCacheCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload>
+        }
+        createMany: {
+          args: Prisma.NearbyRestaurantCacheCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.NearbyRestaurantCacheDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload>
+        }
+        update: {
+          args: Prisma.NearbyRestaurantCacheUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload>
+        }
+        deleteMany: {
+          args: Prisma.NearbyRestaurantCacheDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NearbyRestaurantCacheUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.NearbyRestaurantCacheUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NearbyRestaurantCachePayload>
+        }
+        aggregate: {
+          args: Prisma.NearbyRestaurantCacheAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNearbyRestaurantCache>
+        }
+        groupBy: {
+          args: Prisma.NearbyRestaurantCacheGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NearbyRestaurantCacheGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NearbyRestaurantCacheCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NearbyRestaurantCacheCountAggregateOutputType> | number
+        }
+      }
+    }
+    OtpCode: {
+      payload: Prisma.$OtpCodePayload<ExtArgs>
+      fields: Prisma.OtpCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OtpCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OtpCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload>
+        }
+        findFirst: {
+          args: Prisma.OtpCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OtpCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload>
+        }
+        findMany: {
+          args: Prisma.OtpCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload>[]
+        }
+        create: {
+          args: Prisma.OtpCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload>
+        }
+        createMany: {
+          args: Prisma.OtpCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.OtpCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload>
+        }
+        update: {
+          args: Prisma.OtpCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.OtpCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OtpCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.OtpCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpCodePayload>
+        }
+        aggregate: {
+          args: Prisma.OtpCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOtpCode>
+        }
+        groupBy: {
+          args: Prisma.OtpCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OtpCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OtpCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OtpCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    MasterTasteProfiles: {
+      payload: Prisma.$MasterTasteProfilesPayload<ExtArgs>
+      fields: Prisma.MasterTasteProfilesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MasterTasteProfilesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MasterTasteProfilesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload>
+        }
+        findFirst: {
+          args: Prisma.MasterTasteProfilesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MasterTasteProfilesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload>
+        }
+        findMany: {
+          args: Prisma.MasterTasteProfilesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload>[]
+        }
+        create: {
+          args: Prisma.MasterTasteProfilesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload>
+        }
+        createMany: {
+          args: Prisma.MasterTasteProfilesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MasterTasteProfilesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload>
+        }
+        update: {
+          args: Prisma.MasterTasteProfilesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload>
+        }
+        deleteMany: {
+          args: Prisma.MasterTasteProfilesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MasterTasteProfilesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MasterTasteProfilesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfilesPayload>
+        }
+        aggregate: {
+          args: Prisma.MasterTasteProfilesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMasterTasteProfiles>
+        }
+        groupBy: {
+          args: Prisma.MasterTasteProfilesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterTasteProfilesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MasterTasteProfilesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterTasteProfilesCountAggregateOutputType> | number
+        }
+      }
+    }
+    MasterTasteProfileEatOut: {
+      payload: Prisma.$MasterTasteProfileEatOutPayload<ExtArgs>
+      fields: Prisma.MasterTasteProfileEatOutFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MasterTasteProfileEatOutFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MasterTasteProfileEatOutFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload>
+        }
+        findFirst: {
+          args: Prisma.MasterTasteProfileEatOutFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MasterTasteProfileEatOutFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload>
+        }
+        findMany: {
+          args: Prisma.MasterTasteProfileEatOutFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload>[]
+        }
+        create: {
+          args: Prisma.MasterTasteProfileEatOutCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload>
+        }
+        createMany: {
+          args: Prisma.MasterTasteProfileEatOutCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MasterTasteProfileEatOutDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload>
+        }
+        update: {
+          args: Prisma.MasterTasteProfileEatOutUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload>
+        }
+        deleteMany: {
+          args: Prisma.MasterTasteProfileEatOutDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MasterTasteProfileEatOutUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MasterTasteProfileEatOutUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterTasteProfileEatOutPayload>
+        }
+        aggregate: {
+          args: Prisma.MasterTasteProfileEatOutAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMasterTasteProfileEatOut>
+        }
+        groupBy: {
+          args: Prisma.MasterTasteProfileEatOutGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterTasteProfileEatOutGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MasterTasteProfileEatOutCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterTasteProfileEatOutCountAggregateOutputType> | number
+        }
+      }
+    }
+    CookSelfRecipe: {
+      payload: Prisma.$CookSelfRecipePayload<ExtArgs>
+      fields: Prisma.CookSelfRecipeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CookSelfRecipeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CookSelfRecipeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload>
+        }
+        findFirst: {
+          args: Prisma.CookSelfRecipeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CookSelfRecipeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload>
+        }
+        findMany: {
+          args: Prisma.CookSelfRecipeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload>[]
+        }
+        create: {
+          args: Prisma.CookSelfRecipeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload>
+        }
+        createMany: {
+          args: Prisma.CookSelfRecipeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CookSelfRecipeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload>
+        }
+        update: {
+          args: Prisma.CookSelfRecipeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload>
+        }
+        deleteMany: {
+          args: Prisma.CookSelfRecipeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CookSelfRecipeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CookSelfRecipeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfRecipePayload>
+        }
+        aggregate: {
+          args: Prisma.CookSelfRecipeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCookSelfRecipe>
+        }
+        groupBy: {
+          args: Prisma.CookSelfRecipeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CookSelfRecipeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CookSelfRecipeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CookSelfRecipeCountAggregateOutputType> | number
+        }
+      }
+    }
+    CookSelfLike: {
+      payload: Prisma.$CookSelfLikePayload<ExtArgs>
+      fields: Prisma.CookSelfLikeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CookSelfLikeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CookSelfLikeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload>
+        }
+        findFirst: {
+          args: Prisma.CookSelfLikeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CookSelfLikeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload>
+        }
+        findMany: {
+          args: Prisma.CookSelfLikeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload>[]
+        }
+        create: {
+          args: Prisma.CookSelfLikeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload>
+        }
+        createMany: {
+          args: Prisma.CookSelfLikeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CookSelfLikeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload>
+        }
+        update: {
+          args: Prisma.CookSelfLikeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload>
+        }
+        deleteMany: {
+          args: Prisma.CookSelfLikeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CookSelfLikeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CookSelfLikeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfLikePayload>
+        }
+        aggregate: {
+          args: Prisma.CookSelfLikeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCookSelfLike>
+        }
+        groupBy: {
+          args: Prisma.CookSelfLikeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CookSelfLikeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CookSelfLikeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CookSelfLikeCountAggregateOutputType> | number
+        }
+      }
+    }
+    CookSelfHistory: {
+      payload: Prisma.$CookSelfHistoryPayload<ExtArgs>
+      fields: Prisma.CookSelfHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CookSelfHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CookSelfHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.CookSelfHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CookSelfHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.CookSelfHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.CookSelfHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.CookSelfHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CookSelfHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload>
+        }
+        update: {
+          args: Prisma.CookSelfHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.CookSelfHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CookSelfHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CookSelfHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CookSelfHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.CookSelfHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCookSelfHistory>
+        }
+        groupBy: {
+          args: Prisma.CookSelfHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CookSelfHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CookSelfHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CookSelfHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1204,6 +1673,8 @@ export const RestaurantScalarFieldEnum = {
   long: 'long',
   image_url: 'image_url',
   google_maps_url: 'google_maps_url',
+  google_place_id: 'google_place_id',
+  rating: 'rating',
   created_by: 'created_by',
   updated_by: 'updated_by',
   deleted_by: 'deleted_by',
@@ -1266,6 +1737,7 @@ export const EatOutLikeScalarFieldEnum = {
   user_id: 'user_id',
   eat_out_id: 'eat_out_id',
   is_liked: 'is_liked',
+  mode: 'mode',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -1279,6 +1751,7 @@ export const EatOutHistoryScalarFieldEnum = {
   user_id: 'user_id',
   eat_out_id: 'eat_out_id',
   action: 'action',
+  mode: 'mode',
   created_at: 'created_at'
 } as const
 
@@ -1295,6 +1768,107 @@ export const TasteProfileRecommendationScalarFieldEnum = {
 } as const
 
 export type TasteProfileRecommendationScalarFieldEnum = (typeof TasteProfileRecommendationScalarFieldEnum)[keyof typeof TasteProfileRecommendationScalarFieldEnum]
+
+
+export const NearbyRestaurantCacheScalarFieldEnum = {
+  id: 'id',
+  cache_uuid: 'cache_uuid',
+  keyword: 'keyword',
+  lat: 'lat',
+  long: 'long',
+  radius_m: 'radius_m',
+  results: 'results',
+  expires_at: 'expires_at',
+  created_at: 'created_at'
+} as const
+
+export type NearbyRestaurantCacheScalarFieldEnum = (typeof NearbyRestaurantCacheScalarFieldEnum)[keyof typeof NearbyRestaurantCacheScalarFieldEnum]
+
+
+export const OtpCodeScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  code: 'code',
+  expires_at: 'expires_at',
+  is_used: 'is_used',
+  created_at: 'created_at'
+} as const
+
+export type OtpCodeScalarFieldEnum = (typeof OtpCodeScalarFieldEnum)[keyof typeof OtpCodeScalarFieldEnum]
+
+
+export const MasterTasteProfilesScalarFieldEnum = {
+  id: 'id',
+  master_uuid: 'master_uuid',
+  name: 'name',
+  description: 'description',
+  spicy: 'spicy',
+  savory: 'savory',
+  bear_fruit: 'bear_fruit',
+  sweet: 'sweet',
+  strong_odor: 'strong_odor',
+  tolerance: 'tolerance',
+  is_active: 'is_active',
+  source: 'source',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type MasterTasteProfilesScalarFieldEnum = (typeof MasterTasteProfilesScalarFieldEnum)[keyof typeof MasterTasteProfilesScalarFieldEnum]
+
+
+export const MasterTasteProfileEatOutScalarFieldEnum = {
+  id: 'id',
+  master_taste_profile_id: 'master_taste_profile_id',
+  eat_out_id: 'eat_out_id',
+  rank: 'rank',
+  match_score: 'match_score',
+  created_at: 'created_at'
+} as const
+
+export type MasterTasteProfileEatOutScalarFieldEnum = (typeof MasterTasteProfileEatOutScalarFieldEnum)[keyof typeof MasterTasteProfileEatOutScalarFieldEnum]
+
+
+export const CookSelfRecipeScalarFieldEnum = {
+  id: 'id',
+  recipe_uuid: 'recipe_uuid',
+  user_id: 'user_id',
+  session_id: 'session_id',
+  request_message: 'request_message',
+  recipes: 'recipes',
+  created_at: 'created_at'
+} as const
+
+export type CookSelfRecipeScalarFieldEnum = (typeof CookSelfRecipeScalarFieldEnum)[keyof typeof CookSelfRecipeScalarFieldEnum]
+
+
+export const CookSelfLikeScalarFieldEnum = {
+  id: 'id',
+  like_uuid: 'like_uuid',
+  user_id: 'user_id',
+  recipe_id: 'recipe_id',
+  is_liked: 'is_liked',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type CookSelfLikeScalarFieldEnum = (typeof CookSelfLikeScalarFieldEnum)[keyof typeof CookSelfLikeScalarFieldEnum]
+
+
+export const CookSelfHistoryScalarFieldEnum = {
+  id: 'id',
+  history_uuid: 'history_uuid',
+  user_id: 'user_id',
+  recipe_id: 'recipe_id',
+  action: 'action',
+  created_at: 'created_at'
+} as const
+
+export type CookSelfHistoryScalarFieldEnum = (typeof CookSelfHistoryScalarFieldEnum)[keyof typeof CookSelfHistoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1383,7 +1957,8 @@ export const RestaurantOrderByRelevanceFieldEnum = {
   address: 'address',
   open_hours: 'open_hours',
   image_url: 'image_url',
-  google_maps_url: 'google_maps_url'
+  google_maps_url: 'google_maps_url',
+  google_place_id: 'google_place_id'
 } as const
 
 export type RestaurantOrderByRelevanceFieldEnum = (typeof RestaurantOrderByRelevanceFieldEnum)[keyof typeof RestaurantOrderByRelevanceFieldEnum]
@@ -1403,7 +1978,8 @@ export type EatOutOrderByRelevanceFieldEnum = (typeof EatOutOrderByRelevanceFiel
 
 
 export const EatOutLikeOrderByRelevanceFieldEnum = {
-  like_uuid: 'like_uuid'
+  like_uuid: 'like_uuid',
+  mode: 'mode'
 } as const
 
 export type EatOutLikeOrderByRelevanceFieldEnum = (typeof EatOutLikeOrderByRelevanceFieldEnum)[keyof typeof EatOutLikeOrderByRelevanceFieldEnum]
@@ -1411,7 +1987,8 @@ export type EatOutLikeOrderByRelevanceFieldEnum = (typeof EatOutLikeOrderByRelev
 
 export const EatOutHistoryOrderByRelevanceFieldEnum = {
   history_uuid: 'history_uuid',
-  action: 'action'
+  action: 'action',
+  mode: 'mode'
 } as const
 
 export type EatOutHistoryOrderByRelevanceFieldEnum = (typeof EatOutHistoryOrderByRelevanceFieldEnum)[keyof typeof EatOutHistoryOrderByRelevanceFieldEnum]
@@ -1422,6 +1999,56 @@ export const TasteProfileRecommendationOrderByRelevanceFieldEnum = {
 } as const
 
 export type TasteProfileRecommendationOrderByRelevanceFieldEnum = (typeof TasteProfileRecommendationOrderByRelevanceFieldEnum)[keyof typeof TasteProfileRecommendationOrderByRelevanceFieldEnum]
+
+
+export const NearbyRestaurantCacheOrderByRelevanceFieldEnum = {
+  cache_uuid: 'cache_uuid',
+  keyword: 'keyword'
+} as const
+
+export type NearbyRestaurantCacheOrderByRelevanceFieldEnum = (typeof NearbyRestaurantCacheOrderByRelevanceFieldEnum)[keyof typeof NearbyRestaurantCacheOrderByRelevanceFieldEnum]
+
+
+export const OtpCodeOrderByRelevanceFieldEnum = {
+  email: 'email',
+  code: 'code'
+} as const
+
+export type OtpCodeOrderByRelevanceFieldEnum = (typeof OtpCodeOrderByRelevanceFieldEnum)[keyof typeof OtpCodeOrderByRelevanceFieldEnum]
+
+
+export const MasterTasteProfilesOrderByRelevanceFieldEnum = {
+  master_uuid: 'master_uuid',
+  name: 'name',
+  description: 'description',
+  source: 'source'
+} as const
+
+export type MasterTasteProfilesOrderByRelevanceFieldEnum = (typeof MasterTasteProfilesOrderByRelevanceFieldEnum)[keyof typeof MasterTasteProfilesOrderByRelevanceFieldEnum]
+
+
+export const CookSelfRecipeOrderByRelevanceFieldEnum = {
+  recipe_uuid: 'recipe_uuid',
+  session_id: 'session_id',
+  request_message: 'request_message'
+} as const
+
+export type CookSelfRecipeOrderByRelevanceFieldEnum = (typeof CookSelfRecipeOrderByRelevanceFieldEnum)[keyof typeof CookSelfRecipeOrderByRelevanceFieldEnum]
+
+
+export const CookSelfLikeOrderByRelevanceFieldEnum = {
+  like_uuid: 'like_uuid'
+} as const
+
+export type CookSelfLikeOrderByRelevanceFieldEnum = (typeof CookSelfLikeOrderByRelevanceFieldEnum)[keyof typeof CookSelfLikeOrderByRelevanceFieldEnum]
+
+
+export const CookSelfHistoryOrderByRelevanceFieldEnum = {
+  history_uuid: 'history_uuid',
+  action: 'action'
+} as const
+
+export type CookSelfHistoryOrderByRelevanceFieldEnum = (typeof CookSelfHistoryOrderByRelevanceFieldEnum)[keyof typeof CookSelfHistoryOrderByRelevanceFieldEnum]
 
 
 
@@ -1590,6 +2217,13 @@ export type GlobalOmitConfig = {
   eatOutLike?: Prisma.EatOutLikeOmit
   eatOutHistory?: Prisma.EatOutHistoryOmit
   tasteProfileRecommendation?: Prisma.TasteProfileRecommendationOmit
+  nearbyRestaurantCache?: Prisma.NearbyRestaurantCacheOmit
+  otpCode?: Prisma.OtpCodeOmit
+  masterTasteProfiles?: Prisma.MasterTasteProfilesOmit
+  masterTasteProfileEatOut?: Prisma.MasterTasteProfileEatOutOmit
+  cookSelfRecipe?: Prisma.CookSelfRecipeOmit
+  cookSelfLike?: Prisma.CookSelfLikeOmit
+  cookSelfHistory?: Prisma.CookSelfHistoryOmit
 }
 
 /* Types for Logging */

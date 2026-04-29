@@ -135,6 +135,27 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/taste-profile/': RouteRecordInfo<
+      '/taste-profile/',
+      '/taste-profile',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/taste-profile/[id]/edit': RouteRecordInfo<
+      '/taste-profile/[id]/edit',
+      '/taste-profile/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/taste-profile/create': RouteRecordInfo<
+      '/taste-profile/create',
+      '/taste-profile/create',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/user/': RouteRecordInfo<
       '/user/',
       '/user',
@@ -253,6 +274,24 @@ declare module 'vue-router/auto-routes' {
     'src/pages/settings/security.vue': {
       routes:
         | '/settings/security'
+      views:
+        | never
+    }
+    'src/pages/taste-profile/index.vue': {
+      routes:
+        | '/taste-profile/'
+      views:
+        | never
+    }
+    'src/pages/taste-profile/[id]/edit.vue': {
+      routes:
+        | '/taste-profile/[id]/edit'
+      views:
+        | never
+    }
+    'src/pages/taste-profile/create.vue': {
+      routes:
+        | '/taste-profile/create'
       views:
         | never
     }

@@ -16,6 +16,13 @@ import { FoodInsightModule } from './food-insight/food-insight.module';
 import { UserModule } from './user/user.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TasteProfileModule } from './taste-profile/taste-profile.module';
+import { GooglePlacesModule } from './google-places/google-places.module';
+import { MailModule } from './mail/mail.module';
+import { OtpModule } from './otp/otp.module';
+import { MasterTasteProfileModule } from './master-taste-profile/master-taste-profile.module';
+import { CookSelfModule } from './cook-self/cook-self.module';
+import { CookSelfLikeModule } from './cook-self-like/cook-self-like.module';
+import { CookSelfHistoryModule } from './cook-self-history/cook-self-history.module';
 
 @Module({
   imports: [
@@ -33,7 +40,14 @@ import { TasteProfileModule } from './taste-profile/taste-profile.module';
     EatOutHistoryModule,
     FoodInsightModule,
     UserModule,
-    TasteProfileModule
+    TasteProfileModule,
+    GooglePlacesModule,
+    MailModule,
+    OtpModule,
+    MasterTasteProfileModule,
+    CookSelfModule,
+    CookSelfLikeModule,
+    CookSelfHistoryModule
   ],
   controllers: [AppController],
   providers: [AppService],

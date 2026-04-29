@@ -44,6 +44,7 @@ export type EatOutHistoryMinAggregateOutputType = {
   user_id: bigint | null
   eat_out_id: bigint | null
   action: string | null
+  mode: string | null
   created_at: Date | null
 }
 
@@ -53,6 +54,7 @@ export type EatOutHistoryMaxAggregateOutputType = {
   user_id: bigint | null
   eat_out_id: bigint | null
   action: string | null
+  mode: string | null
   created_at: Date | null
 }
 
@@ -62,6 +64,7 @@ export type EatOutHistoryCountAggregateOutputType = {
   user_id: number
   eat_out_id: number
   action: number
+  mode: number
   created_at: number
   _all: number
 }
@@ -85,6 +88,7 @@ export type EatOutHistoryMinAggregateInputType = {
   user_id?: true
   eat_out_id?: true
   action?: true
+  mode?: true
   created_at?: true
 }
 
@@ -94,6 +98,7 @@ export type EatOutHistoryMaxAggregateInputType = {
   user_id?: true
   eat_out_id?: true
   action?: true
+  mode?: true
   created_at?: true
 }
 
@@ -103,6 +108,7 @@ export type EatOutHistoryCountAggregateInputType = {
   user_id?: true
   eat_out_id?: true
   action?: true
+  mode?: true
   created_at?: true
   _all?: true
 }
@@ -199,6 +205,7 @@ export type EatOutHistoryGroupByOutputType = {
   user_id: bigint
   eat_out_id: bigint
   action: string
+  mode: string
   created_at: Date
   _count: EatOutHistoryCountAggregateOutputType | null
   _avg: EatOutHistoryAvgAggregateOutputType | null
@@ -231,6 +238,7 @@ export type EatOutHistoryWhereInput = {
   user_id?: Prisma.BigIntFilter<"EatOutHistory"> | bigint | number
   eat_out_id?: Prisma.BigIntFilter<"EatOutHistory"> | bigint | number
   action?: Prisma.StringFilter<"EatOutHistory"> | string
+  mode?: Prisma.StringFilter<"EatOutHistory"> | string
   created_at?: Prisma.DateTimeFilter<"EatOutHistory"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   eatOut?: Prisma.XOR<Prisma.EatOutScalarRelationFilter, Prisma.EatOutWhereInput>
@@ -242,6 +250,7 @@ export type EatOutHistoryOrderByWithRelationInput = {
   user_id?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   action?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   eatOut?: Prisma.EatOutOrderByWithRelationInput
@@ -257,6 +266,7 @@ export type EatOutHistoryWhereUniqueInput = Prisma.AtLeast<{
   user_id?: Prisma.BigIntFilter<"EatOutHistory"> | bigint | number
   eat_out_id?: Prisma.BigIntFilter<"EatOutHistory"> | bigint | number
   action?: Prisma.StringFilter<"EatOutHistory"> | string
+  mode?: Prisma.StringFilter<"EatOutHistory"> | string
   created_at?: Prisma.DateTimeFilter<"EatOutHistory"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   eatOut?: Prisma.XOR<Prisma.EatOutScalarRelationFilter, Prisma.EatOutWhereInput>
@@ -268,6 +278,7 @@ export type EatOutHistoryOrderByWithAggregationInput = {
   user_id?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   action?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.EatOutHistoryCountOrderByAggregateInput
   _avg?: Prisma.EatOutHistoryAvgOrderByAggregateInput
@@ -285,6 +296,7 @@ export type EatOutHistoryScalarWhereWithAggregatesInput = {
   user_id?: Prisma.BigIntWithAggregatesFilter<"EatOutHistory"> | bigint | number
   eat_out_id?: Prisma.BigIntWithAggregatesFilter<"EatOutHistory"> | bigint | number
   action?: Prisma.StringWithAggregatesFilter<"EatOutHistory"> | string
+  mode?: Prisma.StringWithAggregatesFilter<"EatOutHistory"> | string
   created_at?: Prisma.DateTimeWithAggregatesFilter<"EatOutHistory"> | Date | string
 }
 
@@ -292,6 +304,7 @@ export type EatOutHistoryCreateInput = {
   id?: bigint | number
   history_uuid?: string
   action: string
+  mode?: string
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutEatOutHistoryInput
   eatOut: Prisma.EatOutCreateNestedOneWithoutHistoryInput
@@ -303,6 +316,7 @@ export type EatOutHistoryUncheckedCreateInput = {
   user_id: bigint | number
   eat_out_id: bigint | number
   action: string
+  mode?: string
   created_at?: Date | string
 }
 
@@ -310,6 +324,7 @@ export type EatOutHistoryUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutEatOutHistoryNestedInput
   eatOut?: Prisma.EatOutUpdateOneRequiredWithoutHistoryNestedInput
@@ -321,6 +336,7 @@ export type EatOutHistoryUncheckedUpdateInput = {
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -330,6 +346,7 @@ export type EatOutHistoryCreateManyInput = {
   user_id: bigint | number
   eat_out_id: bigint | number
   action: string
+  mode?: string
   created_at?: Date | string
 }
 
@@ -337,6 +354,7 @@ export type EatOutHistoryUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -346,6 +364,7 @@ export type EatOutHistoryUncheckedUpdateManyInput = {
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -371,6 +390,7 @@ export type EatOutHistoryCountOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   action?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -386,6 +406,7 @@ export type EatOutHistoryMaxOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   action?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -395,6 +416,7 @@ export type EatOutHistoryMinOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   action?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -492,6 +514,7 @@ export type EatOutHistoryCreateWithoutUserInput = {
   id?: bigint | number
   history_uuid?: string
   action: string
+  mode?: string
   created_at?: Date | string
   eatOut: Prisma.EatOutCreateNestedOneWithoutHistoryInput
 }
@@ -501,6 +524,7 @@ export type EatOutHistoryUncheckedCreateWithoutUserInput = {
   history_uuid?: string
   eat_out_id: bigint | number
   action: string
+  mode?: string
   created_at?: Date | string
 }
 
@@ -539,6 +563,7 @@ export type EatOutHistoryScalarWhereInput = {
   user_id?: Prisma.BigIntFilter<"EatOutHistory"> | bigint | number
   eat_out_id?: Prisma.BigIntFilter<"EatOutHistory"> | bigint | number
   action?: Prisma.StringFilter<"EatOutHistory"> | string
+  mode?: Prisma.StringFilter<"EatOutHistory"> | string
   created_at?: Prisma.DateTimeFilter<"EatOutHistory"> | Date | string
 }
 
@@ -546,6 +571,7 @@ export type EatOutHistoryCreateWithoutEatOutInput = {
   id?: bigint | number
   history_uuid?: string
   action: string
+  mode?: string
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutEatOutHistoryInput
 }
@@ -555,6 +581,7 @@ export type EatOutHistoryUncheckedCreateWithoutEatOutInput = {
   history_uuid?: string
   user_id: bigint | number
   action: string
+  mode?: string
   created_at?: Date | string
 }
 
@@ -589,6 +616,7 @@ export type EatOutHistoryCreateManyUserInput = {
   history_uuid?: string
   eat_out_id: bigint | number
   action: string
+  mode?: string
   created_at?: Date | string
 }
 
@@ -596,6 +624,7 @@ export type EatOutHistoryUpdateWithoutUserInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eatOut?: Prisma.EatOutUpdateOneRequiredWithoutHistoryNestedInput
 }
@@ -605,6 +634,7 @@ export type EatOutHistoryUncheckedUpdateWithoutUserInput = {
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -613,6 +643,7 @@ export type EatOutHistoryUncheckedUpdateManyWithoutUserInput = {
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -621,6 +652,7 @@ export type EatOutHistoryCreateManyEatOutInput = {
   history_uuid?: string
   user_id: bigint | number
   action: string
+  mode?: string
   created_at?: Date | string
 }
 
@@ -628,6 +660,7 @@ export type EatOutHistoryUpdateWithoutEatOutInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutEatOutHistoryNestedInput
 }
@@ -637,6 +670,7 @@ export type EatOutHistoryUncheckedUpdateWithoutEatOutInput = {
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -645,6 +679,7 @@ export type EatOutHistoryUncheckedUpdateManyWithoutEatOutInput = {
   history_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -656,6 +691,7 @@ export type EatOutHistorySelect<ExtArgs extends runtime.Types.Extensions.Interna
   user_id?: boolean
   eat_out_id?: boolean
   action?: boolean
+  mode?: boolean
   created_at?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   eatOut?: boolean | Prisma.EatOutDefaultArgs<ExtArgs>
@@ -669,10 +705,11 @@ export type EatOutHistorySelectScalar = {
   user_id?: boolean
   eat_out_id?: boolean
   action?: boolean
+  mode?: boolean
   created_at?: boolean
 }
 
-export type EatOutHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "history_uuid" | "user_id" | "eat_out_id" | "action" | "created_at", ExtArgs["result"]["eatOutHistory"]>
+export type EatOutHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "history_uuid" | "user_id" | "eat_out_id" | "action" | "mode" | "created_at", ExtArgs["result"]["eatOutHistory"]>
 export type EatOutHistoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   eatOut?: boolean | Prisma.EatOutDefaultArgs<ExtArgs>
@@ -690,6 +727,7 @@ export type $EatOutHistoryPayload<ExtArgs extends runtime.Types.Extensions.Inter
     user_id: bigint
     eat_out_id: bigint
     action: string
+    mode: string
     created_at: Date
   }, ExtArgs["result"]["eatOutHistory"]>
   composites: {}
@@ -1067,6 +1105,7 @@ export interface EatOutHistoryFieldRefs {
   readonly user_id: Prisma.FieldRef<"EatOutHistory", 'BigInt'>
   readonly eat_out_id: Prisma.FieldRef<"EatOutHistory", 'BigInt'>
   readonly action: Prisma.FieldRef<"EatOutHistory", 'String'>
+  readonly mode: Prisma.FieldRef<"EatOutHistory", 'String'>
   readonly created_at: Prisma.FieldRef<"EatOutHistory", 'DateTime'>
 }
     

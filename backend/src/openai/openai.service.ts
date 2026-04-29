@@ -17,35 +17,36 @@ export class OpenaiService implements OnModuleInit {
     });
   }
 
-  async chat(prompt: string, retries = 2): Promise<string> {
-    for (let attempt = 0; attempt <= retries; attempt++) {
+  async chat(prompt: string, retries = 1): Promise<string> {
+    const models = [
+      'gemini/gemini-2.0-flash-lite',
+      'gemini/gemini-2.0-flash',    // fallback 1
+      'gpt-4o-mini',                // fallback 2
+    ]
+  
+    for (const model of models) {
       try {
         const response = await this.client.chat.completions.create({
-          model: 'seed-2-0-lite',
-          messages: [{ role: 'user', content: prompt }],
+          model,
+          messages:    [{ role: 'user', content: prompt }],
+          max_tokens:  2000,
+          temperature: 0.3,
         })
-        return response.choices[0].message.content ?? ''
+        const content = response.choices[0].message.content ?? ''
+        if (content) return content // kalau dapat response, langsung return
       } catch (error: any) {
         const status = error?.status ?? error?.response?.status
+        console.warn(`Model ${model} failed (${status}), trying next...`)
   
-        // Rate limit → tunggu sebentar lalu retry
-        if (status === 429 && attempt < retries) {
-          const waitMs = (attempt + 1) * 2000 // 2s, 4s
-          console.warn(`Rate limit hit, retrying in ${waitMs}ms...`)
-          await new Promise(resolve => setTimeout(resolve, waitMs))
-          continue
-        }
-  
-        // Token habis / unauthorized → langsung throw
         if (status === 401 || status === 402) {
-          throw new ServiceUnavailableException('Layanan AI tidak tersedia saat ini')
+          throw new ServiceUnavailableException('Layanan AI tidak tersedia')
         }
-  
-        // Error lain setelah semua retry habis
-        throw new ServiceUnavailableException('Layanan AI gagal merespons')
+        // kalau error lain, coba model berikutnya
+        continue
       }
     }
-    throw new ServiceUnavailableException('Layanan AI tidak tersedia')
+  
+    throw new ServiceUnavailableException('Semua model AI gagal merespons')
   }
 
   async chatWithHistory(

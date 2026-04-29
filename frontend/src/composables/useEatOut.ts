@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import axiosInstance from '@/libs/axios'
 
-export interface Restaurant {
+export interface RestaurantMapping {
   id: number
   restaurant_uuid: string
   name: string
@@ -30,7 +30,7 @@ export interface EatOut {
   score_berkuah: number
   score_manis: number
   score_toleransi_aroma: number
-  restaurants: { restaurant: Restaurant }[]
+  restaurants: { restaurant: RestaurantMapping }[]
 }
 
 export interface EatOutMeta {
@@ -72,7 +72,7 @@ export interface CreateEatOutPayload {
   restaurantIds?: string[]
 }
 
-export interface CreateRestaurantPayload {
+export interface CreateRestaurantMappingPayload {
   name: string
   address: string
   open_hours: string
@@ -99,7 +99,7 @@ const buildFormData = (payload: CreateEatOutPayload): FormData => {
 
 export const useEatOut = () => {
   const eatOuts     = ref<EatOut[]>([])
-  const restaurants = ref<Restaurant[]>([])
+  const restaurants = ref<RestaurantMapping[]>([])
   const meta        = ref<EatOutMeta>({ total: 0, page: 1, limit: 10, totalPages: 1 })
   const isLoading   = ref(false)
 
@@ -144,7 +144,7 @@ export const useEatOut = () => {
     return data
   }
 
-  const createRestaurant = async (payload: CreateRestaurantPayload) => {
+  const createRestaurant = async (payload: CreateRestaurantMappingPayload) => {
     const { data } = await axiosInstance.post('/restaurants', payload)
     return data
   }

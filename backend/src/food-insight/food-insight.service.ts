@@ -7,10 +7,8 @@ export class FoodInsightService {
 
   private getWeekStart(): Date {
     const now = new Date()
-    const day = now.getDay()
-    const diff = now.getDate() - day + (day === 0 ? -6 : 1)
     const weekStart = new Date(now)
-    weekStart.setDate(diff)
+    weekStart.setDate(now.getDate() - 7)
     weekStart.setHours(0, 0, 0, 0)
     return weekStart
   }
@@ -18,23 +16,55 @@ export class FoodInsightService {
   async getInsight(userId: number) {
     const weekStart = this.getWeekStart()
 
-    // Ambil history eat out minggu ini
-    const eatOutHistory = await this.prisma.eatOutHistory.findMany({
-      where: { user_id: userId, created_at: { gte: weekStart } },
+    // ==================== EAT OUT & TASTE PROFILE ====================
+
+    const eatOutWeekHistory = await this.prisma.eatOutHistory.findMany({
+      where:   { user_id: userId, created_at: { gte: weekStart } },
       include: { eatOut: true },
       orderBy: { created_at: 'desc' },
     })
 
-    // Hitung top makanan minggu ini
-    const foodCount: Record<string, { title: string; count: number; uuid: string; image_url: string | null }> = {}
-    for (const h of eatOutHistory) {
+    // ==================== COOK SELF ====================
+
+    const cookSelfWeekHistory = await this.prisma.cookSelfHistory.findMany({
+      where:   { user_id: userId, created_at: { gte: weekStart } },
+      include: { recipe: true },
+      orderBy: { created_at: 'desc' },
+    })
+
+    // ==================== TOP MAKANAN MINGGU INI ====================
+
+    const foodCount: Record<string, any> = {}
+
+    // Dari eat out
+    for (const h of eatOutWeekHistory) {
       const uuid = h.eatOut.eat_out_uuid
       if (!foodCount[uuid]) {
         foodCount[uuid] = {
-          title: h.eatOut.title,
-          count: 0,
+          title:     h.eatOut.title,
+          count:     0,
           uuid,
           image_url: h.eatOut.image_url,
+          source:    'eat_out',
+        }
+      }
+      foodCount[uuid].count++
+    }
+
+    // Dari cook self
+    for (const h of cookSelfWeekHistory) {
+      const uuid    = h.recipe.recipe_uuid
+      const recipes = h.recipe.recipes as any[]
+      const title   = recipes[0]?.title ?? 'Resep'
+      const image   = recipes[0]?.image?.thumbnail ?? null
+
+      if (!foodCount[uuid]) {
+        foodCount[uuid] = {
+          title,
+          count:     0,
+          uuid,
+          image_url: image,
+          source:    'cook_self',
         }
       }
       foodCount[uuid].count++
@@ -44,83 +74,124 @@ export class FoodInsightService {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5)
 
-    // Ambil makanan yang di-like untuk analisis flavor
-    const likedFoods = await this.prisma.eatOutLike.findMany({
-      where: { user_id: userId, is_liked: true },
+    // ==================== FLAVOR PROFILE DARI LIKES ====================
+
+    const eatOutLikes = await this.prisma.eatOutLike.findMany({
+      where:   { user_id: userId, is_liked: true },
       include: { eatOut: true },
     })
 
-    // Hitung rata-rata flavor score
-    const avgScores = {
-      pedas: 0,
-      gurih: 0,
-      berkuah: 0,
-      manis: 0,
-      toleransi_aroma: 0,
+    const cookSelfLikes = await this.prisma.cookSelfLike.findMany({
+      where:   { user_id: userId, is_liked: true },
+      include: { recipe: true },
+    })
+
+    const avgScores = { pedas: 0, gurih: 0, berkuah: 0, manis: 0, toleransi_aroma: 0 }
+    let totalForAvg = 0
+
+    for (const l of eatOutLikes) {
+      avgScores.pedas           += l.eatOut.score_pedas
+      avgScores.gurih           += l.eatOut.score_gurih
+      avgScores.berkuah         += l.eatOut.score_berkuah
+      avgScores.manis           += l.eatOut.score_manis
+      avgScores.toleransi_aroma += l.eatOut.score_toleransi_aroma
+      totalForAvg++
     }
 
-    if (likedFoods.length > 0) {
-      const total = likedFoods.length
-      avgScores.pedas           = likedFoods.reduce((s, l) => s + l.eatOut.score_pedas, 0) / total
-      avgScores.gurih           = likedFoods.reduce((s, l) => s + l.eatOut.score_gurih, 0) / total
-      avgScores.berkuah         = likedFoods.reduce((s, l) => s + l.eatOut.score_berkuah, 0) / total
-      avgScores.manis           = likedFoods.reduce((s, l) => s + l.eatOut.score_manis, 0) / total
-      avgScores.toleransi_aroma = likedFoods.reduce((s, l) => s + l.eatOut.score_toleransi_aroma, 0) / total
+    for (const l of cookSelfLikes) {
+      const recipes = l.recipe.recipes as any[]
+      const flavour = recipes[0]?.flavour
+      if (flavour) {
+        avgScores.pedas           += flavour.pedas                ?? 0
+        avgScores.gurih           += flavour.gurih                ?? 0
+        avgScores.berkuah         += flavour.berkuah              ?? 0
+        avgScores.manis           += flavour.manis                ?? 0
+        avgScores.toleransi_aroma += flavour.toleransi_aroma_kuat ?? 0
+        totalForAvg++
+      }
     }
 
-    // Hitung aktivitas per hari minggu ini (Mon-Sun)
+    if (totalForAvg > 0) {
+      avgScores.pedas           /= totalForAvg
+      avgScores.gurih           /= totalForAvg
+      avgScores.berkuah         /= totalForAvg
+      avgScores.manis           /= totalForAvg
+      avgScores.toleransi_aroma /= totalForAvg
+    }
+
+    // ==================== AKTIVITAS PER HARI ====================
+
     const dayActivity = { sun: 0, mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, sat: 0 }
-    const dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
-    for (const h of eatOutHistory) {
-      const day = new Date(h.created_at).getDay()
-      dayActivity[dayKeys[day]]++
+    const dayKeys     = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
+
+    for (const h of eatOutWeekHistory) {
+      dayActivity[dayKeys[new Date(h.created_at).getDay()]]++
+    }
+    for (const h of cookSelfWeekHistory) {
+      dayActivity[dayKeys[new Date(h.created_at).getDay()]]++
     }
 
-    // Stats keseluruhan
-    const [totalRecommend, totalLike, totalUnique] = await Promise.all([
+    // ==================== STATS PER MODE ====================
+
+    const [
+      totalRecommend,
+      eatOutCount,
+      tasteProfileCount,
+      cookSelfCount,
+      totalLikeAll,
+      totalUniqueAll,
+    ] = await Promise.all([
       this.prisma.eatOutHistory.count({
         where: { user_id: userId, action: { in: ['view', 'recommend'] } },
       }),
-      this.prisma.eatOutLike.count({
-        where: { user_id: userId, is_liked: true },
+      this.prisma.eatOutHistory.count({
+        where: { user_id: userId, created_at: { gte: weekStart }, mode: 'eat_out' },
       }),
-      this.prisma.eatOutHistory
-        .groupBy({ by: ['eat_out_id'], where: { user_id: userId } })
-        .then(r => r.length),
+      this.prisma.eatOutHistory.count({
+        where: { user_id: userId, created_at: { gte: weekStart }, mode: 'taste_profile' },
+      }),
+      this.prisma.cookSelfHistory.count({
+        where: { user_id: userId, created_at: { gte: weekStart } },
+      }),
+      // Total like semua mode
+      Promise.all([
+        this.prisma.eatOutLike.count({ where: { user_id: userId, is_liked: true } }),
+        this.prisma.cookSelfLike.count({ where: { user_id: userId, is_liked: true } }),
+      ]).then(([a, b]) => a + b),
+      // Total unique food semua mode
+      Promise.all([
+        this.prisma.eatOutHistory.groupBy({ by: ['eat_out_id'], where: { user_id: userId } }),
+        this.prisma.cookSelfHistory.groupBy({ by: ['recipe_id'], where: { user_id: userId } }),
+      ]).then(([a, b]) => a.length + b.length),
     ])
 
-    // Generate insight labels
-    const insights = this.generateInsights(avgScores)
-
-    // Profil rasa dalam persentase (skala 0-10 → 0-100%)
-    const flavorProfile = {
-      pedas:           Math.round(avgScores.pedas * 10),
-      gurih:           Math.round(avgScores.gurih * 10),
-      berkuah:         Math.round(avgScores.berkuah * 10),
-      manis:           Math.round(avgScores.manis * 10),
-      toleransi_aroma: Math.round(avgScores.toleransi_aroma * 10),
-    }
+    const totalWeekInteractions = eatOutWeekHistory.length + cookSelfWeekHistory.length
 
     return {
       message: 'Insight AI pola makan',
       data: {
         summary: {
           total_recommend:   totalRecommend,
-          total_like:        totalLike,
-          total_unique_food: totalUnique,
+          total_like:        totalLikeAll,
+          total_unique_food: totalUniqueAll,
         },
         week: {
-          total_interactions: eatOutHistory.length,
-          top_foods: topFoods,
-          day_activity: dayActivity,
+          total_interactions: totalWeekInteractions,
+          top_foods:          topFoods,
+          day_activity:       dayActivity,
         },
-        flavor_profile: flavorProfile,
-        insights,
-        // Placeholder untuk mode lain (nanti diisi saat tabel sudah ada)
+        flavor_profile: {
+          pedas:           Math.round(avgScores.pedas * 10),
+          gurih:           Math.round(avgScores.gurih * 10),
+          berkuah:         Math.round(avgScores.berkuah * 10),
+          manis:           Math.round(avgScores.manis * 10),
+          toleransi_aroma: Math.round(avgScores.toleransi_aroma * 10),
+        },
+        insights: this.generateInsights(avgScores),
         modes: {
-          eat_out:       { active: true,  total_interactions: eatOutHistory.length },
-          taste_profile: { active: false, total_interactions: 0 },
-          cook_self:     { active: false, total_interactions: 0 },
+          eat_out:       { active: eatOutCount > 0,       total_interactions: eatOutCount },
+          taste_profile: { active: tasteProfileCount > 0, total_interactions: tasteProfileCount },
+          cook_self:     { active: cookSelfCount > 0,     total_interactions: cookSelfCount },
         },
       },
     }
@@ -137,7 +208,6 @@ export class FoodInsightService {
         icon:        '🌶️',
       })
     }
-
     if (scores.gurih >= 7) {
       insights.push({
         type:        'Comfort Seeker',
@@ -146,7 +216,6 @@ export class FoodInsightService {
         icon:        '🍜',
       })
     }
-
     if (scores.berkuah >= 7) {
       insights.push({
         type:        'Soup Lover',
@@ -155,7 +224,6 @@ export class FoodInsightService {
         icon:        '🍲',
       })
     }
-
     if (scores.manis >= 7) {
       insights.push({
         type:        'Sweet Tooth',
@@ -164,7 +232,6 @@ export class FoodInsightService {
         icon:        '🍮',
       })
     }
-
     if (scores.pedas < 4 && scores.manis < 4 && scores.gurih < 4) {
       insights.push({
         type:        'Precision Eater',
@@ -173,8 +240,6 @@ export class FoodInsightService {
         icon:        '🎯',
       })
     }
-
-    // Default jika tidak ada insight yang cocok
     if (insights.length === 0) {
       insights.push({
         type:        'Food Explorer',

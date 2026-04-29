@@ -67,3 +67,38 @@ export type EatOutHistory = Prisma.EatOutHistoryModel
  * 
  */
 export type TasteProfileRecommendation = Prisma.TasteProfileRecommendationModel
+/**
+ * Model NearbyRestaurantCache
+ * 
+ */
+export type NearbyRestaurantCache = Prisma.NearbyRestaurantCacheModel
+/**
+ * Model OtpCode
+ * 
+ */
+export type OtpCode = Prisma.OtpCodeModel
+/**
+ * Model MasterTasteProfiles
+ * 
+ */
+export type MasterTasteProfiles = Prisma.MasterTasteProfilesModel
+/**
+ * Model MasterTasteProfileEatOut
+ * 
+ */
+export type MasterTasteProfileEatOut = Prisma.MasterTasteProfileEatOutModel
+/**
+ * Model CookSelfRecipe
+ * 
+ */
+export type CookSelfRecipe = Prisma.CookSelfRecipeModel
+/**
+ * Model CookSelfLike
+ * 
+ */
+export type CookSelfLike = Prisma.CookSelfLikeModel
+/**
+ * Model CookSelfHistory
+ * 
+ */
+export type CookSelfHistory = Prisma.CookSelfHistoryModel

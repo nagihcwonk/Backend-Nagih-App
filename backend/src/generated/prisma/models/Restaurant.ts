@@ -30,6 +30,7 @@ export type RestaurantAvgAggregateOutputType = {
   id: number | null
   lat: number | null
   long: number | null
+  rating: number | null
   created_by: number | null
   updated_by: number | null
   deleted_by: number | null
@@ -39,6 +40,7 @@ export type RestaurantSumAggregateOutputType = {
   id: bigint | null
   lat: number | null
   long: number | null
+  rating: number | null
   created_by: bigint | null
   updated_by: bigint | null
   deleted_by: bigint | null
@@ -54,6 +56,8 @@ export type RestaurantMinAggregateOutputType = {
   long: number | null
   image_url: string | null
   google_maps_url: string | null
+  google_place_id: string | null
+  rating: number | null
   created_by: bigint | null
   updated_by: bigint | null
   deleted_by: bigint | null
@@ -72,6 +76,8 @@ export type RestaurantMaxAggregateOutputType = {
   long: number | null
   image_url: string | null
   google_maps_url: string | null
+  google_place_id: string | null
+  rating: number | null
   created_by: bigint | null
   updated_by: bigint | null
   deleted_by: bigint | null
@@ -90,6 +96,8 @@ export type RestaurantCountAggregateOutputType = {
   long: number
   image_url: number
   google_maps_url: number
+  google_place_id: number
+  rating: number
   created_by: number
   updated_by: number
   deleted_by: number
@@ -104,6 +112,7 @@ export type RestaurantAvgAggregateInputType = {
   id?: true
   lat?: true
   long?: true
+  rating?: true
   created_by?: true
   updated_by?: true
   deleted_by?: true
@@ -113,6 +122,7 @@ export type RestaurantSumAggregateInputType = {
   id?: true
   lat?: true
   long?: true
+  rating?: true
   created_by?: true
   updated_by?: true
   deleted_by?: true
@@ -128,6 +138,8 @@ export type RestaurantMinAggregateInputType = {
   long?: true
   image_url?: true
   google_maps_url?: true
+  google_place_id?: true
+  rating?: true
   created_by?: true
   updated_by?: true
   deleted_by?: true
@@ -146,6 +158,8 @@ export type RestaurantMaxAggregateInputType = {
   long?: true
   image_url?: true
   google_maps_url?: true
+  google_place_id?: true
+  rating?: true
   created_by?: true
   updated_by?: true
   deleted_by?: true
@@ -164,6 +178,8 @@ export type RestaurantCountAggregateInputType = {
   long?: true
   image_url?: true
   google_maps_url?: true
+  google_place_id?: true
+  rating?: true
   created_by?: true
   updated_by?: true
   deleted_by?: true
@@ -269,6 +285,8 @@ export type RestaurantGroupByOutputType = {
   long: number
   image_url: string | null
   google_maps_url: string | null
+  google_place_id: string | null
+  rating: number
   created_by: bigint | null
   updated_by: bigint | null
   deleted_by: bigint | null
@@ -310,6 +328,8 @@ export type RestaurantWhereInput = {
   long?: Prisma.FloatFilter<"Restaurant"> | number
   image_url?: Prisma.StringNullableFilter<"Restaurant"> | string | null
   google_maps_url?: Prisma.StringNullableFilter<"Restaurant"> | string | null
+  google_place_id?: Prisma.StringNullableFilter<"Restaurant"> | string | null
+  rating?: Prisma.FloatFilter<"Restaurant"> | number
   created_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
   updated_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
   deleted_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
@@ -332,6 +352,8 @@ export type RestaurantOrderByWithRelationInput = {
   long?: Prisma.SortOrder
   image_url?: Prisma.SortOrderInput | Prisma.SortOrder
   google_maps_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  google_place_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  rating?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_by?: Prisma.SortOrderInput | Prisma.SortOrder
   deleted_by?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -348,6 +370,7 @@ export type RestaurantOrderByWithRelationInput = {
 export type RestaurantWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
   restaurant_uuid?: string
+  google_place_id?: string
   AND?: Prisma.RestaurantWhereInput | Prisma.RestaurantWhereInput[]
   OR?: Prisma.RestaurantWhereInput[]
   NOT?: Prisma.RestaurantWhereInput | Prisma.RestaurantWhereInput[]
@@ -358,6 +381,7 @@ export type RestaurantWhereUniqueInput = Prisma.AtLeast<{
   long?: Prisma.FloatFilter<"Restaurant"> | number
   image_url?: Prisma.StringNullableFilter<"Restaurant"> | string | null
   google_maps_url?: Prisma.StringNullableFilter<"Restaurant"> | string | null
+  rating?: Prisma.FloatFilter<"Restaurant"> | number
   created_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
   updated_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
   deleted_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
@@ -368,7 +392,7 @@ export type RestaurantWhereUniqueInput = Prisma.AtLeast<{
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   eatOuts?: Prisma.EatOutRestaurantListRelationFilter
-}, "id" | "restaurant_uuid">
+}, "id" | "restaurant_uuid" | "google_place_id">
 
 export type RestaurantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -380,6 +404,8 @@ export type RestaurantOrderByWithAggregationInput = {
   long?: Prisma.SortOrder
   image_url?: Prisma.SortOrderInput | Prisma.SortOrder
   google_maps_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  google_place_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  rating?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_by?: Prisma.SortOrderInput | Prisma.SortOrder
   deleted_by?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -406,6 +432,8 @@ export type RestaurantScalarWhereWithAggregatesInput = {
   long?: Prisma.FloatWithAggregatesFilter<"Restaurant"> | number
   image_url?: Prisma.StringNullableWithAggregatesFilter<"Restaurant"> | string | null
   google_maps_url?: Prisma.StringNullableWithAggregatesFilter<"Restaurant"> | string | null
+  google_place_id?: Prisma.StringNullableWithAggregatesFilter<"Restaurant"> | string | null
+  rating?: Prisma.FloatWithAggregatesFilter<"Restaurant"> | number
   created_by?: Prisma.BigIntNullableWithAggregatesFilter<"Restaurant"> | bigint | number | null
   updated_by?: Prisma.BigIntNullableWithAggregatesFilter<"Restaurant"> | bigint | number | null
   deleted_by?: Prisma.BigIntNullableWithAggregatesFilter<"Restaurant"> | bigint | number | null
@@ -424,6 +452,8 @@ export type RestaurantCreateInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -443,6 +473,8 @@ export type RestaurantUncheckedCreateInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
   deleted_by?: bigint | number | null
@@ -462,6 +494,8 @@ export type RestaurantUpdateInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -481,6 +515,8 @@ export type RestaurantUncheckedUpdateInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -500,6 +536,8 @@ export type RestaurantCreateManyInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
   deleted_by?: bigint | number | null
@@ -518,6 +556,8 @@ export type RestaurantUpdateManyMutationInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -533,6 +573,8 @@ export type RestaurantUncheckedUpdateManyInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -567,6 +609,8 @@ export type RestaurantCountOrderByAggregateInput = {
   long?: Prisma.SortOrder
   image_url?: Prisma.SortOrder
   google_maps_url?: Prisma.SortOrder
+  google_place_id?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   updated_by?: Prisma.SortOrder
   deleted_by?: Prisma.SortOrder
@@ -579,6 +623,7 @@ export type RestaurantAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   lat?: Prisma.SortOrder
   long?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   updated_by?: Prisma.SortOrder
   deleted_by?: Prisma.SortOrder
@@ -594,6 +639,8 @@ export type RestaurantMaxOrderByAggregateInput = {
   long?: Prisma.SortOrder
   image_url?: Prisma.SortOrder
   google_maps_url?: Prisma.SortOrder
+  google_place_id?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   updated_by?: Prisma.SortOrder
   deleted_by?: Prisma.SortOrder
@@ -612,6 +659,8 @@ export type RestaurantMinOrderByAggregateInput = {
   long?: Prisma.SortOrder
   image_url?: Prisma.SortOrder
   google_maps_url?: Prisma.SortOrder
+  google_place_id?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   updated_by?: Prisma.SortOrder
   deleted_by?: Prisma.SortOrder
@@ -624,6 +673,7 @@ export type RestaurantSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   lat?: Prisma.SortOrder
   long?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   updated_by?: Prisma.SortOrder
   deleted_by?: Prisma.SortOrder
@@ -784,6 +834,8 @@ export type RestaurantCreateWithoutCreatedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -802,6 +854,8 @@ export type RestaurantUncheckedCreateWithoutCreatedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   updated_by?: bigint | number | null
   deleted_by?: bigint | number | null
   created_at?: Date | string
@@ -830,6 +884,8 @@ export type RestaurantCreateWithoutUpdatedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -848,6 +904,8 @@ export type RestaurantUncheckedCreateWithoutUpdatedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_by?: bigint | number | null
   deleted_by?: bigint | number | null
   created_at?: Date | string
@@ -876,6 +934,8 @@ export type RestaurantCreateWithoutDeletedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -894,6 +954,8 @@ export type RestaurantUncheckedCreateWithoutDeletedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
   created_at?: Date | string
@@ -941,6 +1003,8 @@ export type RestaurantScalarWhereInput = {
   long?: Prisma.FloatFilter<"Restaurant"> | number
   image_url?: Prisma.StringNullableFilter<"Restaurant"> | string | null
   google_maps_url?: Prisma.StringNullableFilter<"Restaurant"> | string | null
+  google_place_id?: Prisma.StringNullableFilter<"Restaurant"> | string | null
+  rating?: Prisma.FloatFilter<"Restaurant"> | number
   created_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
   updated_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
   deleted_by?: Prisma.BigIntNullableFilter<"Restaurant"> | bigint | number | null
@@ -991,6 +1055,8 @@ export type RestaurantCreateWithoutEatOutsInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -1009,6 +1075,8 @@ export type RestaurantUncheckedCreateWithoutEatOutsInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
   deleted_by?: bigint | number | null
@@ -1043,6 +1111,8 @@ export type RestaurantUpdateWithoutEatOutsInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1061,6 +1131,8 @@ export type RestaurantUncheckedUpdateWithoutEatOutsInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1079,6 +1151,8 @@ export type RestaurantCreateManyCreatedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   updated_by?: bigint | number | null
   deleted_by?: bigint | number | null
   created_at?: Date | string
@@ -1096,6 +1170,8 @@ export type RestaurantCreateManyUpdatedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_by?: bigint | number | null
   deleted_by?: bigint | number | null
   created_at?: Date | string
@@ -1113,6 +1189,8 @@ export type RestaurantCreateManyDeletedByInput = {
   long: number
   image_url?: string | null
   google_maps_url?: string | null
+  google_place_id?: string | null
+  rating?: number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
   created_at?: Date | string
@@ -1130,6 +1208,8 @@ export type RestaurantUpdateWithoutCreatedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1148,6 +1228,8 @@ export type RestaurantUncheckedUpdateWithoutCreatedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1166,6 +1248,8 @@ export type RestaurantUncheckedUpdateManyWithoutCreatedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1183,6 +1267,8 @@ export type RestaurantUpdateWithoutUpdatedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1201,6 +1287,8 @@ export type RestaurantUncheckedUpdateWithoutUpdatedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1219,6 +1307,8 @@ export type RestaurantUncheckedUpdateManyWithoutUpdatedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1236,6 +1326,8 @@ export type RestaurantUpdateWithoutDeletedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1254,6 +1346,8 @@ export type RestaurantUncheckedUpdateWithoutDeletedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1272,6 +1366,8 @@ export type RestaurantUncheckedUpdateManyWithoutDeletedByInput = {
   long?: Prisma.FloatFieldUpdateOperationsInput | number
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   google_maps_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  google_place_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1320,6 +1416,8 @@ export type RestaurantSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   long?: boolean
   image_url?: boolean
   google_maps_url?: boolean
+  google_place_id?: boolean
+  rating?: boolean
   created_by?: boolean
   updated_by?: boolean
   deleted_by?: boolean
@@ -1345,6 +1443,8 @@ export type RestaurantSelectScalar = {
   long?: boolean
   image_url?: boolean
   google_maps_url?: boolean
+  google_place_id?: boolean
+  rating?: boolean
   created_by?: boolean
   updated_by?: boolean
   deleted_by?: boolean
@@ -1353,7 +1453,7 @@ export type RestaurantSelectScalar = {
   deleted_at?: boolean
 }
 
-export type RestaurantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "restaurant_uuid" | "name" | "address" | "open_hours" | "lat" | "long" | "image_url" | "google_maps_url" | "created_by" | "updated_by" | "deleted_by" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["restaurant"]>
+export type RestaurantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "restaurant_uuid" | "name" | "address" | "open_hours" | "lat" | "long" | "image_url" | "google_maps_url" | "google_place_id" | "rating" | "created_by" | "updated_by" | "deleted_by" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["restaurant"]>
 export type RestaurantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.Restaurant$createdByArgs<ExtArgs>
   updatedBy?: boolean | Prisma.Restaurant$updatedByArgs<ExtArgs>
@@ -1380,6 +1480,8 @@ export type $RestaurantPayload<ExtArgs extends runtime.Types.Extensions.Internal
     long: number
     image_url: string | null
     google_maps_url: string | null
+    google_place_id: string | null
+    rating: number
     created_by: bigint | null
     updated_by: bigint | null
     deleted_by: bigint | null
@@ -1768,6 +1870,8 @@ export interface RestaurantFieldRefs {
   readonly long: Prisma.FieldRef<"Restaurant", 'Float'>
   readonly image_url: Prisma.FieldRef<"Restaurant", 'String'>
   readonly google_maps_url: Prisma.FieldRef<"Restaurant", 'String'>
+  readonly google_place_id: Prisma.FieldRef<"Restaurant", 'String'>
+  readonly rating: Prisma.FieldRef<"Restaurant", 'Float'>
   readonly created_by: Prisma.FieldRef<"Restaurant", 'BigInt'>
   readonly updated_by: Prisma.FieldRef<"Restaurant", 'BigInt'>
   readonly deleted_by: Prisma.FieldRef<"Restaurant", 'BigInt'>

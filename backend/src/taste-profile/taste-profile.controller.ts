@@ -1,5 +1,7 @@
-import { Controller, Get, Post, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger'
+import { Controller, Get, Post, Query, UseGuards } from '@nestjs/common'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger'
+import { IsOptional } from 'class-validator'
+import { Type } from 'class-transformer'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { TasteProfileService } from './taste-profile.service'
@@ -20,18 +22,31 @@ export class TasteProfileController {
   @Get('recommendations')
   @ApiOperation({
     summary: 'Get rekomendasi makanan berdasarkan taste palette',
-    description: 'Return dari cache DB jika masih valid (< 24 jam). Generate baru jika expired.',
+    description: 'Kirim lat & long untuk mendapatkan info restoran terdekat via Google Places.',
   })
-  getRecommendations(@CurrentUser('id') userId: number) {
-    return this.service.getRecommendations(userId)
+  @ApiQuery({ name: 'lat',  required: false, example: -6.2146,   description: 'Latitude user' })
+  @ApiQuery({ name: 'long', required: false, example: 106.8451,  description: 'Longitude user' })
+  getRecommendations(
+    @CurrentUser('id') userId: number,
+    @Query('lat')  lat?:  string,
+    @Query('long') long?: string,
+  ) {
+    const userLat  = lat  ? parseFloat(lat)  : undefined
+    const userLong = long ? parseFloat(long) : undefined
+    return this.service.getRecommendations(userId, userLat, userLong)
   }
 
   @Post('recommendations/refresh')
-  @ApiOperation({
-    summary: 'Force regenerate rekomendasi (manual)',
-    description: 'Generate ulang rekomendasi AI tanpa menunggu cron harian.',
-  })
-  forceRefresh(@CurrentUser('id') userId: number) {
-    return this.service.forceRefresh(userId)
+  @ApiOperation({ summary: 'Force regenerate rekomendasi (manual)' })
+  @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
+  @ApiQuery({ name: 'long', required: false, example: 106.8451 })
+  forceRefresh(
+    @CurrentUser('id') userId: number,
+    @Query('lat')  lat?:  string,
+    @Query('long') long?: string,
+  ) {
+    const userLat  = lat  ? parseFloat(lat)  : undefined
+    const userLong = long ? parseFloat(long) : undefined
+    return this.service.forceRefresh(userId, userLat, userLong)
   }
 }

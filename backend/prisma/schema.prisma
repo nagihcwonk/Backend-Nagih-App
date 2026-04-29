@@ -54,6 +54,10 @@ model User {
   eatOutRestaurantUpdated EatOutRestaurant[] @relation("EatOutRestaurantUpdatedBy")
   eatOutRestaurantDeleted EatOutRestaurant[] @relation("EatOutRestaurantDeletedBy")
 
+  masterTasteProfilesCreated MasterTasteProfiles[] @relation("MasterTasteProfilesCreatedBy")
+  masterTasteProfilesUpdated MasterTasteProfiles[] @relation("MasterTasteProfilesUpdatedBy")
+  masterTasteProfilesDeleted MasterTasteProfiles[] @relation("MasterTasteProfilesDeletedBy")
+
   sessions      Session[]
   tastePalette  TastePalette?
   onboarding    Onboarding?
@@ -62,6 +66,11 @@ model User {
   eatOutHistory  EatOutHistory[] @relation("EatOutHistory")
 
   tasteProfileRecommendation TasteProfileRecommendation[] @relation("TasteProfileRecommendation")
+
+  cookSelfRecipes CookSelfRecipe[]
+
+  cookSelfLikes   CookSelfLike[]    @relation("CookSelfLikes")
+  cookSelfHistory CookSelfHistory[] @relation("CookSelfHistory")
 
   @@map("users")
 }
@@ -84,7 +93,7 @@ model Session {
   updatedBy User? @relation("SessionUpdatedBy", fields: [updated_by], references: [id])
   deletedBy User? @relation("SessionDeletedBy", fields: [deleted_by], references: [id])
 
-  user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "sessions_user_fk")
 
   @@map("sessions")
 }
@@ -164,6 +173,8 @@ model Restaurant {
   long                  Float
   image_url             String?
   google_maps_url       String?
+  google_place_id       String?  @unique
+  rating                Float     @default(0)
 
   created_by            BigInt?
   updated_by            BigInt?
@@ -219,6 +230,8 @@ model EatOut {
   likes    EatOutLike[]    @relation("EatOutLikes")
   history  EatOutHistory[] @relation("EatOutHistory")
 
+  masterTasteProfiles MasterTasteProfileEatOut[]
+
   @@map("eat_outs")
 }
 
@@ -251,13 +264,14 @@ model EatOutLike {
   user_id     BigInt
   eat_out_id  BigInt
   is_liked    Boolean  @default(true)
+  mode        String   @default("eat_out")
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
 
   user   User   @relation("EatOutLikes", fields: [user_id], references: [id], onDelete: Cascade)
   eatOut EatOut @relation("EatOutLikes", fields: [eat_out_id], references: [id], onDelete: Cascade)
 
-  @@unique([user_id, eat_out_id])
+  @@unique([user_id, eat_out_id, mode])
   @@map("eat_out_likes")
 }
 
@@ -267,6 +281,7 @@ model EatOutHistory {
   user_id       BigInt
   eat_out_id    BigInt
   action        String   // 'view' | 'like' | 'unlike' | 'recommend'
+  mode          String   @default("eat_out")
   created_at    DateTime @default(now())
 
   user   User   @relation("EatOutHistory", fields: [user_id], references: [id], onDelete: Cascade)
@@ -285,4 +300,129 @@ model TasteProfileRecommendation {
 
   user User @relation("TasteProfileRecommendation", fields: [user_id], references: [id], onDelete: Cascade)
   @@map("taste_profile_recommendations")
+}
+
+model NearbyRestaurantCache {
+  id           BigInt   @id @default(autoincrement())
+  cache_uuid   String   @unique @default(uuid())
+  keyword      String   // "soto betawi"
+  lat          Float
+  long         Float
+  radius_m     Int      // radius pencarian dalam meter
+  results      Json     // data dari Google Places
+  expires_at   DateTime // cache 6 jam
+  created_at   DateTime @default(now())
+
+  @@unique([keyword, lat, long, radius_m])
+  @@map("nearby_restaurant_caches")
+}
+
+model OtpCode {
+  id         BigInt   @id @default(autoincrement())
+  email      String
+  code       String
+  expires_at DateTime
+  is_used    Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  @@map("otp_codes")
+}
+
+model MasterTasteProfiles {
+  id              BigInt    @id @default(autoincrement())
+  master_uuid     String    @unique @default(uuid())
+  name            String    // "Pecinta Pedas Gurih", "Sweet Tooth", dll
+  description     String?
+
+  // Nilai exact (center point)
+  spicy           Float
+  savory          Float
+  bear_fruit      Float
+  sweet           Float
+  strong_odor     Float
+
+  // Range tolerance untuk matching (±)
+  tolerance       Float     @default(2.0)
+
+  // Rekomendasi makanan untuk profil ini
+
+  is_active       Boolean   @default(true)
+  source          String    @default("manual") // 'manual' | 'ai_generated'
+
+  created_by      BigInt?
+  updated_by      BigInt?
+  deleted_by      BigInt?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  deleted_at      DateTime?
+
+  createdBy User? @relation("MasterTasteProfilesCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("MasterTasteProfilesUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("MasterTasteProfilesDeletedBy", fields: [deleted_by], references: [id])
+
+  eatOuts MasterTasteProfileEatOut[]
+
+  @@map("master_taste_profiles")
+}
+
+model MasterTasteProfileEatOut {
+  id                        BigInt   @id @default(autoincrement())
+  master_taste_profile_id   BigInt
+  eat_out_id                BigInt
+  rank                      Int      @default(0)
+  match_score               Float    @default(0)
+  created_at                DateTime @default(now())
+
+  masterTasteProfile MasterTasteProfiles @relation(fields: [master_taste_profile_id], references: [id], onDelete: Cascade)
+  eatOut             EatOut             @relation(fields: [eat_out_id], references: [id], onDelete: Cascade)
+
+  @@unique([master_taste_profile_id, eat_out_id])
+  @@map("master_taste_profile_eat_outs")
+}
+
+model CookSelfRecipe {
+  id              BigInt   @id @default(autoincrement())
+  recipe_uuid     String   @unique @default(uuid())
+  user_id         BigInt
+  session_id      String
+  request_message String
+  recipes         Json
+  created_at      DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  likes     CookSelfLike[]
+  histories CookSelfHistory[]
+
+  @@map("cook_self_recipes")
+}
+
+model CookSelfLike {
+  id              BigInt   @id @default(autoincrement())
+  like_uuid       String   @unique @default(uuid())
+  user_id         BigInt
+  recipe_id       BigInt
+  is_liked        Boolean  @default(true)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  user   User           @relation("CookSelfLikes", fields: [user_id], references: [id], onDelete: Cascade)
+  recipe CookSelfRecipe @relation(fields: [recipe_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, recipe_id])
+  @@map("cook_self_likes")
+}
+
+model CookSelfHistory {
+  id            BigInt   @id @default(autoincrement())
+  history_uuid  String   @unique @default(uuid())
+  user_id       BigInt
+  recipe_id     BigInt
+  action        String   // 'view' | 'like' | 'unlike' | 'cook_done'
+  created_at    DateTime @default(now())
+
+  user   User           @relation("CookSelfHistory", fields: [user_id], references: [id], onDelete: Cascade)
+  recipe CookSelfRecipe @relation(fields: [recipe_id], references: [id], onDelete: Cascade)
+
+  @@map("cook_self_histories")
 }

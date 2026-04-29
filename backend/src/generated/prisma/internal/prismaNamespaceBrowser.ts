@@ -60,7 +60,14 @@ export const ModelName = {
   EatOutRestaurant: 'EatOutRestaurant',
   EatOutLike: 'EatOutLike',
   EatOutHistory: 'EatOutHistory',
-  TasteProfileRecommendation: 'TasteProfileRecommendation'
+  TasteProfileRecommendation: 'TasteProfileRecommendation',
+  NearbyRestaurantCache: 'NearbyRestaurantCache',
+  OtpCode: 'OtpCode',
+  MasterTasteProfiles: 'MasterTasteProfiles',
+  MasterTasteProfileEatOut: 'MasterTasteProfileEatOut',
+  CookSelfRecipe: 'CookSelfRecipe',
+  CookSelfLike: 'CookSelfLike',
+  CookSelfHistory: 'CookSelfHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -171,6 +178,8 @@ export const RestaurantScalarFieldEnum = {
   long: 'long',
   image_url: 'image_url',
   google_maps_url: 'google_maps_url',
+  google_place_id: 'google_place_id',
+  rating: 'rating',
   created_by: 'created_by',
   updated_by: 'updated_by',
   deleted_by: 'deleted_by',
@@ -233,6 +242,7 @@ export const EatOutLikeScalarFieldEnum = {
   user_id: 'user_id',
   eat_out_id: 'eat_out_id',
   is_liked: 'is_liked',
+  mode: 'mode',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
@@ -246,6 +256,7 @@ export const EatOutHistoryScalarFieldEnum = {
   user_id: 'user_id',
   eat_out_id: 'eat_out_id',
   action: 'action',
+  mode: 'mode',
   created_at: 'created_at'
 } as const
 
@@ -262,6 +273,107 @@ export const TasteProfileRecommendationScalarFieldEnum = {
 } as const
 
 export type TasteProfileRecommendationScalarFieldEnum = (typeof TasteProfileRecommendationScalarFieldEnum)[keyof typeof TasteProfileRecommendationScalarFieldEnum]
+
+
+export const NearbyRestaurantCacheScalarFieldEnum = {
+  id: 'id',
+  cache_uuid: 'cache_uuid',
+  keyword: 'keyword',
+  lat: 'lat',
+  long: 'long',
+  radius_m: 'radius_m',
+  results: 'results',
+  expires_at: 'expires_at',
+  created_at: 'created_at'
+} as const
+
+export type NearbyRestaurantCacheScalarFieldEnum = (typeof NearbyRestaurantCacheScalarFieldEnum)[keyof typeof NearbyRestaurantCacheScalarFieldEnum]
+
+
+export const OtpCodeScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  code: 'code',
+  expires_at: 'expires_at',
+  is_used: 'is_used',
+  created_at: 'created_at'
+} as const
+
+export type OtpCodeScalarFieldEnum = (typeof OtpCodeScalarFieldEnum)[keyof typeof OtpCodeScalarFieldEnum]
+
+
+export const MasterTasteProfilesScalarFieldEnum = {
+  id: 'id',
+  master_uuid: 'master_uuid',
+  name: 'name',
+  description: 'description',
+  spicy: 'spicy',
+  savory: 'savory',
+  bear_fruit: 'bear_fruit',
+  sweet: 'sweet',
+  strong_odor: 'strong_odor',
+  tolerance: 'tolerance',
+  is_active: 'is_active',
+  source: 'source',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type MasterTasteProfilesScalarFieldEnum = (typeof MasterTasteProfilesScalarFieldEnum)[keyof typeof MasterTasteProfilesScalarFieldEnum]
+
+
+export const MasterTasteProfileEatOutScalarFieldEnum = {
+  id: 'id',
+  master_taste_profile_id: 'master_taste_profile_id',
+  eat_out_id: 'eat_out_id',
+  rank: 'rank',
+  match_score: 'match_score',
+  created_at: 'created_at'
+} as const
+
+export type MasterTasteProfileEatOutScalarFieldEnum = (typeof MasterTasteProfileEatOutScalarFieldEnum)[keyof typeof MasterTasteProfileEatOutScalarFieldEnum]
+
+
+export const CookSelfRecipeScalarFieldEnum = {
+  id: 'id',
+  recipe_uuid: 'recipe_uuid',
+  user_id: 'user_id',
+  session_id: 'session_id',
+  request_message: 'request_message',
+  recipes: 'recipes',
+  created_at: 'created_at'
+} as const
+
+export type CookSelfRecipeScalarFieldEnum = (typeof CookSelfRecipeScalarFieldEnum)[keyof typeof CookSelfRecipeScalarFieldEnum]
+
+
+export const CookSelfLikeScalarFieldEnum = {
+  id: 'id',
+  like_uuid: 'like_uuid',
+  user_id: 'user_id',
+  recipe_id: 'recipe_id',
+  is_liked: 'is_liked',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type CookSelfLikeScalarFieldEnum = (typeof CookSelfLikeScalarFieldEnum)[keyof typeof CookSelfLikeScalarFieldEnum]
+
+
+export const CookSelfHistoryScalarFieldEnum = {
+  id: 'id',
+  history_uuid: 'history_uuid',
+  user_id: 'user_id',
+  recipe_id: 'recipe_id',
+  action: 'action',
+  created_at: 'created_at'
+} as const
+
+export type CookSelfHistoryScalarFieldEnum = (typeof CookSelfHistoryScalarFieldEnum)[keyof typeof CookSelfHistoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -350,7 +462,8 @@ export const RestaurantOrderByRelevanceFieldEnum = {
   address: 'address',
   open_hours: 'open_hours',
   image_url: 'image_url',
-  google_maps_url: 'google_maps_url'
+  google_maps_url: 'google_maps_url',
+  google_place_id: 'google_place_id'
 } as const
 
 export type RestaurantOrderByRelevanceFieldEnum = (typeof RestaurantOrderByRelevanceFieldEnum)[keyof typeof RestaurantOrderByRelevanceFieldEnum]
@@ -370,7 +483,8 @@ export type EatOutOrderByRelevanceFieldEnum = (typeof EatOutOrderByRelevanceFiel
 
 
 export const EatOutLikeOrderByRelevanceFieldEnum = {
-  like_uuid: 'like_uuid'
+  like_uuid: 'like_uuid',
+  mode: 'mode'
 } as const
 
 export type EatOutLikeOrderByRelevanceFieldEnum = (typeof EatOutLikeOrderByRelevanceFieldEnum)[keyof typeof EatOutLikeOrderByRelevanceFieldEnum]
@@ -378,7 +492,8 @@ export type EatOutLikeOrderByRelevanceFieldEnum = (typeof EatOutLikeOrderByRelev
 
 export const EatOutHistoryOrderByRelevanceFieldEnum = {
   history_uuid: 'history_uuid',
-  action: 'action'
+  action: 'action',
+  mode: 'mode'
 } as const
 
 export type EatOutHistoryOrderByRelevanceFieldEnum = (typeof EatOutHistoryOrderByRelevanceFieldEnum)[keyof typeof EatOutHistoryOrderByRelevanceFieldEnum]
@@ -389,4 +504,54 @@ export const TasteProfileRecommendationOrderByRelevanceFieldEnum = {
 } as const
 
 export type TasteProfileRecommendationOrderByRelevanceFieldEnum = (typeof TasteProfileRecommendationOrderByRelevanceFieldEnum)[keyof typeof TasteProfileRecommendationOrderByRelevanceFieldEnum]
+
+
+export const NearbyRestaurantCacheOrderByRelevanceFieldEnum = {
+  cache_uuid: 'cache_uuid',
+  keyword: 'keyword'
+} as const
+
+export type NearbyRestaurantCacheOrderByRelevanceFieldEnum = (typeof NearbyRestaurantCacheOrderByRelevanceFieldEnum)[keyof typeof NearbyRestaurantCacheOrderByRelevanceFieldEnum]
+
+
+export const OtpCodeOrderByRelevanceFieldEnum = {
+  email: 'email',
+  code: 'code'
+} as const
+
+export type OtpCodeOrderByRelevanceFieldEnum = (typeof OtpCodeOrderByRelevanceFieldEnum)[keyof typeof OtpCodeOrderByRelevanceFieldEnum]
+
+
+export const MasterTasteProfilesOrderByRelevanceFieldEnum = {
+  master_uuid: 'master_uuid',
+  name: 'name',
+  description: 'description',
+  source: 'source'
+} as const
+
+export type MasterTasteProfilesOrderByRelevanceFieldEnum = (typeof MasterTasteProfilesOrderByRelevanceFieldEnum)[keyof typeof MasterTasteProfilesOrderByRelevanceFieldEnum]
+
+
+export const CookSelfRecipeOrderByRelevanceFieldEnum = {
+  recipe_uuid: 'recipe_uuid',
+  session_id: 'session_id',
+  request_message: 'request_message'
+} as const
+
+export type CookSelfRecipeOrderByRelevanceFieldEnum = (typeof CookSelfRecipeOrderByRelevanceFieldEnum)[keyof typeof CookSelfRecipeOrderByRelevanceFieldEnum]
+
+
+export const CookSelfLikeOrderByRelevanceFieldEnum = {
+  like_uuid: 'like_uuid'
+} as const
+
+export type CookSelfLikeOrderByRelevanceFieldEnum = (typeof CookSelfLikeOrderByRelevanceFieldEnum)[keyof typeof CookSelfLikeOrderByRelevanceFieldEnum]
+
+
+export const CookSelfHistoryOrderByRelevanceFieldEnum = {
+  history_uuid: 'history_uuid',
+  action: 'action'
+} as const
+
+export type CookSelfHistoryOrderByRelevanceFieldEnum = (typeof CookSelfHistoryOrderByRelevanceFieldEnum)[keyof typeof CookSelfHistoryOrderByRelevanceFieldEnum]
 

@@ -25,9 +25,10 @@ export async function seedHistory(prisma: PrismaClient) {
   for (const eatOut of likedEatOuts) {
     const existing = await prisma.eatOutLike.findUnique({
       where: {
-        user_id_eat_out_id: {
+        user_id_eat_out_id_mode: {
           user_id: user.id,
           eat_out_id: eatOut.id,
+          mode:       'eat_out', 
         }
       }
     })

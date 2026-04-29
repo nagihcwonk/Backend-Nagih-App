@@ -3,10 +3,7 @@ import { IsString, IsOptional, IsInt, Min } from 'class-validator'
 import { Type } from 'class-transformer'
 
 export class RecordHistoryDto {
-  @ApiProperty({
-    example: 'abc123-uuid-here',
-    description: 'UUID eat out',
-  })
+  @ApiProperty({ example: 'abc123-uuid-here', description: 'UUID eat out' })
   @IsString()
   eat_out_uuid: string
 
@@ -17,6 +14,16 @@ export class RecordHistoryDto {
   })
   @IsString()
   action: string
+
+  @ApiPropertyOptional({
+    example: 'eat_out',
+    description: 'Mode interaksi',
+    enum: ['eat_out', 'taste_profile'],
+    default: 'eat_out',
+  })
+  @IsOptional()
+  @IsString()
+  mode?: string = 'eat_out'
 }
 
 export class QueryHistoryDto {
@@ -36,7 +43,7 @@ export class QueryHistoryDto {
 
   @ApiPropertyOptional({
     example: 'like',
-    description: 'Filter by action: view | like | unlike | recommend',
+    enum: ['view', 'like', 'unlike', 'recommend'],
   })
   @IsOptional()
   @IsString()
@@ -44,9 +51,17 @@ export class QueryHistoryDto {
 
   @ApiPropertyOptional({
     example: 'week',
-    description: 'Filter periode: today | week | month',
+    enum: ['today', 'week', 'month'],
   })
   @IsOptional()
   @IsString()
   period?: string
+
+  @ApiPropertyOptional({
+    example: 'eat_out',
+    enum: ['eat_out', 'taste_profile'],
+  })
+  @IsOptional()
+  @IsString()
+  mode?: string
 }
