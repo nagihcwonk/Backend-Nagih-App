@@ -25,7 +25,7 @@ const links = computed(() => [[
   },
   {
     label: 'Taste Profile',
-    icon: 'i-lucide-utensils',
+    icon: 'i-lucide-sparkles',
     to: '/taste-profile',
     active: route.path.startsWith('/taste-profile'),
     onSelect: () => { open.value = false }

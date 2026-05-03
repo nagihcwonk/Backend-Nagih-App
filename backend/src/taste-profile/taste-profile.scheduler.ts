@@ -10,7 +10,7 @@ export class TasteProfileScheduler {
 
   // Setiap hari jam 03:00 pagi WIB (UTC+7 = 20:00 UTC)
   // @Cron('0 20 * * *', { name: 'daily-taste-profile-generation' })
-  @Cron('*/5 * * * *', { name: 'daily-taste-profile-generation' })
+  // @Cron('*/5 * * * *', { name: 'daily-taste-profile-generation' })
   async handleDailyGeneration() {
     this.logger.log('🕒 Cron: Daily taste profile generation started')
 

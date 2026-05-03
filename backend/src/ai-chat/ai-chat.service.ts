@@ -66,8 +66,13 @@ export class AiChatService {
       sessionId,
       'assistant',
       response.message,
-      response.intent ?? null,
-      response.metadata ?? null,
+      response.intent   ?? null,
+      {
+        type:           response.type,
+        data:           response.data           ?? null,
+        pending_action: response.pending_action ?? null,
+        ...(response.metadata ?? {}),
+      },
     )
 
     return {
@@ -95,10 +100,14 @@ export class AiChatService {
           { title:          { contains: keyword } },
           { category:       { contains: keyword } },
           { title_friendly: { contains: keyword } },
+          // Tambah search per kata keyword
+          ...keyword.split(' ').map(word => ({
+            title: { contains: word }
+          })),
         ],
         deleted_at: null,
       },
-      take:    5,
+      take: 5,
       include: {
         restaurants: {
           include: { restaurant: true },
@@ -244,15 +253,15 @@ export class AiChatService {
       : ''
 
     const prompt = `
-Kamu adalah AI asisten kuliner NAGIH, aplikasi rekomendasi jajanan Indonesia.
-Kamu hanya bisa membantu seputar makanan, minuman, resep, dan restoran.
-${tasteContext}
+      Kamu adalah AI asisten kuliner NAGIH, aplikasi rekomendasi jajanan Indonesia.
+      Kamu hanya bisa membantu seputar makanan, minuman, resep, dan restoran.
+      ${tasteContext}
 
-User bertanya: "${message}"
+      User bertanya: "${message}"
 
-Jawab dengan singkat, ramah, dan personal. Maksimal 3 kalimat.
-Kalau pertanyaan di luar topik makanan, arahkan kembali ke topik kuliner.
-    `.trim()
+      Jawab dengan singkat, ramah, dan personal. Maksimal 3 kalimat.
+      Kalau pertanyaan di luar topik makanan, arahkan kembali ke topik kuliner.
+          `.trim()
 
     try {
       const aiResponse = await this.openai.chat(prompt)
@@ -286,26 +295,31 @@ Kalau pertanyaan di luar topik makanan, arahkan kembali ke topik kuliner.
 
       // Generate via AI
       const prompt = `
-Kamu adalah AI food recommender NAGIH (aplikasi jajanan Indonesia).
-Rekomendasikan 3 makanan/minuman Indonesia yang berkaitan dengan "${keyword}".
+        Kamu adalah AI food recommender NAGIH (aplikasi jajanan Indonesia).
+        Rekomendasikan 3 ${keyword} Indonesia yang sesuai dengan keyword tersebut.
 
-Response JSON (tanpa markdown):
-{
-  "rekomendasi": [
-    {
-      "name": "<nama>",
-      "category": "<kategori>",
-      "description": "<deskripsi singkat>",
-      "type_mood": "<lelah/santai/semangat/stress/lapar_banget/senang>",
-      "score_pedas": <0-10>,
-      "score_gurih": <0-10>,
-      "score_berkuah": <0-10>,
-      "score_manis": <0-10>,
-      "score_toleransi_aroma": <0-10>
-    }
-  ]
-}
-      `.trim()
+        PENTING: Rekomendasikan HANYA yang sesuai dengan "${keyword}".
+        Kalau keyword mengandung "minuman" → rekomendasikan minuman saja.
+        Kalau keyword mengandung "makanan" → rekomendasikan makanan saja.
+        Kalau keyword spesifik → rekomendasikan yang sesuai.
+
+        Response JSON (tanpa markdown):
+        {
+          "rekomendasi": [
+            {
+              "name": "<nama spesifik sesuai ${keyword}>",
+              "category": "<kategori>",
+              "description": "<deskripsi singkat>",
+              "type_mood": "<lelah/santai/semangat/stress/lapar_banget/senang>",
+              "score_pedas": <0-10>,
+              "score_gurih": <0-10>,
+              "score_berkuah": <0-10>,
+              "score_manis": <0-10>,
+              "score_toleransi_aroma": <0-10>
+            }
+          ]
+        }
+        `.trim()
 
       try {
         const raw    = await this.openai.chat(prompt)
@@ -428,18 +442,18 @@ Response JSON (tanpa markdown):
   }
 
   private extractKeyword(message: string): string {
-    // Hapus kata-kata umum dan ambil keyword utama
     const stopWords = [
       'sarankan', 'saran', 'rekomendasikan', 'rekomendasi', 'carikan', 'cari',
-      'buatkan', 'buat', 'mau', 'makan', 'minum', 'pengen', 'lagi', 'aku',
-      'saya', 'yang', 'enak', 'dong', 'donk', 'ya', 'yuk', 'deh', 'nih',
-      'makanan', 'minuman', 'tempat', 'restoran', 'warung', 'resep',
+      'buatkan', 'buat', 'mau', 'pengen', 'lagi', 'aku', 'saya',
+      'yang', 'enak', 'dong', 'donk', 'ya', 'yuk', 'deh', 'nih', 'dong',
+      'tempat', 'restoran', 'warung', 'resep',
     ]
-
+  
+    // Hapus stopwords tapi pertahankan kata penting seperti "minuman", "makanan"
     const words   = message.toLowerCase().split(' ')
-    const keyword = words.filter(w => !stopWords.includes(w) && w.length > 2).join(' ')
-
-    return keyword || message
+    const keyword = words.filter(w => !stopWords.includes(w) && w.length > 1).join(' ')
+  
+    return keyword.trim() || message
   }
 
   private async saveChat(
