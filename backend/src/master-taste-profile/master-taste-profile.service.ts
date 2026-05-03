@@ -170,17 +170,11 @@ export class MasterTasteProfileService {
     })
   
     if (existing) {
-      // Update score kalau masih 0
-      if (existing.score_pedas === 0 && rec.score_pedas) {
+      // Update image_url kalau masih null dan rec punya image
+      if (!existing.image_url && rec.image_url) {
         await this.prisma.eatOut.update({
           where: { id: existing.id },
-          data: {
-            score_pedas:           rec.score_pedas           ?? 0,
-            score_gurih:           rec.score_gurih           ?? 0,
-            score_berkuah:         rec.score_berkuah         ?? 0,
-            score_manis:           rec.score_manis           ?? 0,
-            score_toleransi_aroma: rec.score_toleransi_aroma ?? 0,
-          }
+          data:  { image_url: rec.image_url },
         })
       }
       return existing
@@ -189,12 +183,13 @@ export class MasterTasteProfileService {
     return this.prisma.eatOut.create({
       data: {
         title:                 rec.name         ?? 'Makanan',
-        title_friendly:        (rec.reason ?? rec.name ?? '').substring(0, 255), 
+        title_friendly:        (rec.reason ?? rec.name ?? '').substring(0, 255),
         category:              rec.category     ?? 'Lainnya',
-        type_mood:             rec.type_mood    ?? 'santai',
+        type_mood:             this.normalizeTypeMood(rec.type_mood),
         price:                 0,
         rating:                0,
         is_halal:              true,
+        image_url:             rec.image_url    ?? null,  // 👈 tambah ini
         score_pedas:           rec.score_pedas           ?? 0,
         score_gurih:           rec.score_gurih           ?? 0,
         score_berkuah:         rec.score_berkuah         ?? 0,
@@ -395,6 +390,27 @@ export class MasterTasteProfileService {
         source:      'ai_generated',
       },
     })
+  }
+
+  private normalizeTypeMood(typeMood: string): string {
+    const valid = ['lelah', 'santai', 'semangat', 'stress', 'lapar_banget', 'senang']
+    
+    if (!typeMood) return 'santai'
+    
+    const lower = typeMood.toLowerCase().trim()
+    
+    // Kalau sudah valid langsung return
+    if (valid.includes(lower)) return lower
+    
+    // Map nilai tidak valid ke yang paling dekat
+    if (lower.includes('lelah') || lower.includes('tired') || lower.includes('cape')) return 'lelah'
+    if (lower.includes('stress') || lower.includes('sedih'))                           return 'stress'
+    if (lower.includes('semangat') || lower.includes('happy') || lower.includes('energi')) return 'semangat'
+    if (lower.includes('senang') || lower.includes('gembira') || lower.includes('bahagia')) return 'senang'
+    if (lower.includes('lapar') || lower.includes('hungry'))                            return 'lapar_banget'
+    
+    // Default
+    return 'santai'
   }
 
   // ==================== GET REKOMENDASI PER MASTER ====================

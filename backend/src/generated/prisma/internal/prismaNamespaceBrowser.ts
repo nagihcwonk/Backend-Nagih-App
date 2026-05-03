@@ -67,7 +67,10 @@ export const ModelName = {
   MasterTasteProfileEatOut: 'MasterTasteProfileEatOut',
   CookSelfRecipe: 'CookSelfRecipe',
   CookSelfLike: 'CookSelfLike',
-  CookSelfHistory: 'CookSelfHistory'
+  CookSelfHistory: 'CookSelfHistory',
+  MasterCookSelfRecipe: 'MasterCookSelfRecipe',
+  UserCookSelfProgress: 'UserCookSelfProgress',
+  AiChatHistory: 'AiChatHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -355,7 +358,8 @@ export const CookSelfLikeScalarFieldEnum = {
   id: 'id',
   like_uuid: 'like_uuid',
   user_id: 'user_id',
-  recipe_id: 'recipe_id',
+  master_recipe_id: 'master_recipe_id',
+  user_recipe_id: 'user_recipe_id',
   is_liked: 'is_liked',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -368,12 +372,64 @@ export const CookSelfHistoryScalarFieldEnum = {
   id: 'id',
   history_uuid: 'history_uuid',
   user_id: 'user_id',
-  recipe_id: 'recipe_id',
+  master_recipe_id: 'master_recipe_id',
+  user_recipe_id: 'user_recipe_id',
   action: 'action',
   created_at: 'created_at'
 } as const
 
 export type CookSelfHistoryScalarFieldEnum = (typeof CookSelfHistoryScalarFieldEnum)[keyof typeof CookSelfHistoryScalarFieldEnum]
+
+
+export const MasterCookSelfRecipeScalarFieldEnum = {
+  id: 'id',
+  recipe_uuid: 'recipe_uuid',
+  title: 'title',
+  category: 'category',
+  description: 'description',
+  image_url: 'image_url',
+  meta: 'meta',
+  ingredients: 'ingredients',
+  steps: 'steps',
+  flavour: 'flavour',
+  rating: 'rating',
+  source: 'source',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type MasterCookSelfRecipeScalarFieldEnum = (typeof MasterCookSelfRecipeScalarFieldEnum)[keyof typeof MasterCookSelfRecipeScalarFieldEnum]
+
+
+export const UserCookSelfProgressScalarFieldEnum = {
+  id: 'id',
+  progress_uuid: 'progress_uuid',
+  user_id: 'user_id',
+  master_recipe_id: 'master_recipe_id',
+  checked_ingredients: 'checked_ingredients',
+  done_steps: 'done_steps',
+  status: 'status',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type UserCookSelfProgressScalarFieldEnum = (typeof UserCookSelfProgressScalarFieldEnum)[keyof typeof UserCookSelfProgressScalarFieldEnum]
+
+
+export const AiChatHistoryScalarFieldEnum = {
+  id: 'id',
+  chat_uuid: 'chat_uuid',
+  user_id: 'user_id',
+  session_id: 'session_id',
+  role: 'role',
+  message: 'message',
+  intent: 'intent',
+  metadata: 'metadata',
+  created_at: 'created_at'
+} as const
+
+export type AiChatHistoryScalarFieldEnum = (typeof AiChatHistoryScalarFieldEnum)[keyof typeof AiChatHistoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -389,6 +445,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -554,4 +618,34 @@ export const CookSelfHistoryOrderByRelevanceFieldEnum = {
 } as const
 
 export type CookSelfHistoryOrderByRelevanceFieldEnum = (typeof CookSelfHistoryOrderByRelevanceFieldEnum)[keyof typeof CookSelfHistoryOrderByRelevanceFieldEnum]
+
+
+export const MasterCookSelfRecipeOrderByRelevanceFieldEnum = {
+  recipe_uuid: 'recipe_uuid',
+  title: 'title',
+  description: 'description',
+  image_url: 'image_url',
+  source: 'source'
+} as const
+
+export type MasterCookSelfRecipeOrderByRelevanceFieldEnum = (typeof MasterCookSelfRecipeOrderByRelevanceFieldEnum)[keyof typeof MasterCookSelfRecipeOrderByRelevanceFieldEnum]
+
+
+export const UserCookSelfProgressOrderByRelevanceFieldEnum = {
+  progress_uuid: 'progress_uuid',
+  status: 'status'
+} as const
+
+export type UserCookSelfProgressOrderByRelevanceFieldEnum = (typeof UserCookSelfProgressOrderByRelevanceFieldEnum)[keyof typeof UserCookSelfProgressOrderByRelevanceFieldEnum]
+
+
+export const AiChatHistoryOrderByRelevanceFieldEnum = {
+  chat_uuid: 'chat_uuid',
+  session_id: 'session_id',
+  role: 'role',
+  message: 'message',
+  intent: 'intent'
+} as const
+
+export type AiChatHistoryOrderByRelevanceFieldEnum = (typeof AiChatHistoryOrderByRelevanceFieldEnum)[keyof typeof AiChatHistoryOrderByRelevanceFieldEnum]
 

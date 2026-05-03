@@ -7,6 +7,7 @@ import { seedEatOutRestaurants } from './seeders/eat-out-restaurant.seeder'
 import { seedHistory } from './seeders/history.seeder'
 
 import * as dotenv from 'dotenv'
+import { seedUsersOnboarding } from './seeders/onboarding.seeder'
 dotenv.config()
 
 const adapter = new PrismaMariaDb({
@@ -26,17 +27,20 @@ async function main() {
   console.log('👤 Seeding users...')
   await seedUsers(prisma)
 
-  console.log('🏪 Seeding restaurants...')
-  await seedRestaurants(prisma)
+  // console.log('🏪 Seeding restaurants...')
+  // await seedRestaurants(prisma)
 
-  console.log('🍜 Seeding eat outs...')
-  await seedEatOuts(prisma)
+  // console.log('🍜 Seeding eat outs...')
+  // await seedEatOuts(prisma)
 
-  console.log('🔗 Seeding eat out restaurants...')
-  await seedEatOutRestaurants(prisma)
+  // console.log('🔗 Seeding eat out restaurants...')
+  // await seedEatOutRestaurants(prisma)
 
-  console.log('📋 Seeding history & likes...')
-  await seedHistory(prisma)
+  // console.log('📋 Seeding history & likes...')
+  // await seedHistory(prisma)
+
+  console.log('🌱 Seeding users onboarding...')
+  await seedUsersOnboarding(prisma)
 
   console.log('\n✅ Seeding selesai!')
 }

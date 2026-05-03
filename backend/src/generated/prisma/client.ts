@@ -124,3 +124,18 @@ export type CookSelfLike = Prisma.CookSelfLikeModel
  * 
  */
 export type CookSelfHistory = Prisma.CookSelfHistoryModel
+/**
+ * Model MasterCookSelfRecipe
+ * 
+ */
+export type MasterCookSelfRecipe = Prisma.MasterCookSelfRecipeModel
+/**
+ * Model UserCookSelfProgress
+ * 
+ */
+export type UserCookSelfProgress = Prisma.UserCookSelfProgressModel
+/**
+ * Model AiChatHistory
+ * 
+ */
+export type AiChatHistory = Prisma.AiChatHistoryModel

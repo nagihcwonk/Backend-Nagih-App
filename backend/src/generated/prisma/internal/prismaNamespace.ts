@@ -400,7 +400,10 @@ export const ModelName = {
   MasterTasteProfileEatOut: 'MasterTasteProfileEatOut',
   CookSelfRecipe: 'CookSelfRecipe',
   CookSelfLike: 'CookSelfLike',
-  CookSelfHistory: 'CookSelfHistory'
+  CookSelfHistory: 'CookSelfHistory',
+  MasterCookSelfRecipe: 'MasterCookSelfRecipe',
+  UserCookSelfProgress: 'UserCookSelfProgress',
+  AiChatHistory: 'AiChatHistory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -416,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation" | "nearbyRestaurantCache" | "otpCode" | "masterTasteProfiles" | "masterTasteProfileEatOut" | "cookSelfRecipe" | "cookSelfLike" | "cookSelfHistory"
+    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation" | "nearbyRestaurantCache" | "otpCode" | "masterTasteProfiles" | "masterTasteProfileEatOut" | "cookSelfRecipe" | "cookSelfLike" | "cookSelfHistory" | "masterCookSelfRecipe" | "userCookSelfProgress" | "aiChatHistory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1542,6 +1545,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MasterCookSelfRecipe: {
+      payload: Prisma.$MasterCookSelfRecipePayload<ExtArgs>
+      fields: Prisma.MasterCookSelfRecipeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MasterCookSelfRecipeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MasterCookSelfRecipeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload>
+        }
+        findFirst: {
+          args: Prisma.MasterCookSelfRecipeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MasterCookSelfRecipeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload>
+        }
+        findMany: {
+          args: Prisma.MasterCookSelfRecipeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload>[]
+        }
+        create: {
+          args: Prisma.MasterCookSelfRecipeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload>
+        }
+        createMany: {
+          args: Prisma.MasterCookSelfRecipeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MasterCookSelfRecipeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload>
+        }
+        update: {
+          args: Prisma.MasterCookSelfRecipeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload>
+        }
+        deleteMany: {
+          args: Prisma.MasterCookSelfRecipeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MasterCookSelfRecipeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MasterCookSelfRecipeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterCookSelfRecipePayload>
+        }
+        aggregate: {
+          args: Prisma.MasterCookSelfRecipeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMasterCookSelfRecipe>
+        }
+        groupBy: {
+          args: Prisma.MasterCookSelfRecipeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterCookSelfRecipeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MasterCookSelfRecipeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterCookSelfRecipeCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserCookSelfProgress: {
+      payload: Prisma.$UserCookSelfProgressPayload<ExtArgs>
+      fields: Prisma.UserCookSelfProgressFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserCookSelfProgressFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserCookSelfProgressFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload>
+        }
+        findFirst: {
+          args: Prisma.UserCookSelfProgressFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserCookSelfProgressFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload>
+        }
+        findMany: {
+          args: Prisma.UserCookSelfProgressFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload>[]
+        }
+        create: {
+          args: Prisma.UserCookSelfProgressCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload>
+        }
+        createMany: {
+          args: Prisma.UserCookSelfProgressCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.UserCookSelfProgressDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload>
+        }
+        update: {
+          args: Prisma.UserCookSelfProgressUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserCookSelfProgressDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserCookSelfProgressUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.UserCookSelfProgressUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCookSelfProgressPayload>
+        }
+        aggregate: {
+          args: Prisma.UserCookSelfProgressAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserCookSelfProgress>
+        }
+        groupBy: {
+          args: Prisma.UserCookSelfProgressGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCookSelfProgressGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserCookSelfProgressCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCookSelfProgressCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiChatHistory: {
+      payload: Prisma.$AiChatHistoryPayload<ExtArgs>
+      fields: Prisma.AiChatHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiChatHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiChatHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.AiChatHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiChatHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.AiChatHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.AiChatHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.AiChatHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AiChatHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload>
+        }
+        update: {
+          args: Prisma.AiChatHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiChatHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiChatHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AiChatHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiChatHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.AiChatHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiChatHistory>
+        }
+        groupBy: {
+          args: Prisma.AiChatHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiChatHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiChatHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiChatHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1850,7 +2051,8 @@ export const CookSelfLikeScalarFieldEnum = {
   id: 'id',
   like_uuid: 'like_uuid',
   user_id: 'user_id',
-  recipe_id: 'recipe_id',
+  master_recipe_id: 'master_recipe_id',
+  user_recipe_id: 'user_recipe_id',
   is_liked: 'is_liked',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -1863,12 +2065,64 @@ export const CookSelfHistoryScalarFieldEnum = {
   id: 'id',
   history_uuid: 'history_uuid',
   user_id: 'user_id',
-  recipe_id: 'recipe_id',
+  master_recipe_id: 'master_recipe_id',
+  user_recipe_id: 'user_recipe_id',
   action: 'action',
   created_at: 'created_at'
 } as const
 
 export type CookSelfHistoryScalarFieldEnum = (typeof CookSelfHistoryScalarFieldEnum)[keyof typeof CookSelfHistoryScalarFieldEnum]
+
+
+export const MasterCookSelfRecipeScalarFieldEnum = {
+  id: 'id',
+  recipe_uuid: 'recipe_uuid',
+  title: 'title',
+  category: 'category',
+  description: 'description',
+  image_url: 'image_url',
+  meta: 'meta',
+  ingredients: 'ingredients',
+  steps: 'steps',
+  flavour: 'flavour',
+  rating: 'rating',
+  source: 'source',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type MasterCookSelfRecipeScalarFieldEnum = (typeof MasterCookSelfRecipeScalarFieldEnum)[keyof typeof MasterCookSelfRecipeScalarFieldEnum]
+
+
+export const UserCookSelfProgressScalarFieldEnum = {
+  id: 'id',
+  progress_uuid: 'progress_uuid',
+  user_id: 'user_id',
+  master_recipe_id: 'master_recipe_id',
+  checked_ingredients: 'checked_ingredients',
+  done_steps: 'done_steps',
+  status: 'status',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type UserCookSelfProgressScalarFieldEnum = (typeof UserCookSelfProgressScalarFieldEnum)[keyof typeof UserCookSelfProgressScalarFieldEnum]
+
+
+export const AiChatHistoryScalarFieldEnum = {
+  id: 'id',
+  chat_uuid: 'chat_uuid',
+  user_id: 'user_id',
+  session_id: 'session_id',
+  role: 'role',
+  message: 'message',
+  intent: 'intent',
+  metadata: 'metadata',
+  created_at: 'created_at'
+} as const
+
+export type AiChatHistoryScalarFieldEnum = (typeof AiChatHistoryScalarFieldEnum)[keyof typeof AiChatHistoryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1884,6 +2138,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -2049,6 +2311,36 @@ export const CookSelfHistoryOrderByRelevanceFieldEnum = {
 } as const
 
 export type CookSelfHistoryOrderByRelevanceFieldEnum = (typeof CookSelfHistoryOrderByRelevanceFieldEnum)[keyof typeof CookSelfHistoryOrderByRelevanceFieldEnum]
+
+
+export const MasterCookSelfRecipeOrderByRelevanceFieldEnum = {
+  recipe_uuid: 'recipe_uuid',
+  title: 'title',
+  description: 'description',
+  image_url: 'image_url',
+  source: 'source'
+} as const
+
+export type MasterCookSelfRecipeOrderByRelevanceFieldEnum = (typeof MasterCookSelfRecipeOrderByRelevanceFieldEnum)[keyof typeof MasterCookSelfRecipeOrderByRelevanceFieldEnum]
+
+
+export const UserCookSelfProgressOrderByRelevanceFieldEnum = {
+  progress_uuid: 'progress_uuid',
+  status: 'status'
+} as const
+
+export type UserCookSelfProgressOrderByRelevanceFieldEnum = (typeof UserCookSelfProgressOrderByRelevanceFieldEnum)[keyof typeof UserCookSelfProgressOrderByRelevanceFieldEnum]
+
+
+export const AiChatHistoryOrderByRelevanceFieldEnum = {
+  chat_uuid: 'chat_uuid',
+  session_id: 'session_id',
+  role: 'role',
+  message: 'message',
+  intent: 'intent'
+} as const
+
+export type AiChatHistoryOrderByRelevanceFieldEnum = (typeof AiChatHistoryOrderByRelevanceFieldEnum)[keyof typeof AiChatHistoryOrderByRelevanceFieldEnum]
 
 
 
@@ -2224,6 +2516,9 @@ export type GlobalOmitConfig = {
   cookSelfRecipe?: Prisma.CookSelfRecipeOmit
   cookSelfLike?: Prisma.CookSelfLikeOmit
   cookSelfHistory?: Prisma.CookSelfHistoryOmit
+  masterCookSelfRecipe?: Prisma.MasterCookSelfRecipeOmit
+  userCookSelfProgress?: Prisma.UserCookSelfProgressOmit
+  aiChatHistory?: Prisma.AiChatHistoryOmit
 }
 
 /* Types for Logging */

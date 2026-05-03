@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Query, Param, UseGuards, Patch } from '@nestjs/common'
+import { Controller, Post, Get, Patch, Body, Query, Param, UseGuards } from '@nestjs/common'
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
@@ -14,13 +14,8 @@ export class CookSelfController {
 
   @Post('request')
   @ApiOperation({
-    summary: 'Request resep masak sendiri via n8n',
-    description: `
-      - message kosong → otomatis pakai taste palette user
-      - message diisi → langsung kirim ke n8n
-      - session_id kosong → buat session baru
-      - session_id diisi → lanjutkan context percakapan
-    `,
+    summary: 'Request resep masak sendiri',
+    description: 'message kosong = 5 resep general (master). message diisi = search per user.',
   })
   requestRecipe(
     @CurrentUser('id') userId: number,
@@ -29,26 +24,8 @@ export class CookSelfController {
     return this.service.requestRecipe(userId, dto)
   }
 
-  @Patch(':uuid/step')
-  updateStep(
-    @CurrentUser('id') userId: number,
-    @Param('uuid') uuid: string,
-    @Body() dto: UpdateStepDto,
-  ) {
-    return this.service.updateStepStatus(userId, uuid, dto.step_number, dto.status)
-  }
-
-  @Patch(':uuid/ingredient')
-  updateIngredient(
-    @CurrentUser('id') userId: number,
-    @Param('uuid') uuid: string,
-    @Body() dto: UpdateIngredientDto,
-  ) {
-    return this.service.updateIngredientChecked(userId, uuid, dto.ingredient_id, dto.checked)
-  }
-
   @Get('history')
-  @ApiOperation({ summary: 'Get riwayat resep masak sendiri user' })
+  @ApiOperation({ summary: 'Riwayat resep dari search manual user' })
   getHistory(
     @CurrentUser('id') userId: number,
     @Query() query: QueryCookSelfDto,
@@ -57,12 +34,34 @@ export class CookSelfController {
   }
 
   @Get(':uuid')
-  @ApiOperation({ summary: 'Get detail resep by UUID' })
-  @ApiParam({ name: 'uuid', description: 'UUID recipe' })
-  getOne(
+  @ApiOperation({ summary: 'Detail resep — auto detect master atau user' })
+  @ApiParam({ name: 'uuid' })
+  getDetail(
     @CurrentUser('id') userId: number,
     @Param('uuid') uuid: string,
   ) {
-    return this.service.getOne(userId, uuid)
+    return this.service.getDetail(userId, uuid)
+  }
+
+  @Patch(':uuid/ingredient')
+  @ApiOperation({ summary: 'Ceklis bahan — auto detect master atau user' })
+  @ApiParam({ name: 'uuid' })
+  updateIngredient(
+    @CurrentUser('id') userId: number,
+    @Param('uuid') uuid: string,
+    @Body() dto: UpdateIngredientDto,
+  ) {
+    return this.service.updateIngredient(userId, uuid, dto.ingredient_id, dto.checked)
+  }
+
+  @Patch(':uuid/step')
+  @ApiOperation({ summary: 'Tandai step selesai — auto detect master atau user' })
+  @ApiParam({ name: 'uuid' })
+  updateStep(
+    @CurrentUser('id') userId: number,
+    @Param('uuid') uuid: string,
+    @Body() dto: UpdateStepDto,
+  ) {
+    return this.service.updateStep(userId, uuid, dto.step_number, dto.status)
   }
 }

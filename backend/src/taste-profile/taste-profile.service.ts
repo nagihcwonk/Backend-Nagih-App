@@ -34,28 +34,48 @@ export class TasteProfileService {
   
     if (existing && existing.expires_at > now) {
       recommendations = existing.recommendations as any[]
-
-      // Enrich cache lama dengan eat_out_uuid dari DB
+    
+      // Enrich cache dengan eat_out_uuid + data EatOut
       recommendations = await Promise.all(
         recommendations.map(async (rec: any) => {
-          if (rec.eat_out_uuid) return rec // sudah ada, skip
-          
-          const eatOut = await this.prisma.eatOut.findFirst({
-            where: { title: rec.name, deleted_at: null },
-            select: { eat_out_uuid: true },
-          })
-          
+          // Cari EatOut by uuid atau title
+          const eatOut = rec.eat_out_uuid
+            ? await this.prisma.eatOut.findUnique({
+                where: { eat_out_uuid: rec.eat_out_uuid, deleted_at: null },
+                select: {
+                  eat_out_uuid:   true,
+                  title_friendly: true,
+                  image_url:      true,
+                  price:          true,
+                  rating:         true,
+                },
+              })
+            : await this.prisma.eatOut.findFirst({
+                where: { title: rec.name, deleted_at: null },
+                select: {
+                  eat_out_uuid:   true,
+                  title_friendly: true,
+                  image_url:      true,
+                  price:          true,
+                  rating:         true,
+                },
+              })
+    
           return {
-            eat_out_uuid: eatOut?.eat_out_uuid ?? null,
             ...rec,
+            eat_out_uuid:   eatOut?.eat_out_uuid   ?? rec.eat_out_uuid ?? null,
+            title_friendly: eatOut?.title_friendly ?? null,
+            image_url:      eatOut?.image_url      ?? null,
+            price:          eatOut?.price          ?? 0,
+            rating:         eatOut?.rating         ?? 0,
           }
         })
       )
-
-      // Update cache di DB dengan data yang sudah ada eat_out_uuid
+    
+      // Update cache
       await this.prisma.tasteProfileRecommendation.update({
-        where:  { user_id: userId },
-        data:   { recommendations },
+        where: { user_id: userId },
+        data:  { recommendations },
       })
     } else {
       recommendations = await this.generateForUser(userId, tastePalette)
@@ -93,36 +113,68 @@ export class TasteProfileService {
   
       const enriched = await Promise.all(
         batch.map(async (rec: any) => {
-          // Skip kalau lat/long 0 (cron tanpa koordinat)
+          // Ambil data EatOut terbaru dari DB
+          const eatOut = rec.eat_out_uuid
+            ? await this.prisma.eatOut.findUnique({
+                where: { eat_out_uuid: rec.eat_out_uuid, deleted_at: null },
+                select: {
+                  eat_out_uuid:   true,
+                  title_friendly: true,
+                  image_url:      true,
+                  price:          true,
+                  rating:         true,
+                },
+              })
+            : await this.prisma.eatOut.findFirst({
+                where: { title: rec.name, deleted_at: null },
+                select: {
+                  eat_out_uuid:   true,
+                  title_friendly: true,
+                  image_url:      true,
+                  price:          true,
+                  rating:         true,
+                },
+              })
+        
+          // Skip kalau lat/long 0
           if (!userLat || !userLong) {
-            return { ...rec, nearest_restaurant: null, nearby_restaurants: [], has_nearby: false }
+            return {
+              ...rec,
+              eat_out_uuid:   eatOut?.eat_out_uuid   ?? rec.eat_out_uuid ?? null,
+              title_friendly: eatOut?.title_friendly ?? null,
+              image_url:      eatOut?.image_url      ?? null,
+              price:          eatOut?.price          ?? 0,
+              rating:         eatOut?.rating         ?? 0,
+              nearest_restaurant: null,
+              nearby_restaurants: [],
+              has_nearby:         false,
+            }
           }
-  
+        
           const nearby = await this.googlePlaces.findNearbyRestaurants(
             rec.name,
             userLat,
             userLong,
             2000,
           )
-  
-          // Simpan ke DB — pakai eat_out_uuid kalau ada, kalau tidak cari by name
-          const eatOutUuid = rec.eat_out_uuid
-          if (nearby.length > 0) {
-            if (eatOutUuid) {
-              await this.saveNearbyToDb(eatOutUuid, nearby)
-            } else if (rec.name) {
-              // Cari eat_out_uuid by title
-              const eatOut = await this.prisma.eatOut.findFirst({
-                where: { title: rec.name, deleted_at: null },
-              })
-              if (eatOut) {
-                await this.saveNearbyToDb(eatOut.eat_out_uuid, nearby)
-              }
-            }
+        
+          const eatOutUuid = eatOut?.eat_out_uuid ?? rec.eat_out_uuid
+          if (nearby.length > 0 && eatOutUuid) {
+            await this.saveNearbyToDb(eatOutUuid, nearby)
+          } else if (nearby.length > 0 && rec.name) {
+            const found = await this.prisma.eatOut.findFirst({
+              where: { title: rec.name, deleted_at: null },
+            })
+            if (found) await this.saveNearbyToDb(found.eat_out_uuid, nearby)
           }
-  
+        
           return {
             ...rec,
+            eat_out_uuid:   eatOut?.eat_out_uuid   ?? rec.eat_out_uuid ?? null,
+            title_friendly: eatOut?.title_friendly ?? null,
+            image_url:      eatOut?.image_url      ?? null,
+            price:          eatOut?.price          ?? 0,
+            rating:         eatOut?.rating         ?? 0,
             nearest_restaurant: nearby[0] ?? null,
             nearby_restaurants: nearby.slice(0, 3),
             has_nearby:         nearby.length > 0,
@@ -153,18 +205,35 @@ export class TasteProfileService {
     if (!tastePalette) {
       throw new NotFoundException('Taste palette belum ada')
     }
-
+  
     const recommendations = await this.generateForUser(userId, tastePalette)
-
+  
     let enriched = recommendations
     if (userLat && userLong) {
       enriched = await this.enrichWithNearbyRestaurants(recommendations, userLat, userLong)
     }
-
+  
+    // Download foto untuk EatOut yang belum punya image_url
+    await this.downloadMissingPhotos(enriched)
+  
+    // Update cache dengan data terbaru (termasuk image_url yang baru)
+    const updatedEnriched = await Promise.all(
+      enriched.map(async (rec: any) => {
+        if (rec.eat_out_uuid) {
+          const eatOut = await this.prisma.eatOut.findUnique({
+            where:  { eat_out_uuid: rec.eat_out_uuid },
+            select: { image_url: true, price: true, rating: true, title_friendly: true },
+          })
+          return { ...rec, ...eatOut }
+        }
+        return rec
+      })
+    )
+  
     return {
       message: 'Rekomendasi berhasil diperbarui',
       data: {
-        recommendations: enriched,
+        recommendations: updatedEnriched,
         generated_at:    new Date(),
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
         has_location:    !!(userLat && userLong),
@@ -269,11 +338,11 @@ export class TasteProfileService {
       ? tastePalette.taste_type.join(', ')
       : tastePalette.taste_type
 
-    return `
+      return `
       Kamu adalah AI food recommender untuk aplikasi jajanan Indonesia bernama NAGIH.
-
+      
       Berdasarkan profil rasa user berikut, rekomendasikan 10 makanan yang paling cocok:
-
+      
       PROFIL RASA USER:
       - Tipe Selera: ${tasteType}
       - Level Pedas: ${tastePalette.spicy}/10
@@ -282,9 +351,9 @@ export class TasteProfileService {
       - Level Manis: ${tastePalette.sweet}/10
       - Toleransi Aroma Kuat: ${tastePalette.strong_odor_tolerance}/10
       - Karakteristik: ${tastePalette.precision_eater ?? '-'}
-
+      
       SUMMARY USER: ${tastePalette.summary_ai ?? '-'}
-
+      
       Berikan 10 rekomendasi makanan Indonesia yang paling sesuai.
       Response dalam format JSON (tanpa markdown, langsung JSON):
       {
@@ -295,8 +364,8 @@ export class TasteProfileService {
             "category": "<kategori>",
             "tag": "<tag rasa>",
             "match_score": <0-100>,
-            "reason": "<alasan>",
-            "type_mood": "<mood>",
+            "reason": "<alasan 1 kalimat>",
+            "type_mood": "<HARUS salah satu: lelah/santai/semangat/stress/lapar_banget/senang>",
             "score_pedas": <0-10>,
             "score_gurih": <0-10>,
             "score_berkuah": <0-10>,
@@ -305,41 +374,61 @@ export class TasteProfileService {
           }
         ]
       }
-          `.trim()
+      `.trim()
   }
 
   // ==================== CRONJOB ====================
 
   async generateAllUsers() {
     this.logger.log('🕒 Starting daily taste profile generation...')
-
+  
+    // Default koordinat Jakarta Pusat
+    const defaultLat  = -6.2088
+    const defaultLong = 106.8456
+  
     const users = await this.prisma.tastePalette.findMany({
       where:  { deleted_at: null },
       select: { user_id: true },
     })
-
+  
     this.logger.log(`Found ${users.length} users to process`)
-
+  
     let success = 0
     let failed  = 0
-
+  
     for (const user of users) {
       try {
         const tastePalette = await this.prisma.tastePalette.findUnique({
           where: { user_id: user.user_id },
         })
         if (!tastePalette) continue
-
+  
         await this.generateForUser(Number(user.user_id), tastePalette)
+  
+        // Enrich dengan koordinat default Jakarta
+        const existing = await this.prisma.tasteProfileRecommendation.findUnique({
+          where: { user_id: user.user_id },
+        })
+        if (existing) {
+          const enriched = await this.enrichWithNearbyRestaurants(
+            existing.recommendations as any[],
+            defaultLat,
+            defaultLong,
+          )
+          await this.prisma.tasteProfileRecommendation.update({
+            where: { user_id: user.user_id },
+            data:  { recommendations: enriched },
+          })
+        }
+  
         success++
-
         await new Promise(resolve => setTimeout(resolve, 1000))
       } catch (error) {
         this.logger.error(`Failed for user ${user.user_id}:`, error)
         failed++
       }
     }
-
+  
     this.logger.log(`✅ Done: ${success} success, ${failed} failed`)
     return { success, failed, total: users.length }
   }
@@ -354,6 +443,16 @@ export class TasteProfileService {
       for (const r of nearbyRestaurants) {
         if (!r.place_id) continue
   
+        // Download foto restaurant kalau ada photo_url dari Google Places
+        let restaurantImageUrl: string | null = null
+        if (r.photo_url) {
+          try {
+            restaurantImageUrl = await this.googlePlaces.downloadPhoto(r.photo_url)
+          } catch {
+            this.logger.warn(`Failed to download restaurant photo: ${r.name}`)
+          }
+        }
+  
         const restaurant = await this.prisma.restaurant.upsert({
           where:  { google_place_id: r.place_id },
           create: {
@@ -365,26 +464,34 @@ export class TasteProfileService {
             google_maps_url: r.google_maps_url ?? null,
             google_place_id: r.place_id,
             rating:          r.rating          ?? 0,
+            image_url:       restaurantImageUrl, // 👈 foto restaurant
           },
           update: {
             open_hours:      r.is_open_now ? 'Buka' : 'Tutup',
             rating:          r.rating ?? 0,
             google_maps_url: r.google_maps_url,
+            // Update image_url hanya kalau belum ada
+            ...(restaurantImageUrl ? { image_url: restaurantImageUrl } : {}),
           },
         })
   
-        // Update price di EatOut dari price_level Google kalau belum ada
+        // Update EatOut price dan image
+        const updateData: any = {}
+        if (!eatOut.image_url) {
+          const savedPath = await this.googlePlaces.searchAndDownloadPhoto(eatOut.title)
+          if (savedPath) updateData.image_url = savedPath
+        }
         if (r.price_level !== null && r.price_level !== undefined && eatOut.price === 0) {
-          const priceMap: Record<number, number> = {
-            0: 0,
-            1: 25000,   // < 25rb
-            2: 75000,   // 25rb - 100rb
-            3: 200000,  // 100rb - 300rb
-            4: 500000,  // > 300rb
-          }
+          const priceMap: Record<number, number> = { 0: 0, 1: 25000, 2: 75000, 3: 200000, 4: 500000 }
+          updateData.price = priceMap[r.price_level] ?? 0
+        }
+        if (r.rating && r.rating > 0 && eatOut.rating === 0) {
+          updateData.rating = r.rating
+        }
+        if (Object.keys(updateData).length > 0) {
           await this.prisma.eatOut.update({
             where: { id: eatOut.id },
-            data:  { price: priceMap[r.price_level] ?? 0 },
+            data:  updateData,
           })
         }
   
@@ -401,6 +508,27 @@ export class TasteProfileService {
       }
     } catch (error) {
       this.logger.error(`Failed to save nearby for ${eatOutUuid}:`, error)
+    }
+  }
+
+  private async downloadMissingPhotos(recommendations: any[]) {
+    for (const rec of recommendations) {
+      if (!rec.eat_out_uuid) continue
+      if (rec.image_url) continue // sudah ada, skip
+  
+      try {
+        const savedPath = await this.googlePlaces.searchAndDownloadPhoto(rec.name)
+        if (savedPath) {
+          await this.prisma.eatOut.update({
+            where: { eat_out_uuid: rec.eat_out_uuid },
+            data:  { image_url: savedPath },
+          })
+          rec.image_url = savedPath // update object langsung
+          this.logger.log(`Photo downloaded for ${rec.name}: ${savedPath}`)
+        }
+      } catch (error) {
+        this.logger.error(`Failed to download photo for ${rec.name}:`, error)
+      }
     }
   }
 }

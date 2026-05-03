@@ -303,8 +303,8 @@ export type CookSelfRecipeCreateInput = {
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfRecipesInput
-  likes?: Prisma.CookSelfLikeCreateNestedManyWithoutRecipeInput
-  histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutRecipeInput
+  likes?: Prisma.CookSelfLikeCreateNestedManyWithoutUserRecipeInput
+  histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeUncheckedCreateInput = {
@@ -315,8 +315,8 @@ export type CookSelfRecipeUncheckedCreateInput = {
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
-  likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutRecipeInput
-  histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutRecipeInput
+  likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutUserRecipeInput
+  histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeUpdateInput = {
@@ -327,8 +327,8 @@ export type CookSelfRecipeUpdateInput = {
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfRecipesNestedInput
-  likes?: Prisma.CookSelfLikeUpdateManyWithoutRecipeNestedInput
-  histories?: Prisma.CookSelfHistoryUpdateManyWithoutRecipeNestedInput
+  likes?: Prisma.CookSelfLikeUpdateManyWithoutUserRecipeNestedInput
+  histories?: Prisma.CookSelfHistoryUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeUncheckedUpdateInput = {
@@ -339,8 +339,8 @@ export type CookSelfRecipeUncheckedUpdateInput = {
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutRecipeNestedInput
-  histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutRecipeNestedInput
+  likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserRecipeNestedInput
+  histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeCreateManyInput = {
@@ -426,9 +426,9 @@ export type CookSelfRecipeSumOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
 }
 
-export type CookSelfRecipeScalarRelationFilter = {
-  is?: Prisma.CookSelfRecipeWhereInput
-  isNot?: Prisma.CookSelfRecipeWhereInput
+export type CookSelfRecipeNullableScalarRelationFilter = {
+  is?: Prisma.CookSelfRecipeWhereInput | null
+  isNot?: Prisma.CookSelfRecipeWhereInput | null
 }
 
 export type CookSelfRecipeCreateNestedManyWithoutUserInput = {
@@ -479,10 +479,12 @@ export type CookSelfRecipeCreateNestedOneWithoutLikesInput = {
   connect?: Prisma.CookSelfRecipeWhereUniqueInput
 }
 
-export type CookSelfRecipeUpdateOneRequiredWithoutLikesNestedInput = {
+export type CookSelfRecipeUpdateOneWithoutLikesNestedInput = {
   create?: Prisma.XOR<Prisma.CookSelfRecipeCreateWithoutLikesInput, Prisma.CookSelfRecipeUncheckedCreateWithoutLikesInput>
   connectOrCreate?: Prisma.CookSelfRecipeCreateOrConnectWithoutLikesInput
   upsert?: Prisma.CookSelfRecipeUpsertWithoutLikesInput
+  disconnect?: Prisma.CookSelfRecipeWhereInput | boolean
+  delete?: Prisma.CookSelfRecipeWhereInput | boolean
   connect?: Prisma.CookSelfRecipeWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CookSelfRecipeUpdateToOneWithWhereWithoutLikesInput, Prisma.CookSelfRecipeUpdateWithoutLikesInput>, Prisma.CookSelfRecipeUncheckedUpdateWithoutLikesInput>
 }
@@ -493,10 +495,12 @@ export type CookSelfRecipeCreateNestedOneWithoutHistoriesInput = {
   connect?: Prisma.CookSelfRecipeWhereUniqueInput
 }
 
-export type CookSelfRecipeUpdateOneRequiredWithoutHistoriesNestedInput = {
+export type CookSelfRecipeUpdateOneWithoutHistoriesNestedInput = {
   create?: Prisma.XOR<Prisma.CookSelfRecipeCreateWithoutHistoriesInput, Prisma.CookSelfRecipeUncheckedCreateWithoutHistoriesInput>
   connectOrCreate?: Prisma.CookSelfRecipeCreateOrConnectWithoutHistoriesInput
   upsert?: Prisma.CookSelfRecipeUpsertWithoutHistoriesInput
+  disconnect?: Prisma.CookSelfRecipeWhereInput | boolean
+  delete?: Prisma.CookSelfRecipeWhereInput | boolean
   connect?: Prisma.CookSelfRecipeWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CookSelfRecipeUpdateToOneWithWhereWithoutHistoriesInput, Prisma.CookSelfRecipeUpdateWithoutHistoriesInput>, Prisma.CookSelfRecipeUncheckedUpdateWithoutHistoriesInput>
 }
@@ -508,8 +512,8 @@ export type CookSelfRecipeCreateWithoutUserInput = {
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
-  likes?: Prisma.CookSelfLikeCreateNestedManyWithoutRecipeInput
-  histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutRecipeInput
+  likes?: Prisma.CookSelfLikeCreateNestedManyWithoutUserRecipeInput
+  histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeUncheckedCreateWithoutUserInput = {
@@ -519,8 +523,8 @@ export type CookSelfRecipeUncheckedCreateWithoutUserInput = {
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
-  likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutRecipeInput
-  histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutRecipeInput
+  likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutUserRecipeInput
+  histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeCreateOrConnectWithoutUserInput = {
@@ -570,7 +574,7 @@ export type CookSelfRecipeCreateWithoutLikesInput = {
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfRecipesInput
-  histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutRecipeInput
+  histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeUncheckedCreateWithoutLikesInput = {
@@ -581,7 +585,7 @@ export type CookSelfRecipeUncheckedCreateWithoutLikesInput = {
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
-  histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutRecipeInput
+  histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeCreateOrConnectWithoutLikesInput = {
@@ -608,7 +612,7 @@ export type CookSelfRecipeUpdateWithoutLikesInput = {
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfRecipesNestedInput
-  histories?: Prisma.CookSelfHistoryUpdateManyWithoutRecipeNestedInput
+  histories?: Prisma.CookSelfHistoryUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeUncheckedUpdateWithoutLikesInput = {
@@ -619,7 +623,7 @@ export type CookSelfRecipeUncheckedUpdateWithoutLikesInput = {
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutRecipeNestedInput
+  histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeCreateWithoutHistoriesInput = {
@@ -630,7 +634,7 @@ export type CookSelfRecipeCreateWithoutHistoriesInput = {
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfRecipesInput
-  likes?: Prisma.CookSelfLikeCreateNestedManyWithoutRecipeInput
+  likes?: Prisma.CookSelfLikeCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeUncheckedCreateWithoutHistoriesInput = {
@@ -641,7 +645,7 @@ export type CookSelfRecipeUncheckedCreateWithoutHistoriesInput = {
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
-  likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutRecipeInput
+  likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutUserRecipeInput
 }
 
 export type CookSelfRecipeCreateOrConnectWithoutHistoriesInput = {
@@ -668,7 +672,7 @@ export type CookSelfRecipeUpdateWithoutHistoriesInput = {
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfRecipesNestedInput
-  likes?: Prisma.CookSelfLikeUpdateManyWithoutRecipeNestedInput
+  likes?: Prisma.CookSelfLikeUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeUncheckedUpdateWithoutHistoriesInput = {
@@ -679,7 +683,7 @@ export type CookSelfRecipeUncheckedUpdateWithoutHistoriesInput = {
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutRecipeNestedInput
+  likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeCreateManyUserInput = {
@@ -698,8 +702,8 @@ export type CookSelfRecipeUpdateWithoutUserInput = {
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  likes?: Prisma.CookSelfLikeUpdateManyWithoutRecipeNestedInput
-  histories?: Prisma.CookSelfHistoryUpdateManyWithoutRecipeNestedInput
+  likes?: Prisma.CookSelfLikeUpdateManyWithoutUserRecipeNestedInput
+  histories?: Prisma.CookSelfHistoryUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeUncheckedUpdateWithoutUserInput = {
@@ -709,8 +713,8 @@ export type CookSelfRecipeUncheckedUpdateWithoutUserInput = {
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutRecipeNestedInput
-  histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutRecipeNestedInput
+  likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserRecipeNestedInput
+  histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserRecipeNestedInput
 }
 
 export type CookSelfRecipeUncheckedUpdateManyWithoutUserInput = {

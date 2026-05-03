@@ -21,18 +21,19 @@ export class CookSelfHistoryService {
   }
 
   async record(userId: number, dto: RecordCookSelfHistoryDto) {
-    const recipe = await this.prisma.cookSelfRecipe.findUnique({
-      where: { recipe_uuid: dto.recipe_uuid },
-    })
-    if (!recipe) throw new NotFoundException('Resep tidak ditemukan')
+    const { masterRecipeId, userRecipeId } = await this.resolveRecipe(dto.recipe_uuid, userId)
 
     const data = await this.prisma.cookSelfHistory.create({
       data: {
-        user_id:   userId,
-        recipe_id: recipe.id,
-        action:    dto.action,
+        user_id:          userId,
+        master_recipe_id: masterRecipeId ?? null,
+        user_recipe_id:   userRecipeId   ?? null,
+        action:           dto.action,
       },
-      include: { recipe: true },
+      include: {
+        masterRecipe: true,
+        userRecipe:   true,
+      },
     })
 
     return { message: 'History berhasil dicatat', data }
@@ -54,7 +55,10 @@ export class CookSelfHistoryService {
         skip,
         take:    limit,
         orderBy: { created_at: 'desc' },
-        include: { recipe: true },
+        include: {
+          masterRecipe: true,
+          userRecipe:   true,
+        },
       }),
       this.prisma.cookSelfHistory.count({ where }),
     ])
@@ -75,50 +79,61 @@ export class CookSelfHistoryService {
     const fmt = (d: Date) => d.toISOString().split('T')[0]
 
     for (const h of histories) {
-      const dateStr      = fmt(new Date(h.created_at))
-      const todayStr     = fmt(today)
-      const yesterdayStr = fmt(yesterday)
-
+      const dateStr = fmt(new Date(h.created_at))
       let label: string
-      if (dateStr === todayStr)          label = 'Hari Ini'
-      else if (dateStr === yesterdayStr) label = 'Kemarin'
+
+      if (dateStr === fmt(today))          label = 'Hari Ini'
+      else if (dateStr === fmt(yesterday)) label = 'Kemarin'
       else {
         label = new Date(h.created_at).toLocaleDateString('id-ID', {
-          weekday: 'long', day: 'numeric', month: 'long'
+          weekday: 'long', day: 'numeric', month: 'long',
         })
       }
 
       if (!groups[label]) groups[label] = []
-      groups[label].push(h)
+      groups[label].push({
+        ...h,
+        type:   h.masterRecipe ? 'master' : 'user',
+        recipe: h.masterRecipe ?? h.userRecipe,
+      })
     }
 
     return Object.entries(groups).map(([label, items]) => ({ label, items }))
   }
 
   async getStats(userId: number) {
-    const [totalView, totalLike, totalCookDone, totalUnique] = await Promise.all([
-      this.prisma.cookSelfHistory.count({
-        where: { user_id: userId, action: 'view' },
-      }),
-      this.prisma.cookSelfLike.count({
-        where: { user_id: userId, is_liked: true },
-      }),
-      this.prisma.cookSelfHistory.count({
-        where: { user_id: userId, action: 'cook_done' },
-      }),
-      this.prisma.cookSelfHistory
-        .groupBy({ by: ['recipe_id'], where: { user_id: userId } })
-        .then(r => r.length),
+    const [totalLike, totalCookDone, totalUnique] = await Promise.all([
+      this.prisma.cookSelfLike.count({ where: { user_id: userId, is_liked: true } }),
+      this.prisma.cookSelfHistory.count({ where: { user_id: userId, action: 'cook_done' } }),
+      Promise.all([
+        this.prisma.cookSelfHistory
+          .groupBy({ by: ['master_recipe_id'], where: { user_id: userId, master_recipe_id: { not: null } } })
+          .then(r => r.length),
+        this.prisma.cookSelfHistory
+          .groupBy({ by: ['user_recipe_id'], where: { user_id: userId, user_recipe_id: { not: null } } })
+          .then(r => r.length),
+      ]).then(([a, b]) => a + b),
     ])
 
     return {
       message: 'Statistik cook self',
-      data: {
-        total_view:        totalView,
-        total_like:        totalLike,
-        total_cook_done:   totalCookDone,
-        total_unique_food: totalUnique,
-      },
+      data: { total_like: totalLike, total_cook_done: totalCookDone, total_unique_recipe: totalUnique },
     }
+  }
+
+  // ==================== HELPER ====================
+
+  private async resolveRecipe(recipeUuid: string, userId: number) {
+    const master = await this.prisma.masterCookSelfRecipe.findUnique({
+      where: { recipe_uuid: recipeUuid },
+    })
+    if (master) return { masterRecipeId: master.id, userRecipeId: null }
+
+    const userRecipe = await this.prisma.cookSelfRecipe.findFirst({
+      where: { recipe_uuid: recipeUuid, user_id: userId },
+    })
+    if (userRecipe) return { masterRecipeId: null, userRecipeId: userRecipe.id }
+
+    throw new NotFoundException('Resep tidak ditemukan')
   }
 }

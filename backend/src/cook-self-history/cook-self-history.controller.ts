@@ -13,7 +13,7 @@ export class CookSelfHistoryController {
   constructor(private readonly service: CookSelfHistoryService) {}
 
   @Post('record')
-  @ApiOperation({ summary: 'Catat interaksi user dengan resep cook self' })
+  @ApiOperation({ summary: 'Catat interaksi cook self — auto detect master atau user' })
   record(
     @CurrentUser('id') userId: number,
     @Body() dto: RecordCookSelfHistoryDto,
@@ -22,7 +22,7 @@ export class CookSelfHistoryController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get riwayat cook self user (digroup by tanggal)' })
+  @ApiOperation({ summary: 'Riwayat cook self digroup by tanggal' })
   @ApiQuery({ name: 'period', required: false, enum: ['today', 'week', 'month'] })
   @ApiQuery({ name: 'action', required: false, enum: ['view', 'like', 'unlike', 'cook_done'] })
   findAll(
@@ -33,7 +33,7 @@ export class CookSelfHistoryController {
   }
 
   @Get('stats')
-  @ApiOperation({ summary: 'Get statistik cook self' })
+  @ApiOperation({ summary: 'Statistik cook self' })
   getStats(@CurrentUser('id') userId: number) {
     return this.service.getStats(userId)
   }

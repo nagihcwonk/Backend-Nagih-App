@@ -23,6 +23,7 @@ import { MasterTasteProfileModule } from './master-taste-profile/master-taste-pr
 import { CookSelfModule } from './cook-self/cook-self.module';
 import { CookSelfLikeModule } from './cook-self-like/cook-self-like.module';
 import { CookSelfHistoryModule } from './cook-self-history/cook-self-history.module';
+import { AiChatModule } from './ai-chat/ai-chat.module';
 
 @Module({
   imports: [
@@ -47,7 +48,8 @@ import { CookSelfHistoryModule } from './cook-self-history/cook-self-history.mod
     MasterTasteProfileModule,
     CookSelfModule,
     CookSelfLikeModule,
-    CookSelfHistoryModule
+    CookSelfHistoryModule,
+    AiChatModule
   ],
   controllers: [AppController],
   providers: [AppService],

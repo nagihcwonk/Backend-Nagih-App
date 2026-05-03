@@ -1,20 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { IsString, IsOptional, IsInt, Min, IsBoolean } from 'class-validator'
+import { IsString, IsOptional, IsInt, IsBoolean, Min } from 'class-validator'
 import { Type } from 'class-transformer'
 
 export class RequestRecipeDto {
   @ApiPropertyOptional({
     example: 'Mau masak tumis kangkung',
-    description: 'Request dari user. Kalau kosong, otomatis pakai taste palette user.',
+    description: 'Kosong = generate 5 resep general (master). Diisi = search per user.',
   })
   @IsOptional()
   @IsString()
   message?: string
 
-  @ApiPropertyOptional({
-    example: 'user-123-abc',
-    description: 'Session ID untuk lanjutkan context. Kalau kosong, buat session baru.',
-  })
+  @ApiPropertyOptional({ example: 'session-abc' })
   @IsOptional()
   @IsString()
   session_id?: string

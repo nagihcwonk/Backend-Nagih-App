@@ -29,20 +29,23 @@ export type AggregateCookSelfLike = {
 export type CookSelfLikeAvgAggregateOutputType = {
   id: number | null
   user_id: number | null
-  recipe_id: number | null
+  master_recipe_id: number | null
+  user_recipe_id: number | null
 }
 
 export type CookSelfLikeSumAggregateOutputType = {
   id: bigint | null
   user_id: bigint | null
-  recipe_id: bigint | null
+  master_recipe_id: bigint | null
+  user_recipe_id: bigint | null
 }
 
 export type CookSelfLikeMinAggregateOutputType = {
   id: bigint | null
   like_uuid: string | null
   user_id: bigint | null
-  recipe_id: bigint | null
+  master_recipe_id: bigint | null
+  user_recipe_id: bigint | null
   is_liked: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -52,7 +55,8 @@ export type CookSelfLikeMaxAggregateOutputType = {
   id: bigint | null
   like_uuid: string | null
   user_id: bigint | null
-  recipe_id: bigint | null
+  master_recipe_id: bigint | null
+  user_recipe_id: bigint | null
   is_liked: boolean | null
   created_at: Date | null
   updated_at: Date | null
@@ -62,7 +66,8 @@ export type CookSelfLikeCountAggregateOutputType = {
   id: number
   like_uuid: number
   user_id: number
-  recipe_id: number
+  master_recipe_id: number
+  user_recipe_id: number
   is_liked: number
   created_at: number
   updated_at: number
@@ -73,20 +78,23 @@ export type CookSelfLikeCountAggregateOutputType = {
 export type CookSelfLikeAvgAggregateInputType = {
   id?: true
   user_id?: true
-  recipe_id?: true
+  master_recipe_id?: true
+  user_recipe_id?: true
 }
 
 export type CookSelfLikeSumAggregateInputType = {
   id?: true
   user_id?: true
-  recipe_id?: true
+  master_recipe_id?: true
+  user_recipe_id?: true
 }
 
 export type CookSelfLikeMinAggregateInputType = {
   id?: true
   like_uuid?: true
   user_id?: true
-  recipe_id?: true
+  master_recipe_id?: true
+  user_recipe_id?: true
   is_liked?: true
   created_at?: true
   updated_at?: true
@@ -96,7 +104,8 @@ export type CookSelfLikeMaxAggregateInputType = {
   id?: true
   like_uuid?: true
   user_id?: true
-  recipe_id?: true
+  master_recipe_id?: true
+  user_recipe_id?: true
   is_liked?: true
   created_at?: true
   updated_at?: true
@@ -106,7 +115,8 @@ export type CookSelfLikeCountAggregateInputType = {
   id?: true
   like_uuid?: true
   user_id?: true
-  recipe_id?: true
+  master_recipe_id?: true
+  user_recipe_id?: true
   is_liked?: true
   created_at?: true
   updated_at?: true
@@ -203,7 +213,8 @@ export type CookSelfLikeGroupByOutputType = {
   id: bigint
   like_uuid: string
   user_id: bigint
-  recipe_id: bigint
+  master_recipe_id: bigint | null
+  user_recipe_id: bigint | null
   is_liked: boolean
   created_at: Date
   updated_at: Date
@@ -236,48 +247,56 @@ export type CookSelfLikeWhereInput = {
   id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
   like_uuid?: Prisma.StringFilter<"CookSelfLike"> | string
   user_id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
-  recipe_id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
+  master_recipe_id?: Prisma.BigIntNullableFilter<"CookSelfLike"> | bigint | number | null
+  user_recipe_id?: Prisma.BigIntNullableFilter<"CookSelfLike"> | bigint | number | null
   is_liked?: Prisma.BoolFilter<"CookSelfLike"> | boolean
   created_at?: Prisma.DateTimeFilter<"CookSelfLike"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"CookSelfLike"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  recipe?: Prisma.XOR<Prisma.CookSelfRecipeScalarRelationFilter, Prisma.CookSelfRecipeWhereInput>
+  masterRecipe?: Prisma.XOR<Prisma.MasterCookSelfRecipeNullableScalarRelationFilter, Prisma.MasterCookSelfRecipeWhereInput> | null
+  userRecipe?: Prisma.XOR<Prisma.CookSelfRecipeNullableScalarRelationFilter, Prisma.CookSelfRecipeWhereInput> | null
 }
 
 export type CookSelfLikeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   like_uuid?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
-  recipe_id?: Prisma.SortOrder
+  master_recipe_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  user_recipe_id?: Prisma.SortOrderInput | Prisma.SortOrder
   is_liked?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  recipe?: Prisma.CookSelfRecipeOrderByWithRelationInput
+  masterRecipe?: Prisma.MasterCookSelfRecipeOrderByWithRelationInput
+  userRecipe?: Prisma.CookSelfRecipeOrderByWithRelationInput
   _relevance?: Prisma.CookSelfLikeOrderByRelevanceInput
 }
 
 export type CookSelfLikeWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
   like_uuid?: string
-  user_id_recipe_id?: Prisma.CookSelfLikeUser_idRecipe_idCompoundUniqueInput
+  user_id_master_recipe_id?: Prisma.CookSelfLikeUser_idMaster_recipe_idCompoundUniqueInput
+  user_id_user_recipe_id?: Prisma.CookSelfLikeUser_idUser_recipe_idCompoundUniqueInput
   AND?: Prisma.CookSelfLikeWhereInput | Prisma.CookSelfLikeWhereInput[]
   OR?: Prisma.CookSelfLikeWhereInput[]
   NOT?: Prisma.CookSelfLikeWhereInput | Prisma.CookSelfLikeWhereInput[]
   user_id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
-  recipe_id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
+  master_recipe_id?: Prisma.BigIntNullableFilter<"CookSelfLike"> | bigint | number | null
+  user_recipe_id?: Prisma.BigIntNullableFilter<"CookSelfLike"> | bigint | number | null
   is_liked?: Prisma.BoolFilter<"CookSelfLike"> | boolean
   created_at?: Prisma.DateTimeFilter<"CookSelfLike"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"CookSelfLike"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  recipe?: Prisma.XOR<Prisma.CookSelfRecipeScalarRelationFilter, Prisma.CookSelfRecipeWhereInput>
-}, "id" | "like_uuid" | "user_id_recipe_id">
+  masterRecipe?: Prisma.XOR<Prisma.MasterCookSelfRecipeNullableScalarRelationFilter, Prisma.MasterCookSelfRecipeWhereInput> | null
+  userRecipe?: Prisma.XOR<Prisma.CookSelfRecipeNullableScalarRelationFilter, Prisma.CookSelfRecipeWhereInput> | null
+}, "id" | "like_uuid" | "user_id_master_recipe_id" | "user_id_user_recipe_id">
 
 export type CookSelfLikeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   like_uuid?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
-  recipe_id?: Prisma.SortOrder
+  master_recipe_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  user_recipe_id?: Prisma.SortOrderInput | Prisma.SortOrder
   is_liked?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -295,7 +314,8 @@ export type CookSelfLikeScalarWhereWithAggregatesInput = {
   id?: Prisma.BigIntWithAggregatesFilter<"CookSelfLike"> | bigint | number
   like_uuid?: Prisma.StringWithAggregatesFilter<"CookSelfLike"> | string
   user_id?: Prisma.BigIntWithAggregatesFilter<"CookSelfLike"> | bigint | number
-  recipe_id?: Prisma.BigIntWithAggregatesFilter<"CookSelfLike"> | bigint | number
+  master_recipe_id?: Prisma.BigIntNullableWithAggregatesFilter<"CookSelfLike"> | bigint | number | null
+  user_recipe_id?: Prisma.BigIntNullableWithAggregatesFilter<"CookSelfLike"> | bigint | number | null
   is_liked?: Prisma.BoolWithAggregatesFilter<"CookSelfLike"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"CookSelfLike"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"CookSelfLike"> | Date | string
@@ -308,14 +328,16 @@ export type CookSelfLikeCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfLikesInput
-  recipe: Prisma.CookSelfRecipeCreateNestedOneWithoutLikesInput
+  masterRecipe?: Prisma.MasterCookSelfRecipeCreateNestedOneWithoutLikesInput
+  userRecipe?: Prisma.CookSelfRecipeCreateNestedOneWithoutLikesInput
 }
 
 export type CookSelfLikeUncheckedCreateInput = {
   id?: bigint | number
   like_uuid?: string
   user_id: bigint | number
-  recipe_id: bigint | number
+  master_recipe_id?: bigint | number | null
+  user_recipe_id?: bigint | number | null
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -328,14 +350,16 @@ export type CookSelfLikeUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfLikesNestedInput
-  recipe?: Prisma.CookSelfRecipeUpdateOneRequiredWithoutLikesNestedInput
+  masterRecipe?: Prisma.MasterCookSelfRecipeUpdateOneWithoutLikesNestedInput
+  userRecipe?: Prisma.CookSelfRecipeUpdateOneWithoutLikesNestedInput
 }
 
 export type CookSelfLikeUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  recipe_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  master_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  user_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -345,7 +369,8 @@ export type CookSelfLikeCreateManyInput = {
   id?: bigint | number
   like_uuid?: string
   user_id: bigint | number
-  recipe_id: bigint | number
+  master_recipe_id?: bigint | number | null
+  user_recipe_id?: bigint | number | null
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -363,7 +388,8 @@ export type CookSelfLikeUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  recipe_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  master_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  user_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -385,16 +411,22 @@ export type CookSelfLikeOrderByRelevanceInput = {
   search: string
 }
 
-export type CookSelfLikeUser_idRecipe_idCompoundUniqueInput = {
+export type CookSelfLikeUser_idMaster_recipe_idCompoundUniqueInput = {
   user_id: bigint | number
-  recipe_id: bigint | number
+  master_recipe_id: bigint | number
+}
+
+export type CookSelfLikeUser_idUser_recipe_idCompoundUniqueInput = {
+  user_id: bigint | number
+  user_recipe_id: bigint | number
 }
 
 export type CookSelfLikeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   like_uuid?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
-  recipe_id?: Prisma.SortOrder
+  master_recipe_id?: Prisma.SortOrder
+  user_recipe_id?: Prisma.SortOrder
   is_liked?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -403,14 +435,16 @@ export type CookSelfLikeCountOrderByAggregateInput = {
 export type CookSelfLikeAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
-  recipe_id?: Prisma.SortOrder
+  master_recipe_id?: Prisma.SortOrder
+  user_recipe_id?: Prisma.SortOrder
 }
 
 export type CookSelfLikeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   like_uuid?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
-  recipe_id?: Prisma.SortOrder
+  master_recipe_id?: Prisma.SortOrder
+  user_recipe_id?: Prisma.SortOrder
   is_liked?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -420,7 +454,8 @@ export type CookSelfLikeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   like_uuid?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
-  recipe_id?: Prisma.SortOrder
+  master_recipe_id?: Prisma.SortOrder
+  user_recipe_id?: Prisma.SortOrder
   is_liked?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -429,7 +464,8 @@ export type CookSelfLikeMinOrderByAggregateInput = {
 export type CookSelfLikeSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
-  recipe_id?: Prisma.SortOrder
+  master_recipe_id?: Prisma.SortOrder
+  user_recipe_id?: Prisma.SortOrder
 }
 
 export type CookSelfLikeCreateNestedManyWithoutUserInput = {
@@ -474,45 +510,87 @@ export type CookSelfLikeUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.CookSelfLikeScalarWhereInput | Prisma.CookSelfLikeScalarWhereInput[]
 }
 
-export type CookSelfLikeCreateNestedManyWithoutRecipeInput = {
-  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput> | Prisma.CookSelfLikeCreateWithoutRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput[]
-  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput[]
-  createMany?: Prisma.CookSelfLikeCreateManyRecipeInputEnvelope
+export type CookSelfLikeCreateNestedManyWithoutUserRecipeInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput> | Prisma.CookSelfLikeCreateWithoutUserRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyUserRecipeInputEnvelope
   connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
 }
 
-export type CookSelfLikeUncheckedCreateNestedManyWithoutRecipeInput = {
-  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput> | Prisma.CookSelfLikeCreateWithoutRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput[]
-  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput[]
-  createMany?: Prisma.CookSelfLikeCreateManyRecipeInputEnvelope
+export type CookSelfLikeUncheckedCreateNestedManyWithoutUserRecipeInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput> | Prisma.CookSelfLikeCreateWithoutUserRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyUserRecipeInputEnvelope
   connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
 }
 
-export type CookSelfLikeUpdateManyWithoutRecipeNestedInput = {
-  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput> | Prisma.CookSelfLikeCreateWithoutRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput[]
-  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput[]
-  upsert?: Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutRecipeInput | Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutRecipeInput[]
-  createMany?: Prisma.CookSelfLikeCreateManyRecipeInputEnvelope
+export type CookSelfLikeUpdateManyWithoutUserRecipeNestedInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput> | Prisma.CookSelfLikeCreateWithoutUserRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput[]
+  upsert?: Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutUserRecipeInput | Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutUserRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyUserRecipeInputEnvelope
   set?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
   disconnect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
   delete?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
   connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
-  update?: Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutRecipeInput | Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutRecipeInput[]
-  updateMany?: Prisma.CookSelfLikeUpdateManyWithWhereWithoutRecipeInput | Prisma.CookSelfLikeUpdateManyWithWhereWithoutRecipeInput[]
+  update?: Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutUserRecipeInput | Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutUserRecipeInput[]
+  updateMany?: Prisma.CookSelfLikeUpdateManyWithWhereWithoutUserRecipeInput | Prisma.CookSelfLikeUpdateManyWithWhereWithoutUserRecipeInput[]
   deleteMany?: Prisma.CookSelfLikeScalarWhereInput | Prisma.CookSelfLikeScalarWhereInput[]
 }
 
-export type CookSelfLikeUncheckedUpdateManyWithoutRecipeNestedInput = {
-  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput> | Prisma.CookSelfLikeCreateWithoutRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput[]
-  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutRecipeInput[]
-  upsert?: Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutRecipeInput | Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutRecipeInput[]
-  createMany?: Prisma.CookSelfLikeCreateManyRecipeInputEnvelope
+export type CookSelfLikeUncheckedUpdateManyWithoutUserRecipeNestedInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput> | Prisma.CookSelfLikeCreateWithoutUserRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutUserRecipeInput[]
+  upsert?: Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutUserRecipeInput | Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutUserRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyUserRecipeInputEnvelope
   set?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
   disconnect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
   delete?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
   connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
-  update?: Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutRecipeInput | Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutRecipeInput[]
-  updateMany?: Prisma.CookSelfLikeUpdateManyWithWhereWithoutRecipeInput | Prisma.CookSelfLikeUpdateManyWithWhereWithoutRecipeInput[]
+  update?: Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutUserRecipeInput | Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutUserRecipeInput[]
+  updateMany?: Prisma.CookSelfLikeUpdateManyWithWhereWithoutUserRecipeInput | Prisma.CookSelfLikeUpdateManyWithWhereWithoutUserRecipeInput[]
+  deleteMany?: Prisma.CookSelfLikeScalarWhereInput | Prisma.CookSelfLikeScalarWhereInput[]
+}
+
+export type CookSelfLikeCreateNestedManyWithoutMasterRecipeInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput> | Prisma.CookSelfLikeCreateWithoutMasterRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyMasterRecipeInputEnvelope
+  connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+}
+
+export type CookSelfLikeUncheckedCreateNestedManyWithoutMasterRecipeInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput> | Prisma.CookSelfLikeCreateWithoutMasterRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyMasterRecipeInputEnvelope
+  connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+}
+
+export type CookSelfLikeUpdateManyWithoutMasterRecipeNestedInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput> | Prisma.CookSelfLikeCreateWithoutMasterRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput[]
+  upsert?: Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutMasterRecipeInput | Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutMasterRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyMasterRecipeInputEnvelope
+  set?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  disconnect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  delete?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  update?: Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutMasterRecipeInput | Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutMasterRecipeInput[]
+  updateMany?: Prisma.CookSelfLikeUpdateManyWithWhereWithoutMasterRecipeInput | Prisma.CookSelfLikeUpdateManyWithWhereWithoutMasterRecipeInput[]
+  deleteMany?: Prisma.CookSelfLikeScalarWhereInput | Prisma.CookSelfLikeScalarWhereInput[]
+}
+
+export type CookSelfLikeUncheckedUpdateManyWithoutMasterRecipeNestedInput = {
+  create?: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput> | Prisma.CookSelfLikeCreateWithoutMasterRecipeInput[] | Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput[]
+  connectOrCreate?: Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput | Prisma.CookSelfLikeCreateOrConnectWithoutMasterRecipeInput[]
+  upsert?: Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutMasterRecipeInput | Prisma.CookSelfLikeUpsertWithWhereUniqueWithoutMasterRecipeInput[]
+  createMany?: Prisma.CookSelfLikeCreateManyMasterRecipeInputEnvelope
+  set?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  disconnect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  delete?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  connect?: Prisma.CookSelfLikeWhereUniqueInput | Prisma.CookSelfLikeWhereUniqueInput[]
+  update?: Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutMasterRecipeInput | Prisma.CookSelfLikeUpdateWithWhereUniqueWithoutMasterRecipeInput[]
+  updateMany?: Prisma.CookSelfLikeUpdateManyWithWhereWithoutMasterRecipeInput | Prisma.CookSelfLikeUpdateManyWithWhereWithoutMasterRecipeInput[]
   deleteMany?: Prisma.CookSelfLikeScalarWhereInput | Prisma.CookSelfLikeScalarWhereInput[]
 }
 
@@ -522,13 +600,15 @@ export type CookSelfLikeCreateWithoutUserInput = {
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
-  recipe: Prisma.CookSelfRecipeCreateNestedOneWithoutLikesInput
+  masterRecipe?: Prisma.MasterCookSelfRecipeCreateNestedOneWithoutLikesInput
+  userRecipe?: Prisma.CookSelfRecipeCreateNestedOneWithoutLikesInput
 }
 
 export type CookSelfLikeUncheckedCreateWithoutUserInput = {
   id?: bigint | number
   like_uuid?: string
-  recipe_id: bigint | number
+  master_recipe_id?: bigint | number | null
+  user_recipe_id?: bigint | number | null
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -567,60 +647,110 @@ export type CookSelfLikeScalarWhereInput = {
   id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
   like_uuid?: Prisma.StringFilter<"CookSelfLike"> | string
   user_id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
-  recipe_id?: Prisma.BigIntFilter<"CookSelfLike"> | bigint | number
+  master_recipe_id?: Prisma.BigIntNullableFilter<"CookSelfLike"> | bigint | number | null
+  user_recipe_id?: Prisma.BigIntNullableFilter<"CookSelfLike"> | bigint | number | null
   is_liked?: Prisma.BoolFilter<"CookSelfLike"> | boolean
   created_at?: Prisma.DateTimeFilter<"CookSelfLike"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"CookSelfLike"> | Date | string
 }
 
-export type CookSelfLikeCreateWithoutRecipeInput = {
+export type CookSelfLikeCreateWithoutUserRecipeInput = {
   id?: bigint | number
   like_uuid?: string
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfLikesInput
+  masterRecipe?: Prisma.MasterCookSelfRecipeCreateNestedOneWithoutLikesInput
 }
 
-export type CookSelfLikeUncheckedCreateWithoutRecipeInput = {
+export type CookSelfLikeUncheckedCreateWithoutUserRecipeInput = {
   id?: bigint | number
   like_uuid?: string
   user_id: bigint | number
+  master_recipe_id?: bigint | number | null
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
 }
 
-export type CookSelfLikeCreateOrConnectWithoutRecipeInput = {
+export type CookSelfLikeCreateOrConnectWithoutUserRecipeInput = {
   where: Prisma.CookSelfLikeWhereUniqueInput
-  create: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput>
+  create: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput>
 }
 
-export type CookSelfLikeCreateManyRecipeInputEnvelope = {
-  data: Prisma.CookSelfLikeCreateManyRecipeInput | Prisma.CookSelfLikeCreateManyRecipeInput[]
+export type CookSelfLikeCreateManyUserRecipeInputEnvelope = {
+  data: Prisma.CookSelfLikeCreateManyUserRecipeInput | Prisma.CookSelfLikeCreateManyUserRecipeInput[]
   skipDuplicates?: boolean
 }
 
-export type CookSelfLikeUpsertWithWhereUniqueWithoutRecipeInput = {
+export type CookSelfLikeUpsertWithWhereUniqueWithoutUserRecipeInput = {
   where: Prisma.CookSelfLikeWhereUniqueInput
-  update: Prisma.XOR<Prisma.CookSelfLikeUpdateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedUpdateWithoutRecipeInput>
-  create: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutRecipeInput>
+  update: Prisma.XOR<Prisma.CookSelfLikeUpdateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedUpdateWithoutUserRecipeInput>
+  create: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutUserRecipeInput>
 }
 
-export type CookSelfLikeUpdateWithWhereUniqueWithoutRecipeInput = {
+export type CookSelfLikeUpdateWithWhereUniqueWithoutUserRecipeInput = {
   where: Prisma.CookSelfLikeWhereUniqueInput
-  data: Prisma.XOR<Prisma.CookSelfLikeUpdateWithoutRecipeInput, Prisma.CookSelfLikeUncheckedUpdateWithoutRecipeInput>
+  data: Prisma.XOR<Prisma.CookSelfLikeUpdateWithoutUserRecipeInput, Prisma.CookSelfLikeUncheckedUpdateWithoutUserRecipeInput>
 }
 
-export type CookSelfLikeUpdateManyWithWhereWithoutRecipeInput = {
+export type CookSelfLikeUpdateManyWithWhereWithoutUserRecipeInput = {
   where: Prisma.CookSelfLikeScalarWhereInput
-  data: Prisma.XOR<Prisma.CookSelfLikeUpdateManyMutationInput, Prisma.CookSelfLikeUncheckedUpdateManyWithoutRecipeInput>
+  data: Prisma.XOR<Prisma.CookSelfLikeUpdateManyMutationInput, Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserRecipeInput>
+}
+
+export type CookSelfLikeCreateWithoutMasterRecipeInput = {
+  id?: bigint | number
+  like_uuid?: string
+  is_liked?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutCookSelfLikesInput
+  userRecipe?: Prisma.CookSelfRecipeCreateNestedOneWithoutLikesInput
+}
+
+export type CookSelfLikeUncheckedCreateWithoutMasterRecipeInput = {
+  id?: bigint | number
+  like_uuid?: string
+  user_id: bigint | number
+  user_recipe_id?: bigint | number | null
+  is_liked?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type CookSelfLikeCreateOrConnectWithoutMasterRecipeInput = {
+  where: Prisma.CookSelfLikeWhereUniqueInput
+  create: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput>
+}
+
+export type CookSelfLikeCreateManyMasterRecipeInputEnvelope = {
+  data: Prisma.CookSelfLikeCreateManyMasterRecipeInput | Prisma.CookSelfLikeCreateManyMasterRecipeInput[]
+  skipDuplicates?: boolean
+}
+
+export type CookSelfLikeUpsertWithWhereUniqueWithoutMasterRecipeInput = {
+  where: Prisma.CookSelfLikeWhereUniqueInput
+  update: Prisma.XOR<Prisma.CookSelfLikeUpdateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedUpdateWithoutMasterRecipeInput>
+  create: Prisma.XOR<Prisma.CookSelfLikeCreateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedCreateWithoutMasterRecipeInput>
+}
+
+export type CookSelfLikeUpdateWithWhereUniqueWithoutMasterRecipeInput = {
+  where: Prisma.CookSelfLikeWhereUniqueInput
+  data: Prisma.XOR<Prisma.CookSelfLikeUpdateWithoutMasterRecipeInput, Prisma.CookSelfLikeUncheckedUpdateWithoutMasterRecipeInput>
+}
+
+export type CookSelfLikeUpdateManyWithWhereWithoutMasterRecipeInput = {
+  where: Prisma.CookSelfLikeScalarWhereInput
+  data: Prisma.XOR<Prisma.CookSelfLikeUpdateManyMutationInput, Prisma.CookSelfLikeUncheckedUpdateManyWithoutMasterRecipeInput>
 }
 
 export type CookSelfLikeCreateManyUserInput = {
   id?: bigint | number
   like_uuid?: string
-  recipe_id: bigint | number
+  master_recipe_id?: bigint | number | null
+  user_recipe_id?: bigint | number | null
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
@@ -632,13 +762,15 @@ export type CookSelfLikeUpdateWithoutUserInput = {
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipe?: Prisma.CookSelfRecipeUpdateOneRequiredWithoutLikesNestedInput
+  masterRecipe?: Prisma.MasterCookSelfRecipeUpdateOneWithoutLikesNestedInput
+  userRecipe?: Prisma.CookSelfRecipeUpdateOneWithoutLikesNestedInput
 }
 
 export type CookSelfLikeUncheckedUpdateWithoutUserInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
-  recipe_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  master_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  user_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -647,43 +779,88 @@ export type CookSelfLikeUncheckedUpdateWithoutUserInput = {
 export type CookSelfLikeUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
-  recipe_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  master_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  user_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type CookSelfLikeCreateManyRecipeInput = {
+export type CookSelfLikeCreateManyUserRecipeInput = {
   id?: bigint | number
   like_uuid?: string
   user_id: bigint | number
+  master_recipe_id?: bigint | number | null
   is_liked?: boolean
   created_at?: Date | string
   updated_at?: Date | string
 }
 
-export type CookSelfLikeUpdateWithoutRecipeInput = {
+export type CookSelfLikeUpdateWithoutUserRecipeInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfLikesNestedInput
+  masterRecipe?: Prisma.MasterCookSelfRecipeUpdateOneWithoutLikesNestedInput
 }
 
-export type CookSelfLikeUncheckedUpdateWithoutRecipeInput = {
+export type CookSelfLikeUncheckedUpdateWithoutUserRecipeInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  master_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type CookSelfLikeUncheckedUpdateManyWithoutRecipeInput = {
+export type CookSelfLikeUncheckedUpdateManyWithoutUserRecipeInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  master_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CookSelfLikeCreateManyMasterRecipeInput = {
+  id?: bigint | number
+  like_uuid?: string
+  user_id: bigint | number
+  user_recipe_id?: bigint | number | null
+  is_liked?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type CookSelfLikeUpdateWithoutMasterRecipeInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutCookSelfLikesNestedInput
+  userRecipe?: Prisma.CookSelfRecipeUpdateOneWithoutLikesNestedInput
+}
+
+export type CookSelfLikeUncheckedUpdateWithoutMasterRecipeInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CookSelfLikeUncheckedUpdateManyWithoutMasterRecipeInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  like_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_recipe_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   is_liked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -695,12 +872,14 @@ export type CookSelfLikeSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   like_uuid?: boolean
   user_id?: boolean
-  recipe_id?: boolean
+  master_recipe_id?: boolean
+  user_recipe_id?: boolean
   is_liked?: boolean
   created_at?: boolean
   updated_at?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  recipe?: boolean | Prisma.CookSelfRecipeDefaultArgs<ExtArgs>
+  masterRecipe?: boolean | Prisma.CookSelfLike$masterRecipeArgs<ExtArgs>
+  userRecipe?: boolean | Prisma.CookSelfLike$userRecipeArgs<ExtArgs>
 }, ExtArgs["result"]["cookSelfLike"]>
 
 
@@ -709,29 +888,33 @@ export type CookSelfLikeSelectScalar = {
   id?: boolean
   like_uuid?: boolean
   user_id?: boolean
-  recipe_id?: boolean
+  master_recipe_id?: boolean
+  user_recipe_id?: boolean
   is_liked?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type CookSelfLikeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "like_uuid" | "user_id" | "recipe_id" | "is_liked" | "created_at" | "updated_at", ExtArgs["result"]["cookSelfLike"]>
+export type CookSelfLikeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "like_uuid" | "user_id" | "master_recipe_id" | "user_recipe_id" | "is_liked" | "created_at" | "updated_at", ExtArgs["result"]["cookSelfLike"]>
 export type CookSelfLikeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  recipe?: boolean | Prisma.CookSelfRecipeDefaultArgs<ExtArgs>
+  masterRecipe?: boolean | Prisma.CookSelfLike$masterRecipeArgs<ExtArgs>
+  userRecipe?: boolean | Prisma.CookSelfLike$userRecipeArgs<ExtArgs>
 }
 
 export type $CookSelfLikePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CookSelfLike"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    recipe: Prisma.$CookSelfRecipePayload<ExtArgs>
+    masterRecipe: Prisma.$MasterCookSelfRecipePayload<ExtArgs> | null
+    userRecipe: Prisma.$CookSelfRecipePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     like_uuid: string
     user_id: bigint
-    recipe_id: bigint
+    master_recipe_id: bigint | null
+    user_recipe_id: bigint | null
     is_liked: boolean
     created_at: Date
     updated_at: Date
@@ -1076,7 +1259,8 @@ readonly fields: CookSelfLikeFieldRefs;
 export interface Prisma__CookSelfLikeClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  recipe<T extends Prisma.CookSelfRecipeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CookSelfRecipeDefaultArgs<ExtArgs>>): Prisma.Prisma__CookSelfRecipeClient<runtime.Types.Result.GetResult<Prisma.$CookSelfRecipePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  masterRecipe<T extends Prisma.CookSelfLike$masterRecipeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CookSelfLike$masterRecipeArgs<ExtArgs>>): Prisma.Prisma__MasterCookSelfRecipeClient<runtime.Types.Result.GetResult<Prisma.$MasterCookSelfRecipePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  userRecipe<T extends Prisma.CookSelfLike$userRecipeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CookSelfLike$userRecipeArgs<ExtArgs>>): Prisma.Prisma__CookSelfRecipeClient<runtime.Types.Result.GetResult<Prisma.$CookSelfRecipePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1109,7 +1293,8 @@ export interface CookSelfLikeFieldRefs {
   readonly id: Prisma.FieldRef<"CookSelfLike", 'BigInt'>
   readonly like_uuid: Prisma.FieldRef<"CookSelfLike", 'String'>
   readonly user_id: Prisma.FieldRef<"CookSelfLike", 'BigInt'>
-  readonly recipe_id: Prisma.FieldRef<"CookSelfLike", 'BigInt'>
+  readonly master_recipe_id: Prisma.FieldRef<"CookSelfLike", 'BigInt'>
+  readonly user_recipe_id: Prisma.FieldRef<"CookSelfLike", 'BigInt'>
   readonly is_liked: Prisma.FieldRef<"CookSelfLike", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"CookSelfLike", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"CookSelfLike", 'DateTime'>
@@ -1453,6 +1638,44 @@ export type CookSelfLikeDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many CookSelfLikes to delete.
    */
   limit?: number
+}
+
+/**
+ * CookSelfLike.masterRecipe
+ */
+export type CookSelfLike$masterRecipeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MasterCookSelfRecipe
+   */
+  select?: Prisma.MasterCookSelfRecipeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MasterCookSelfRecipe
+   */
+  omit?: Prisma.MasterCookSelfRecipeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MasterCookSelfRecipeInclude<ExtArgs> | null
+  where?: Prisma.MasterCookSelfRecipeWhereInput
+}
+
+/**
+ * CookSelfLike.userRecipe
+ */
+export type CookSelfLike$userRecipeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CookSelfRecipe
+   */
+  select?: Prisma.CookSelfRecipeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CookSelfRecipe
+   */
+  omit?: Prisma.CookSelfRecipeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CookSelfRecipeInclude<ExtArgs> | null
+  where?: Prisma.CookSelfRecipeWhereInput
 }
 
 /**

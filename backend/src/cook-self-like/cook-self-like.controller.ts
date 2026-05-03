@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Param, UseGuards, Body } from '@nestjs/common'
+import { Controller, Post, Get, Param, Body, UseGuards } from '@nestjs/common'
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
@@ -13,7 +13,7 @@ export class CookSelfLikeController {
   constructor(private readonly service: CookSelfLikeService) {}
 
   @Post('action')
-  @ApiOperation({ summary: 'Like atau unlike resep cook self' })
+  @ApiOperation({ summary: 'Like/unlike resep — auto detect master atau user' })
   action(
     @CurrentUser('id') userId: number,
     @Body() dto: ToggleCookSelfLikeDto,
@@ -32,7 +32,7 @@ export class CookSelfLikeController {
   }
 
   @Get('my-likes')
-  @ApiOperation({ summary: 'Get semua resep cook self yang disukai user' })
+  @ApiOperation({ summary: 'Semua resep yang disukai (master + user)' })
   getLikedList(@CurrentUser('id') userId: number) {
     return this.service.getLikedList(userId)
   }

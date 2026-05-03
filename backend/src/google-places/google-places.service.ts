@@ -2,6 +2,9 @@ import { Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { PrismaService } from '../../prisma/prisma.service'
 import axios from 'axios'
+import * as fs   from 'fs'
+import * as path from 'path'
+import { v4 as uuidv4 } from 'uuid'
 
 export interface NearbyRestaurant {
   place_id:      string
@@ -98,6 +101,113 @@ export class GooglePlacesService {
     } catch (error) {
       this.logger.error(`Google Places request failed: ${error}`)
       return []
+    }
+  }
+
+  async searchPhotoByTitle(title: string): Promise<string | null> {
+    try {
+      this.logger.log(`Searching photo for: ${title}`)
+  
+      const response = await axios.get(`${this.baseUrl}/textsearch/json`, {
+        params: {
+          query:    `${title} makanan Indonesia`,
+          type:     'food',
+          key:      this.apiKey,
+          language: 'id',
+        },
+        timeout: 10000,
+      })
+  
+      if (response.data.status !== 'OK') return null
+  
+      const result = response.data.results?.[0]
+      if (!result?.photos?.[0]?.photo_reference) return null
+  
+      // Return URL foto langsung
+      return `${this.baseUrl}/photo?maxwidth=400&photo_reference=${result.photos[0].photo_reference}&key=${this.apiKey}`
+    } catch (error) {
+      this.logger.error(`Failed to search photo for ${title}:`, error)
+      return null
+    }
+  }
+
+  async searchAndDownloadPhoto(title: string): Promise<string | null> {
+    try {
+      this.logger.log(`Searching photo for: ${title}`)
+  
+      const response = await axios.get(`${this.baseUrl}/textsearch/json`, {
+        params: {
+          query:    `${title} makanan Indonesia`,
+          type:     'food',
+          key:      this.apiKey,
+          language: 'id',
+        },
+        timeout: 10000,
+      })
+
+      if (response.data.status !== 'OK') {
+        console.log('Text search failed:', response.data.status, response.data.error_message)
+        return null
+      }
+
+      const result = response.data.results?.[0]
+
+      if (!result?.photos?.[0]?.photo_reference) return null
+  
+      const photoRef = result.photos[0].photo_reference
+      const photoResponse = await axios.get(`${this.baseUrl}/photo`, {
+        params: {
+          maxwidth:        400,
+          photo_reference: photoRef,
+          key:             this.apiKey,
+        },
+        responseType: 'arraybuffer',
+        timeout:      15000,
+      })
+  
+      const contentType = photoResponse.headers['content-type'] ?? 'image/jpeg'
+      const ext         = contentType.includes('png') ? 'png' : 'jpg'
+      const filename    = `${uuidv4()}.${ext}`
+  
+      const uploadDir = path.join(process.cwd(), 'uploads', 'eat-out')
+  
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true })
+      }
+  
+      const filePath = path.join(uploadDir, filename)
+      fs.writeFileSync(filePath, photoResponse.data)
+
+      return `/uploads/eat-out/${filename}`
+    } catch (error) {
+      console.error('searchAndDownloadPhoto error:', error)
+      return null
+    }
+  }
+
+  async downloadPhoto(photoUrl: string): Promise<string | null> {
+    try {
+      const response = await axios.get(photoUrl, {
+        responseType: 'arraybuffer',
+        timeout:      15000,
+      })
+  
+      const contentType = response.headers['content-type'] ?? 'image/jpeg'
+      const ext         = contentType.includes('png') ? 'png' : 'jpg'
+      const filename    = `${uuidv4()}.${ext}`
+  
+      const uploadDir = path.join(process.cwd(), 'uploads', 'restaurant')
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true })
+      }
+  
+      const filePath = path.join(uploadDir, filename)
+      fs.writeFileSync(filePath, response.data)
+  
+      return `/uploads/restaurant/${filename}`
+    } catch (error) {
+      this.logger.error(`Failed to download restaurant photo:`, error)
+      return null
     }
   }
 

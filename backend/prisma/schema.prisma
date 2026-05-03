@@ -72,6 +72,10 @@ model User {
   cookSelfLikes   CookSelfLike[]    @relation("CookSelfLikes")
   cookSelfHistory CookSelfHistory[] @relation("CookSelfHistory")
 
+  userCookSelfProgresses UserCookSelfProgress[] @relation("UserCookSelfProgress")
+
+  aiChatHistories AiChatHistory[] @relation("AiChatHistory")
+
   @@map("users")
 }
 
@@ -93,7 +97,7 @@ model Session {
   updatedBy User? @relation("SessionUpdatedBy", fields: [updated_by], references: [id])
   deletedBy User? @relation("SessionDeletedBy", fields: [deleted_by], references: [id])
 
-  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "sessions_user_fk")
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("sessions")
 }
@@ -112,9 +116,9 @@ model Onboarding {
   updated_at         DateTime      @updatedAt
   deleted_at         DateTime?
 
-  createdBy User? @relation("OnboardingCreatedBy", fields: [created_by], references: [id])
-  updatedBy User? @relation("OnboardingUpdatedBy", fields: [updated_by], references: [id])
-  deletedBy User? @relation("OnboardingDeletedBy", fields: [deleted_by], references: [id])
+  createdBy User? @relation("OnboardingCreatedBy", fields: [created_by], references: [id], map: "onboarding_created_by_fk")
+  updatedBy User? @relation("OnboardingUpdatedBy", fields: [updated_by], references: [id], map: "onboarding_updated_by_fk")
+  deletedBy User? @relation("OnboardingDeletedBy", fields: [deleted_by], references: [id], map: "onboarding_deleted_by_fk")
 
   user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
@@ -202,7 +206,7 @@ model EatOut {
   type_mood             String
   price                 Int
   rating                Float     @default(0)
-  image_url             String?
+  image_url             String? @db.Text
 
   is_halal              Boolean   @default(true)
   is_near               Boolean   @default(false)
@@ -391,38 +395,103 @@ model CookSelfRecipe {
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  likes     CookSelfLike[]
-  histories CookSelfHistory[]
+  likes     CookSelfLike[]    @relation("UserCookSelfLikes")
+  histories CookSelfHistory[] @relation("UserCookSelfHistories")
 
   @@map("cook_self_recipes")
 }
 
 model CookSelfLike {
-  id              BigInt   @id @default(autoincrement())
-  like_uuid       String   @unique @default(uuid())
-  user_id         BigInt
-  recipe_id       BigInt
-  is_liked        Boolean  @default(true)
-  created_at      DateTime @default(now())
-  updated_at      DateTime @updatedAt
+  id                BigInt   @id @default(autoincrement())
+  like_uuid         String   @unique @default(uuid())
+  user_id           BigInt
+  master_recipe_id  BigInt?
+  user_recipe_id    BigInt?
+  is_liked          Boolean  @default(true)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
 
-  user   User           @relation("CookSelfLikes", fields: [user_id], references: [id], onDelete: Cascade)
-  recipe CookSelfRecipe @relation(fields: [recipe_id], references: [id], onDelete: Cascade)
+  user         User                  @relation("CookSelfLikes", fields: [user_id], references: [id], onDelete: Cascade)
+  masterRecipe MasterCookSelfRecipe? @relation("MasterCookSelfLikes", fields: [master_recipe_id], references: [id], onDelete: Cascade)
+  userRecipe   CookSelfRecipe?       @relation("UserCookSelfLikes", fields: [user_recipe_id], references: [id], onDelete: Cascade)
 
-  @@unique([user_id, recipe_id])
+  @@unique([user_id, master_recipe_id])  // untuk master
+  @@unique([user_id, user_recipe_id])    // untuk user recipe
   @@map("cook_self_likes")
 }
 
-model CookSelfHistory {
-  id            BigInt   @id @default(autoincrement())
-  history_uuid  String   @unique @default(uuid())
-  user_id       BigInt
-  recipe_id     BigInt
-  action        String   // 'view' | 'like' | 'unlike' | 'cook_done'
-  created_at    DateTime @default(now())
 
-  user   User           @relation("CookSelfHistory", fields: [user_id], references: [id], onDelete: Cascade)
-  recipe CookSelfRecipe @relation(fields: [recipe_id], references: [id], onDelete: Cascade)
+model CookSelfHistory {
+  id                BigInt   @id @default(autoincrement())
+  history_uuid      String   @unique @default(uuid())
+  user_id           BigInt
+  master_recipe_id  BigInt?
+  user_recipe_id    BigInt?
+  action            String
+  created_at        DateTime @default(now())
+
+  user         User                  @relation("CookSelfHistory", fields: [user_id], references: [id], onDelete: Cascade)
+  masterRecipe MasterCookSelfRecipe? @relation("MasterCookSelfHistories", fields: [master_recipe_id], references: [id], onDelete: Cascade)
+  userRecipe   CookSelfRecipe?       @relation("UserCookSelfHistories", fields: [user_recipe_id], references: [id], onDelete: Cascade)
 
   @@map("cook_self_histories")
+}
+
+model MasterCookSelfRecipe {
+  id          BigInt    @id @default(autoincrement())
+  recipe_uuid String    @unique @default(uuid())
+  title       String
+  category    Json
+  description String    @db.Text
+  image_url   String?
+  meta        Json
+  ingredients Json
+  steps       Json
+  flavour     Json
+  rating      Float     @default(0)
+  source      String    @default("system_generated")
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  deleted_at  DateTime?
+
+  progresses UserCookSelfProgress[]
+  likes      CookSelfLike[]         @relation("MasterCookSelfLikes")
+  histories  CookSelfHistory[]      @relation("MasterCookSelfHistories")
+
+  @@map("master_cook_self_recipes")
+}
+
+model UserCookSelfProgress {
+  id                  BigInt   @id @default(autoincrement())
+  progress_uuid       String   @unique @default(uuid())
+  user_id             BigInt
+  master_recipe_id    BigInt
+  checked_ingredients Json     @default("[]")
+  done_steps          Json     @default("[]")
+  status              String   @default("in_progress")
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  user         User                 @relation("UserCookSelfProgress", fields: [user_id], references: [id], onDelete: Cascade)
+  masterRecipe MasterCookSelfRecipe @relation(fields: [master_recipe_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, master_recipe_id])
+  @@map("user_cook_self_progresses")
+}
+
+model AiChatHistory {
+  id         BigInt   @id @default(autoincrement())
+  chat_uuid  String   @unique @default(uuid())
+  user_id    BigInt
+  session_id String
+  role       String   // 'user' | 'assistant'
+  message    String   @db.Text
+  intent     String?  // 'food_suggestion' | 'find_place' | 'recipe' | 'general'
+  metadata   Json?
+  created_at DateTime @default(now())
+
+  user User @relation("AiChatHistory", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, session_id])
+  @@map("ai_chat_histories")
 }

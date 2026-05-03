@@ -28,7 +28,10 @@ export class FoodInsightService {
 
     const cookSelfWeekHistory = await this.prisma.cookSelfHistory.findMany({
       where:   { user_id: userId, created_at: { gte: weekStart } },
-      include: { recipe: true },
+      include: {
+        masterRecipe: true, // 👈 ganti dari recipe
+        userRecipe:   true, // 👈 tambah ini
+      },
       orderBy: { created_at: 'desc' },
     })
 
@@ -53,19 +56,19 @@ export class FoodInsightService {
 
     // Dari cook self
     for (const h of cookSelfWeekHistory) {
-      const uuid    = h.recipe.recipe_uuid
-      const recipes = h.recipe.recipes as any[]
-      const title   = recipes[0]?.title ?? 'Resep'
-      const image   = recipes[0]?.image?.thumbnail ?? null
+      const rec     = h.masterRecipe ?? h.userRecipe
+      if (!rec) continue
+
+      const uuid    = rec.recipe_uuid
+      const title   = h.masterRecipe
+        ? h.masterRecipe.title
+        : ((h.userRecipe?.recipes as any[])?.[0]?.title ?? 'Resep')
+      const image   = h.masterRecipe
+        ? h.masterRecipe.image_url
+        : ((h.userRecipe?.recipes as any[])?.[0]?.image?.thumbnail ?? null)
 
       if (!foodCount[uuid]) {
-        foodCount[uuid] = {
-          title,
-          count:     0,
-          uuid,
-          image_url: image,
-          source:    'cook_self',
-        }
+        foodCount[uuid] = { title, count: 0, uuid, image_url: image, source: 'cook_self' }
       }
       foodCount[uuid].count++
     }
@@ -83,7 +86,10 @@ export class FoodInsightService {
 
     const cookSelfLikes = await this.prisma.cookSelfLike.findMany({
       where:   { user_id: userId, is_liked: true },
-      include: { recipe: true },
+      include: {
+        masterRecipe: true, // 👈 ganti dari recipe
+        userRecipe:   true,
+      },
     })
 
     const avgScores = { pedas: 0, gurih: 0, berkuah: 0, manis: 0, toleransi_aroma: 0 }
@@ -99,8 +105,9 @@ export class FoodInsightService {
     }
 
     for (const l of cookSelfLikes) {
-      const recipes = l.recipe.recipes as any[]
-      const flavour = recipes[0]?.flavour
+      const flavour = l.masterRecipe
+        ? l.masterRecipe.flavour as any
+        : ((l.userRecipe?.recipes as any[])?.[0]?.flavour ?? null)
       if (flavour) {
         avgScores.pedas           += flavour.pedas                ?? 0
         avgScores.gurih           += flavour.gurih                ?? 0
@@ -161,8 +168,13 @@ export class FoodInsightService {
       // Total unique food semua mode
       Promise.all([
         this.prisma.eatOutHistory.groupBy({ by: ['eat_out_id'], where: { user_id: userId } }),
-        this.prisma.cookSelfHistory.groupBy({ by: ['recipe_id'], where: { user_id: userId } }),
-      ]).then(([a, b]) => a.length + b.length),
+        this.prisma.cookSelfHistory
+          .groupBy({ by: ['master_recipe_id'], where: { user_id: userId, master_recipe_id: { not: null } } })
+          .then(r => r.length),
+        this.prisma.cookSelfHistory
+          .groupBy({ by: ['user_recipe_id'], where: { user_id: userId, user_recipe_id: { not: null } } })
+          .then(r => r.length),
+      ]).then(([eatOut, master, user]) => eatOut.length + master + user),
     ])
 
     const totalWeekInteractions = eatOutWeekHistory.length + cookSelfWeekHistory.length
