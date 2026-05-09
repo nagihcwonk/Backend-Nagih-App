@@ -3,11 +3,13 @@ import { PrismaMariaDb } from '@prisma/adapter-mariadb'
 import { seedUsers } from './seeders/user.seeder'
 import { seedRestaurants } from './seeders/restaurant.seeder'
 import { seedEatOuts } from './seeders/eat-out.seeder'
-import { seedEatOutRestaurants } from './seeders/eat-out-restaurant.seeder'
 import { seedHistory } from './seeders/history.seeder'
 
 import * as dotenv from 'dotenv'
 import { seedUsersOnboarding } from './seeders/onboarding.seeder'
+import { seedDkiJakarta } from './seeders/dki-jakart.seeder'
+import { seedEatOutRestaurantLink } from './seeders/eat-out-restaurant.seeder'
+import { seedMissingPhotos } from './seeders/missing-photos.seeder'
 dotenv.config()
 
 const adapter = new PrismaMariaDb({
@@ -33,7 +35,8 @@ async function main() {
   // console.log('🍜 Seeding eat outs...')
   // await seedEatOuts(prisma)
 
-  // console.log('🔗 Seeding eat out restaurants...')
+  console.log('🔗 Seeding eat out restaurants...')
+  await seedEatOutRestaurantLink(prisma)
   // await seedEatOutRestaurants(prisma)
 
   // console.log('📋 Seeding history & likes...')
@@ -41,6 +44,13 @@ async function main() {
 
   console.log('🌱 Seeding users onboarding...')
   await seedUsersOnboarding(prisma)
+  
+  // console.log('Seeding DKI Jakarta');
+  // await seedDkiJakarta(prisma)
+
+  console.log('Seeding pexels')
+  await seedMissingPhotos(prisma)
+  
 
   console.log('\n✅ Seeding selesai!')
 }

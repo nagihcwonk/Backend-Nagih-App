@@ -24,6 +24,7 @@ import { CookSelfModule } from './cook-self/cook-self.module';
 import { CookSelfLikeModule } from './cook-self-like/cook-self-like.module';
 import { CookSelfHistoryModule } from './cook-self-history/cook-self-history.module';
 import { AiChatModule } from './ai-chat/ai-chat.module';
+import { PexelsModule } from './pexels/pexels.module';
 
 @Module({
   imports: [
@@ -49,7 +50,8 @@ import { AiChatModule } from './ai-chat/ai-chat.module';
     CookSelfModule,
     CookSelfLikeModule,
     CookSelfHistoryModule,
-    AiChatModule
+    AiChatModule,
+    PexelsModule
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,50 +1,107 @@
 import { PrismaClient } from '@generated/prisma/client'
 
-export async function seedEatOutRestaurants(prisma: PrismaClient) {
-  // Ambil semua eat out dan restaurant
-  const eatOuts     = await prisma.eatOut.findMany({ where: { deleted_at: null } })
-  const restaurants = await prisma.restaurant.findMany({ where: { deleted_at: null } })
+export async function seedEatOutRestaurantLink(prisma: PrismaClient) {
+  console.log('   → Linking eat_outs dengan restaurants berdasarkan category...')
 
-  if (eatOuts.length === 0 || restaurants.length === 0) {
-    console.log('   ⚠ Tidak ada eat out atau restaurant, skip relasi')
-    return
-  }
+  let linked   = 0
+  let skipped  = 0
+  let noMatch  = 0
 
-  // Map nama ke id untuk mudah referensi
-  const eatOutMap     = Object.fromEntries(eatOuts.map(e => [e.title, e.id]))
-  const restaurantMap = Object.fromEntries(restaurants.map(r => [r.name, r.id]))
+  // Ambil semua EatOut yang aktif
+  const eatOuts = await prisma.eatOut.findMany({
+    where: { deleted_at: null },
+    select: {
+      id:       true,
+      title:    true,
+      category: true,
+    },
+  })
 
-  const relations = [
-    { eatOut: 'Soto Betawi Campur Spesial', restaurant: 'Soto Betawi Kenangan' },
-    { eatOut: 'Soto Betawi Campur Spesial', restaurant: 'Warung Mie Buk Budi' },
-    { eatOut: 'Mie Ayam Gamat',             restaurant: 'Warung Mie Buk Budi' },
-    { eatOut: 'Nasi Rames Ayam',            restaurant: 'RM Padang Pagi Sore' },
-    { eatOut: 'Nasi Padang Rendang',        restaurant: 'RM Padang Pagi Sore' },
-    { eatOut: 'Pisang Goreng Crispy',       restaurant: 'Kedai Omah Kulina' },
-    { eatOut: 'Nasi Uduk Betawi',           restaurant: 'Soto Betawi Kenangan' },
-    { eatOut: 'Nasi Uduk Betawi',           restaurant: 'Nasi Goreng Bang Uding' },
-    { eatOut: 'Tempe Mendoan',              restaurant: 'Warung Mie Buk Budi' },
-    { eatOut: 'Pastel Isi Telur',           restaurant: 'Kedai Omah Kulina' },
-  ]
+  for (const eatOut of eatOuts) {
+    const keywords = eatOut.category.toLowerCase().trim().split(' ')
 
-  let count = 0
-  for (const rel of relations) {
-    const eatOutId     = eatOutMap[rel.eatOut]
-    const restaurantId = restaurantMap[rel.restaurant]
-
-    if (!eatOutId || !restaurantId) continue
-
-    const existing = await prisma.eatOutRestaurant.findUnique({
-      where: { eat_out_id_restaurant_id: { eat_out_id: eatOutId, restaurant_id: restaurantId } }
+    // Prioritas 1: match full category
+    let restaurants = await prisma.restaurant.findMany({
+      where: {
+        deleted_at: null,
+        name: { contains: eatOut.category },
+      },
+      select: { id: true, name: true },
     })
 
-    if (!existing) {
-      await prisma.eatOutRestaurant.create({
-        data: { eat_out_id: eatOutId, restaurant_id: restaurantId }
+    // Prioritas 2: match per keyword
+    if (restaurants.length === 0) {
+      for (const keyword of keywords) {
+        if (keyword.length < 3) continue
+
+        const found = await prisma.restaurant.findMany({
+          where: {
+            deleted_at: null,
+            name: { contains: keyword },
+          },
+          select: { id: true, name: true },
+        })
+
+        restaurants = [...restaurants, ...found]
+      }
+
+      // Deduplicate
+      const seen = new Set<bigint>()
+      restaurants = restaurants.filter(r => {
+        if (seen.has(r.id)) return false
+        seen.add(r.id)
+        return true
       })
-      count++
+    }
+
+    // Prioritas 3 (fallback): kalau tidak ada match sama sekali,
+    // ambil 3 restaurant random dari DB
+    if (restaurants.length === 0) {
+      const fallback = await prisma.restaurant.findMany({
+        where:   { deleted_at: null },
+        take:    3,
+        orderBy: { rating: 'desc' }, // ambil yang rating-nya tertinggi
+        select:  { id: true, name: true },
+      })
+
+      if (fallback.length === 0) {
+        console.log(`   ⚠️  Tidak ada restaurant sama sekali di DB: ${eatOut.title}`)
+        noMatch++
+        continue
+      }
+
+      restaurants = fallback
+      console.log(`   ℹ️  Fallback untuk: ${eatOut.title} (${eatOut.category})`)
+    }
+
+    // Link restaurant ke EatOut
+    for (const restaurant of restaurants) {
+      const existing = await prisma.eatOutRestaurant.findUnique({
+        where: {
+          eat_out_id_restaurant_id: {
+            eat_out_id:    eatOut.id,
+            restaurant_id: restaurant.id,
+          },
+        },
+      })
+
+      if (existing) {
+        skipped++
+        continue
+      }
+
+      await prisma.eatOutRestaurant.create({
+        data: {
+          eat_out_id:    eatOut.id,
+          restaurant_id: restaurant.id,
+        },
+      })
+
+      linked++
     }
   }
 
-  console.log(`   ✓ ${count} eat out-restaurant relations seeded`)
+  console.log(`   ✓ ${linked} relasi baru berhasil dibuat`)
+  console.log(`   ✓ ${skipped} relasi sudah ada (skip)`)
+  console.log(`   ✓ ${noMatch} eat_out tidak ada restaurant di DB sama sekali`)
 }
