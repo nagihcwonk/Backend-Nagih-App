@@ -1,9 +1,12 @@
-import { Controller, Post, Get, Body, Query, Param, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger'
+import { Controller, Post, Get, Body, Query, Param, UseGuards, UseInterceptors, BadRequestException, UploadedFile } from '@nestjs/common'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiConsumes, ApiBody } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { AiChatService } from './ai-chat.service'
 import { SendMessageDto } from './dto/ai-chat.dto'
+import { FileInterceptor } from '@nestjs/platform-express'
+import { memoryStorage } from 'multer'
+import { AnalyzeImageDto } from './dto/anaylze-image.dto'
 
 @ApiTags('AI Chat')
 @ApiBearerAuth('JWT-auth')
@@ -38,6 +41,35 @@ export class AiChatController {
     @Param('sessionId') sessionId: string,
   ) {
     return this.service.getHistory(userId, sessionId)
+  }
+
+  @Post('analyze-image')
+  @ApiOperation({
+    summary:     'Analisis foto makanan & generate resep',
+    description: 'Upload foto makanan, AI akan mendeteksi nama makanan dan menghasilkan resep lengkap beserta langkah memasaknya.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: AnalyzeImageDto })
+  @UseInterceptors(
+    FileInterceptor('image', {
+      storage: memoryStorage(),
+      limits:  { fileSize: 10 * 1024 * 1024 }, // max 10MB
+      fileFilter: (_req, file, cb) => {
+        const allowed = ['image/jpeg', 'image/png', 'image/webp']
+        if (!allowed.includes(file.mimetype)) {
+          return cb(new BadRequestException('Format gambar tidak didukung. Gunakan JPG, PNG, atau WEBP.'), false)
+        }
+        cb(null, true)
+      },
+    }),
+  )
+  analyzeImage(
+    @CurrentUser('id') userId: number,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() dto: AnalyzeImageDto,
+  ) {
+    if (!file) throw new BadRequestException('File gambar wajib diupload.')
+    return this.service.analyzeImage(userId, file, dto.session_id)
   }
 
   @Get('sessions')

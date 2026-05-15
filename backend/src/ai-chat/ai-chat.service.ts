@@ -5,6 +5,8 @@ import { GooglePlacesService } from '../google-places/google-places.service'
 import { SendMessageDto } from './dto/ai-chat.dto'
 import axios from 'axios'
 import { v4 as uuidv4 } from 'uuid'
+import * as sharp from 'sharp'
+
 
 @Injectable()
 export class AiChatService {
@@ -424,6 +426,170 @@ export class AiChatService {
       message: 'Daftar session chat',
       data:    sessions,
       meta:    { total: sessions.length },
+    }
+  }
+
+  async analyzeImage(userId: number, file: Express.Multer.File, sessionId?: string) {
+    const sid = sessionId ?? `chat-${userId}-${uuidv4()}`
+   
+    // Simpan pesan user ke history
+    await this.saveChat(
+      userId,
+      sid,
+      'user',
+      '[Mengirim foto makanan untuk dianalisis]',
+      'recipe_image',
+      { file_mimetype: file.mimetype, file_size: file.size },
+    )
+   
+    const response = await this.handleImageRecipe(file)
+   
+    // Simpan response AI ke history
+    await this.saveChat(
+      userId,
+      sid,
+      'assistant',
+      response.message,
+      response.intent ?? null,
+      {
+        type:     response.type,
+        data:     response.data     ?? null,
+        metadata: response.metadata ?? null,
+      },
+    )
+   
+    return {
+      message:    'OK',
+      session_id: sid,
+      data:       response,
+    }
+  }
+   
+  private async handleImageRecipe(file: Express.Multer.File) {
+    let compressed: Buffer
+  
+    try {
+      compressed = await sharp(file.buffer)
+        .resize(800, 800, { fit: 'inside' })
+        .jpeg({ quality: 80 })
+        .toBuffer()
+      this.logger.log(`Image compressed: ${compressed.length} bytes`)
+    } catch (sharpError) {
+      this.logger.error(`Sharp error: ${sharpError.message}`)
+      throw sharpError
+    }
+  
+    const base64Image = compressed.toString('base64')
+    const mimeType    = 'image/jpeg'
+  
+    const prompt = `
+      Kamu adalah chef profesional Indonesia dari aplikasi NAGIH.
+  
+      LANGKAH 1: Periksa apakah gambar ini menampilkan makanan atau minuman.
+      - Jika BUKAN makanan/minuman (contoh: pemandangan, orang, hewan, benda, dll), balas dengan JSON:
+        { "is_food": false, "reason": "<alasan singkat kenapa bukan makanan/minuman>" }
+  
+      - Jika YA makanan/minuman, balas dengan JSON resep lengkap berikut:
+        {
+          "is_food": true,
+          "nama_makanan": "<nama makanan/minuman>",
+          "deskripsi": "<deskripsi menarik 2-3 kalimat, jelaskan cita rasa dan keunikannya>",
+          "waktu_masak": "<estimasi waktu, contoh: 45 menit>",
+          "porsi": "<jumlah porsi, contoh: 4 porsi>",
+          "tingkat_kesulitan": "<Mudah / Sedang / Sulit>",
+          "bahan": [
+            {
+              "kategori": "<nama kategori sesuai makanan, AI tentukan sendiri>",
+              "items": ["<bahan lengkap dengan takaran dan cara persiapan>"]
+            }
+          ],
+          "langkah": [
+            {
+              "step": 1,
+              "judul": "<judul singkat langkah>",
+              "instruksi": "<instruksi detail>",
+              "durasi": "<estimasi durasi>"
+            }
+          ],
+          "tips": ["<tips memasak atau variasi>"]
+        }
+  
+      WAJIB: Balas HANYA JSON murni. DILARANG menulis teks apapun sebelum atau sesudah JSON.
+      LANGSUNG mulai dengan { dan akhiri dengan }.
+    `.trim()
+  
+    try {
+      const response = await axios.post(
+        `${process.env.OPENAI_BASE_URL}/chat/completions`,
+        {
+          model:      'gemini/gemini-2.0-flash-lite',
+          max_tokens: 1500,
+          messages: [
+            {
+              role:    'user',
+              content: [
+                {
+                  type:      'image_url',
+                  image_url: { url: `data:${mimeType};base64,${base64Image}` },
+                },
+                {
+                  type: 'text',
+                  text: prompt,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          headers: {
+            'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+            'Content-Type':  'application/json',
+          },
+          timeout: 60000,
+        },
+      )
+  
+      const raw      = response.data.choices?.[0]?.message?.content ?? ''
+      const jsonMatch = raw.match(/\{[\s\S]*\}/)
+      if (!jsonMatch) throw new Error(`No JSON found in response: ${raw}`)
+  
+      const result = JSON.parse(jsonMatch[0])
+  
+      // Tolak kalau bukan makanan/minuman
+      if (!result.is_food) {
+        return {
+          intent:  'recipe_image',
+          message: `Ups! Sepertinya gambar yang kamu kirim bukan makanan atau minuman. ${result.reason ?? 'Coba upload foto makanan atau minuman ya!'}`,
+          type:    'not_food',
+          data:    null,
+          metadata: { source: 'vision_ai', model: 'gemini/gemini-2.0-flash-lite' },
+        }
+      }
+  
+      return {
+        intent:  'recipe_image',
+        message: `Ini resep **${result.nama_makanan}** dari foto yang kamu kirim:`,
+        type:    'recipe_image',
+        data:    result,
+        metadata: { source: 'vision_ai', model: 'gemini/gemini-2.0-flash-lite' },
+      }
+    } catch (error) {
+      this.logger.error(`Status: ${error?.response?.status}`)
+      this.logger.error(`Response data: ${JSON.stringify(error?.response?.data)}`)
+      this.logger.error(`Message: ${error?.message}`)
+  
+      return {
+        intent:  'recipe_image',
+        message: 'Maaf, aku tidak bisa menganalisis gambar ini. Pastikan foto menampilkan makanan dengan jelas ya!',
+        type:    'error',
+        metadata: {
+          source: 'vision_ai',
+          debug: {
+            status:  error?.response?.status,
+            message: error?.response?.data ?? error?.message,
+          },
+        },
+      }
     }
   }
 
