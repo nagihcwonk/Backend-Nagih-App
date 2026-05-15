@@ -34,16 +34,14 @@ export class AuthService {
       if (exists) throw new ConflictException('Email sudah terdaftar')
   
       const hashedPassword = await bcrypt.hash(dto.password, 10)
-
-      // 1. Generate OTP dulu
+  
       const code = Math.floor(1000 + Math.random() * 9000).toString()
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
   
-      // 2. Kirim email DULU — kalau gagal, tidak ada yang tersimpan ke DB
       await this.mailService.sendOtp(dto.email, dto.name, code)
   
-      // 3. Baru simpan user + OTP ke DB setelah email berhasil
-      await this.prisma.$transaction([
+      // Destructure hasil transaction — index 0 adalah user
+      const [user] = await this.prisma.$transaction([
         this.prisma.user.create({
           data: {
             name:     dto.name,
@@ -54,7 +52,7 @@ export class AuthService {
         }),
         this.prisma.otpCode.create({
           data: {
-            email: dto.email,
+            email:      dto.email,
             code,
             expires_at: expiresAt,
           },
@@ -63,7 +61,10 @@ export class AuthService {
   
       return {
         message: 'Registrasi berhasil! Kode OTP telah dikirim ke email kamu.',
-        data:    { email: dto.email },
+        data: {
+          email:          user.email,
+          is_on_boarded:  user.is_on_boarded,
+        },
       }
     } catch (error) {
       console.error('Register error:', error)
@@ -102,6 +103,7 @@ export class AuthService {
           id:    Number(user.id),
           name:  user.name,
           email: user.email,
+          is_on_boarded:  user.is_on_boarded,
         },
       },
     }
@@ -156,7 +158,12 @@ export class AuthService {
       message: 'Login berhasil',
       data: {
         ...tokens,
-        user: { id: user.id, name: user.name, email: user.email },
+        user: { 
+          id: user.id, 
+          name: user.name, 
+          email: user.email,
+          is_on_boarded:  user.is_on_boarded,
+        },
       },
     }
   }
@@ -209,6 +216,7 @@ export class AuthService {
             name:     user.name,
             email:    user.email,
             provider: user.provider,
+            is_on_boarded: user.is_on_boarded
           },
         },
       }
