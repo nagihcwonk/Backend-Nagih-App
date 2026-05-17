@@ -7,20 +7,18 @@ import axios from 'axios'
 import { v4 as uuidv4 } from 'uuid'
 import * as sharp from 'sharp'
 
-
 @Injectable()
 export class AiChatService {
   private readonly logger = new Logger(AiChatService.name)
   private readonly n8nUrl = 'https://n8n.nagih.tech/webhook/image-generator-masak'
 
-  // Suggested prompts untuk mobile app
   readonly suggestedPrompts = [
     'Sarankan makanan segar',
     'Buatkan resep gado-gado',
     'Carikan restoran padang terdekat',
     'Rekomendasikan minuman dingin',
-    'Sarankan makanan berkuah',
-    'Buatkan resep ayam goreng',
+    'Resep masak sendiri ayam goreng',
+    'Rekomendasikan sesuai seleraku',
   ]
 
   constructor(
@@ -34,16 +32,13 @@ export class AiChatService {
   async sendMessage(userId: number, dto: SendMessageDto) {
     const sessionId = dto.session_id ?? `chat-${userId}-${uuidv4()}`
 
-    // Simpan pesan user ke history
     await this.saveChat(userId, sessionId, 'user', dto.message, null, null)
 
     let response: any
 
-    // Handle konfirmasi generate dari pesan sebelumnya
     if (dto.pending_action && dto.confirm === 'yes') {
       response = await this.handleConfirmedGenerate(userId, sessionId, dto.pending_action, dto.lat, dto.long)
     } else {
-      // Klasifikasi intent
       const intent = this.classifyIntent(dto.message)
       this.logger.log(`Intent: ${intent} for message: "${dto.message}"`)
 
@@ -54,6 +49,12 @@ export class AiChatService {
         case 'find_place':
           response = await this.handleFindPlace(userId, sessionId, dto.message, dto.lat, dto.long)
           break
+        case 'cook_self':
+          response = await this.handleCookSelf(userId, sessionId, dto.message)
+          break
+        case 'taste_recommendation':
+          response = await this.handleTasteRecommendation(userId, sessionId, dto.message)
+          break
         case 'recipe':
           response = await this.handleRecipe(userId, sessionId, dto.message)
           break
@@ -62,7 +63,6 @@ export class AiChatService {
       }
     }
 
-    // Simpan response AI ke history
     await this.saveChat(
       userId,
       sessionId,
@@ -84,7 +84,7 @@ export class AiChatService {
     }
   }
 
-  // ==================== INTENT: FOOD SUGGESTION ====================
+  // ==================== INTENT: FOOD SUGGESTION (EatOut DB) ====================
 
   private async handleFoodSuggestion(
     userId:    number,
@@ -95,31 +95,28 @@ export class AiChatService {
   ) {
     const keyword = this.extractKeyword(message)
 
-    // Cari di EatOut DB dulu
     const eatOuts = await this.prisma.eatOut.findMany({
       where: {
+        deleted_at: null,
         OR: [
           { title:          { contains: keyword } },
           { category:       { contains: keyword } },
           { title_friendly: { contains: keyword } },
-          // Tambah search per kata keyword
-          ...keyword.split(' ').map(word => ({
+          ...keyword.split(' ').filter(w => w.length > 2).map(word => ({
             title: { contains: word }
           })),
         ],
-        deleted_at: null,
       },
-      take: 5,
+      take:    5,
       include: {
         restaurants: {
           include: { restaurant: true },
-          take: 1,
+          take:    1,
         },
       },
     })
 
     if (eatOuts.length > 0) {
-      // Enrich dengan nearest restaurant kalau ada koordinat
       const enriched = eatOuts.map(e => ({
         eat_out_uuid: e.eat_out_uuid,
         title:        e.title,
@@ -139,7 +136,6 @@ export class AiChatService {
       }
     }
 
-    // Tidak ada di DB → tanya user mau di-generate
     return {
       intent:  'food_suggestion',
       message: `Belum ada data **${keyword}** di NAGIH. Mau aku generatekan rekomendasinya?`,
@@ -153,7 +149,7 @@ export class AiChatService {
     }
   }
 
-  // ==================== INTENT: FIND PLACE ====================
+  // ==================== INTENT: FIND PLACE (Restaurant DB) ====================
 
   private async handleFindPlace(
     userId:    number,
@@ -162,19 +158,22 @@ export class AiChatService {
     lat?:      number,
     long?:     number,
   ) {
-    const keyword  = this.extractKeyword(message)
-    const userLat  = lat  ?? -6.2088  // default Jakarta
-    const userLong = long ?? 106.8456
-
-    // Cari di Restaurant DB dulu
+    const keyword = this.extractKeyword(message)
+  
     const dbRestaurants = await this.prisma.restaurant.findMany({
       where: {
-        name:       { contains: keyword },
         deleted_at: null,
+        OR: [
+          { name:    { contains: keyword } },
+          { address: { contains: keyword } },
+          ...keyword.split(' ').filter(w => w.length > 2).map(word => ({
+            name: { contains: word }
+          })),
+        ],
       },
-      take: 3,
+      take: 5,
     })
-
+  
     if (dbRestaurants.length > 0) {
       return {
         intent:   'find_place',
@@ -184,47 +183,175 @@ export class AiChatService {
         metadata: { keyword, source: 'database' },
       }
     }
-
-    // Tidak ada di DB → cari via Google Places
-    try {
-      const nearby = await this.googlePlaces.findNearbyRestaurants(keyword, userLat, userLong, 3000)
-
-      if (nearby.length > 0) {
+  
+    // Tidak ada di DB → cari dari EatOut yang punya restaurant
+    const eatOuts = await this.prisma.eatOut.findMany({
+      where: {
+        deleted_at: null,
+        OR: [
+          { title:    { contains: keyword } },
+          { category: { contains: keyword } },
+          ...keyword.split(' ').filter(w => w.length > 2).map(word => ({
+            title: { contains: word }
+          })),
+        ],
+      },
+      take: 5,
+      include: {
+        restaurants: {
+          include: { restaurant: true },
+          take: 1,
+        },
+      },
+    })
+  
+    if (eatOuts.length > 0) {
+      const data = eatOuts
+        .filter(e => e.restaurants.length > 0)
+        .map(e => ({
+          eat_out_uuid: e.eat_out_uuid,
+          title:        e.title,
+          category:     e.category,
+          image_url:    e.image_url,
+          restaurant:   e.restaurants[0]?.restaurant ?? null,
+        }))
+  
+      if (data.length > 0) {
         return {
           intent:   'find_place',
-          message:  `Ini tempat **${keyword}** terdekat dari lokasimu:`,
+          message:  `Ini tempat yang menyajikan **${keyword}**:`,
           type:     'place_list',
-          data:     nearby,
-          metadata: { keyword, source: 'google_places' },
+          data,
+          metadata: { keyword, source: 'eat_out_database' },
         }
       }
-    } catch (error) {
-      this.logger.error(`Google Places failed:`, error)
     }
-
+  
     return {
       intent:   'find_place',
-      message:  `Maaf, aku tidak menemukan tempat **${keyword}** di sekitarmu. Coba kata kunci lain?`,
+      message:  `Maaf, belum ada data tempat **${keyword}** di NAGIH. Coba kata kunci lain?`,
       type:     'not_found',
       metadata: { keyword },
     }
   }
 
-  // ==================== INTENT: RECIPE ====================
+  // ==================== INTENT: COOK SELF (MasterCookSelfRecipe DB) ====================
+
+  private async handleCookSelf(
+    userId:    number,
+    sessionId: string,
+    message:   string,
+  ) {
+    const keyword = this.extractKeyword(message)
+
+    // Cari di MasterCookSelfRecipe DB
+    const masterRecipes = await this.prisma.masterCookSelfRecipe.findMany({
+      where: {
+        deleted_at: null,
+        OR: [
+          { title: { contains: keyword } },
+          ...keyword.split(' ').filter(w => w.length > 2).map(word => ({
+            title: { contains: word }
+          })),
+        ],
+      },
+      take: 5,
+      select: {
+        recipe_uuid: true,
+        title:       true,
+        description: true,
+        image_url:   true,
+        rating:      true,
+        meta:        true,
+        category:    true,
+      },
+    })
+
+    if (masterRecipes.length > 0) {
+      return {
+        intent:   'cook_self',
+        message:  `Ini resep **${keyword}** yang bisa kamu masak sendiri:`,
+        type:     'recipe_list',
+        data:     masterRecipes,
+        metadata: { keyword, source: 'master_database' },
+      }
+    }
+
+    // Tidak ada di DB → generate via n8n
+    return {
+      intent:  'cook_self',
+      message: `Belum ada resep **${keyword}** di koleksi kami. Mau aku generatekan resepnya?`,
+      type:    'confirm_generate',
+      pending_action: {
+        type:    'generate_recipe',
+        keyword,
+        message,
+      },
+      metadata: { keyword, source: 'not_found' },
+    }
+  }
+
+  // ==================== INTENT: TASTE RECOMMENDATION ====================
+
+  private async handleTasteRecommendation(
+    userId:    number,
+    sessionId: string,
+    message:   string,
+  ) {
+    // Ambil rekomendasi dari TasteProfileRecommendation user
+    const rec = await this.prisma.tasteProfileRecommendation.findUnique({
+      where: { user_id: userId },
+    })
+
+    if (rec && rec.recommendations) {
+      const recommendations = rec.recommendations as any[]
+
+      // Ambil 5 teratas
+      const top5 = recommendations.slice(0, 5).map(r => ({
+        eat_out_uuid:   r.eat_out_uuid,
+        name:           r.name,
+        category:       r.category,
+        match_score:    r.match_score,
+        type_mood:      r.type_mood,
+        image_url:      r.image_url,
+        price:          r.price,
+        rating:         r.rating,
+        nearest_restaurant: r.nearest_restaurant ?? null,
+      }))
+
+      return {
+        intent:   'taste_recommendation',
+        message:  'Berdasarkan profil rasa kamu, ini rekomendasi yang paling cocok:',
+        type:     'food_list',
+        data:     top5,
+        metadata: { source: 'taste_profile' },
+      }
+    }
+
+    // Belum ada rekomendasi
+    return {
+      intent:  'taste_recommendation',
+      message: 'Kamu belum punya profil rasa. Selesaikan onboarding dulu ya agar aku bisa merekomendasikan makanan yang cocok untukmu!',
+      type:    'text',
+      metadata: { source: 'no_profile' },
+    }
+  }
+
+  // ==================== INTENT: RECIPE (n8n) ====================
 
   private async handleRecipe(userId: number, sessionId: string, message: string) {
     this.logger.log(`Generating recipe via n8n for: "${message}"`)
-
+  
     try {
       const response = await axios.post(
         this.n8nUrl,
-        { message, sessionId },
-        { timeout: 60000 },
+        { message, sessionId: "12343231" },
+        { timeout: 180000 }, // ✅ 3 menit
       )
-
+  
       const data    = response.data
       const recipes = Array.isArray(data) ? data : [data]
-
+  
       return {
         intent:   'recipe',
         message:  `Ini resep **${this.extractKeyword(message)}** untukmu:`,
@@ -233,7 +360,18 @@ export class AiChatService {
         metadata: { source: 'n8n' },
       }
     } catch (error) {
-      this.logger.error(`n8n recipe failed:`, error)
+      this.logger.error(`n8n recipe failed: ${error?.message}`)
+      this.logger.error(`Status: ${error?.response?.status}`)
+  
+      // Kalau timeout spesifik
+      if (error?.code === 'ECONNABORTED') {
+        return {
+          intent:  'recipe',
+          message: 'Generate resep sedang memakan waktu lebih lama dari biasanya. Coba lagi dalam beberapa detik ya!',
+          type:    'error',
+        }
+      }
+  
       return {
         intent:  'recipe',
         message: 'Maaf, gagal generate resep saat ini. Coba lagi nanti ya!',
@@ -245,7 +383,6 @@ export class AiChatService {
   // ==================== INTENT: GENERAL ====================
 
   private async handleGeneral(userId: number, sessionId: string, message: string) {
-    // Ambil taste palette user untuk context
     const tastePalette = await this.prisma.tastePalette.findUnique({
       where: { user_id: userId },
     })
@@ -263,7 +400,7 @@ export class AiChatService {
 
       Jawab dengan singkat, ramah, dan personal. Maksimal 3 kalimat.
       Kalau pertanyaan di luar topik makanan, arahkan kembali ke topik kuliner.
-          `.trim()
+    `.trim()
 
     try {
       const aiResponse = await this.openai.chat(prompt)
@@ -290,22 +427,20 @@ export class AiChatService {
     lat?:          number,
     long?:         number,
   ) {
+    // Generate food suggestion
     if (pendingAction.type === 'generate_food') {
       const keyword  = pendingAction.keyword
       const userLat  = lat  ?? -6.2088
       const userLong = long ?? 106.8456
 
-      // Generate via AI
       const prompt = `
         Kamu adalah AI food recommender NAGIH (aplikasi jajanan Indonesia).
         Rekomendasikan 3 ${keyword} Indonesia yang sesuai dengan keyword tersebut.
 
-        PENTING: Rekomendasikan HANYA yang sesuai dengan "${keyword}".
-        Kalau keyword mengandung "minuman" → rekomendasikan minuman saja.
-        Kalau keyword mengandung "makanan" → rekomendasikan makanan saja.
-        Kalau keyword spesifik → rekomendasikan yang sesuai.
+        PENTING: Balas HANYA dengan JSON murni. DILARANG menulis teks apapun sebelum atau sesudah JSON.
+        LANGSUNG mulai dengan { dan akhiri dengan }.
 
-        Response JSON (tanpa markdown):
+        Format JSON yang HARUS diikuti:
         {
           "rekomendasi": [
             {
@@ -321,14 +456,23 @@ export class AiChatService {
             }
           ]
         }
-        `.trim()
+      `.trim()
 
       try {
         const raw    = await this.openai.chat(prompt)
-        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim())
+        const jsonMatch = raw.match(/\{[\s\S]*\}/)
+        if (!jsonMatch) {
+          this.logger.error(`AI response bukan JSON: ${raw}`)
+          return {
+            intent:  'food_suggestion',
+            message: 'Maaf, gagal generate rekomendasi. Coba lagi nanti ya!',
+            type:    'error',
+          }
+        }
+
+        const parsed = JSON.parse(jsonMatch[0])
         const recs   = parsed.rekomendasi ?? []
 
-        // Simpan ke EatOut DB
         const saved = await Promise.all(
           recs.map(async (rec: any) => {
             const existing = await this.prisma.eatOut.findFirst({
@@ -355,25 +499,34 @@ export class AiChatService {
           })
         )
 
-        // Enrich dengan nearby restaurant
         const enriched = await Promise.all(
           saved.map(async e => {
-            const nearby = await this.googlePlaces.findNearbyRestaurants(e.title, userLat, userLong, 2000)
+            // ✅ Ambil restaurant dari DB relasi EatOut
+            const eatOut = await this.prisma.eatOut.findUnique({
+              where:  { eat_out_uuid: e.eat_out_uuid, deleted_at: null },
+              select: {
+                restaurants: {
+                  include: { restaurant: true },
+                  take: 1,
+                },
+              },
+            })
+        
             return {
-              eat_out_uuid: e.eat_out_uuid,
-              title:        e.title,
-              category:     e.category,
-              image_url:    e.image_url,
-              price:        e.price,
-              rating:       e.rating,
-              nearest_restaurant: nearby[0] ?? null,
+              eat_out_uuid:       e.eat_out_uuid,
+              title:              e.title,
+              category:           e.category,
+              image_url:          e.image_url,
+              price:              e.price,
+              rating:             e.rating,
+              nearest_restaurant: eatOut?.restaurants?.[0]?.restaurant ?? null,
             }
           })
         )
 
         return {
           intent:   'food_suggestion',
-          message:  `Oke! Aku sudah generatekan **${keyword}** untukmu dan menyimpannya ke NAGIH:`,
+          message:  `Oke! Aku sudah generatekan **${keyword}** untukmu:`,
           type:     'food_list',
           data:     enriched,
           metadata: { keyword, source: 'ai_generated' },
@@ -383,6 +536,62 @@ export class AiChatService {
         return {
           intent:  'food_suggestion',
           message: 'Maaf, gagal generate rekomendasi. Coba lagi nanti ya!',
+          type:    'error',
+        }
+      }
+    }
+
+    // Generate recipe via n8n
+    if (pendingAction.type === 'generate_recipe') {
+      const keyword = pendingAction.keyword
+
+      try {
+        const response = await axios.post(
+          this.n8nUrl,
+          { message: pendingAction.message, sessionId: "12343231" },
+          { timeout: 60000 },
+        )
+
+        const data    = response.data
+        const recipes = Array.isArray(data) ? data : [data]
+
+        // Simpan ke MasterCookSelfRecipe
+        const saved = await Promise.all(
+          recipes.map(async (recipe: any) => {
+            const existing = await this.prisma.masterCookSelfRecipe.findFirst({
+              where: { title: recipe.title, deleted_at: null },
+            })
+            if (existing) return existing
+
+            return this.prisma.masterCookSelfRecipe.create({
+              data: {
+                title:       recipe.title       ?? keyword,
+                category:    recipe.category    ?? {},
+                description: recipe.description ?? '',
+                image_url:   recipe.image?.thumbnail ?? null,
+                meta:        recipe.meta        ?? {},
+                ingredients: recipe.ingredients ?? [],
+                steps:       recipe.steps       ?? [],
+                flavour:     recipe.flavour     ?? {},
+                rating:      recipe.rating      ?? 0,
+                source:      'ai_generated',
+              },
+            })
+          })
+        )
+
+        return {
+          intent:   'cook_self',
+          message:  `Resep **${keyword}** sudah aku generatekan dan simpan ke koleksi NAGIH:`,
+          type:     'recipe_list',
+          data:     saved,
+          metadata: { keyword, source: 'ai_generated' },
+        }
+      } catch (error) {
+        this.logger.error(`Generate recipe failed:`, error)
+        return {
+          intent:  'cook_self',
+          message: 'Maaf, gagal generate resep. Coba lagi nanti ya!',
           type:    'error',
         }
       }
@@ -431,8 +640,7 @@ export class AiChatService {
 
   async analyzeImage(userId: number, file: Express.Multer.File, sessionId?: string) {
     const sid = sessionId ?? `chat-${userId}-${uuidv4()}`
-   
-    // Simpan pesan user ke history
+
     await this.saveChat(
       userId,
       sid,
@@ -441,10 +649,9 @@ export class AiChatService {
       'recipe_image',
       { file_mimetype: file.mimetype, file_size: file.size },
     )
-   
+
     const response = await this.handleImageRecipe(file)
-   
-    // Simpan response AI ke history
+
     await this.saveChat(
       userId,
       sid,
@@ -457,67 +664,53 @@ export class AiChatService {
         metadata: response.metadata ?? null,
       },
     )
-   
+
     return {
       message:    'OK',
       session_id: sid,
       data:       response,
     }
   }
-   
+
   private async handleImageRecipe(file: Express.Multer.File) {
     let compressed: Buffer
-  
+
     try {
       compressed = await sharp(file.buffer)
         .resize(800, 800, { fit: 'inside' })
         .jpeg({ quality: 80 })
         .toBuffer()
-      this.logger.log(`Image compressed: ${compressed.length} bytes`)
     } catch (sharpError) {
       this.logger.error(`Sharp error: ${sharpError.message}`)
       throw sharpError
     }
-  
+
     const base64Image = compressed.toString('base64')
     const mimeType    = 'image/jpeg'
-  
+
     const prompt = `
       Kamu adalah chef profesional Indonesia dari aplikasi NAGIH.
-  
+
       LANGKAH 1: Periksa apakah gambar ini menampilkan makanan atau minuman.
-      - Jika BUKAN makanan/minuman (contoh: pemandangan, orang, hewan, benda, dll), balas dengan JSON:
-        { "is_food": false, "reason": "<alasan singkat kenapa bukan makanan/minuman>" }
-  
-      - Jika YA makanan/minuman, balas dengan JSON resep lengkap berikut:
+      - Jika BUKAN makanan/minuman, balas dengan JSON:
+        { "is_food": false, "reason": "<alasan singkat>" }
+
+      - Jika YA makanan/minuman, balas dengan JSON resep lengkap:
         {
           "is_food": true,
-          "nama_makanan": "<nama makanan/minuman>",
-          "deskripsi": "<deskripsi menarik 2-3 kalimat, jelaskan cita rasa dan keunikannya>",
-          "waktu_masak": "<estimasi waktu, contoh: 45 menit>",
-          "porsi": "<jumlah porsi, contoh: 4 porsi>",
+          "nama_makanan": "<nama>",
+          "deskripsi": "<deskripsi 2-3 kalimat>",
+          "waktu_masak": "<estimasi waktu>",
+          "porsi": "<jumlah porsi>",
           "tingkat_kesulitan": "<Mudah / Sedang / Sulit>",
-          "bahan": [
-            {
-              "kategori": "<nama kategori sesuai makanan, AI tentukan sendiri>",
-              "items": ["<bahan lengkap dengan takaran dan cara persiapan>"]
-            }
-          ],
-          "langkah": [
-            {
-              "step": 1,
-              "judul": "<judul singkat langkah>",
-              "instruksi": "<instruksi detail>",
-              "durasi": "<estimasi durasi>"
-            }
-          ],
-          "tips": ["<tips memasak atau variasi>"]
+          "bahan": [{ "kategori": "<kategori>", "items": ["<bahan + takaran>"] }],
+          "langkah": [{ "step": 1, "judul": "<judul>", "instruksi": "<detail>", "durasi": "<durasi>" }],
+          "tips": ["<tips>"]
         }
-  
-      WAJIB: Balas HANYA JSON murni. DILARANG menulis teks apapun sebelum atau sesudah JSON.
-      LANGSUNG mulai dengan { dan akhiri dengan }.
+
+      WAJIB: Balas HANYA JSON murni, langsung mulai { dan akhiri }.
     `.trim()
-  
+
     try {
       const response = await axios.post(
         `${process.env.OPENAI_BASE_URL}/chat/completions`,
@@ -528,14 +721,8 @@ export class AiChatService {
             {
               role:    'user',
               content: [
-                {
-                  type:      'image_url',
-                  image_url: { url: `data:${mimeType};base64,${base64Image}` },
-                },
-                {
-                  type: 'text',
-                  text: prompt,
-                },
+                { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64Image}` } },
+                { type: 'text', text: prompt },
               ],
             },
           ],
@@ -548,47 +735,37 @@ export class AiChatService {
           timeout: 60000,
         },
       )
-  
-      const raw      = response.data.choices?.[0]?.message?.content ?? ''
+
+      const raw       = response.data.choices?.[0]?.message?.content ?? ''
       const jsonMatch = raw.match(/\{[\s\S]*\}/)
-      if (!jsonMatch) throw new Error(`No JSON found in response: ${raw}`)
-  
+      if (!jsonMatch) throw new Error(`No JSON found: ${raw}`)
+
       const result = JSON.parse(jsonMatch[0])
-  
-      // Tolak kalau bukan makanan/minuman
+
       if (!result.is_food) {
         return {
-          intent:  'recipe_image',
-          message: `Ups! Sepertinya gambar yang kamu kirim bukan makanan atau minuman. ${result.reason ?? 'Coba upload foto makanan atau minuman ya!'}`,
-          type:    'not_food',
-          data:    null,
-          metadata: { source: 'vision_ai', model: 'gemini/gemini-2.0-flash-lite' },
+          intent:   'recipe_image',
+          message:  `Ups! Sepertinya gambar yang kamu kirim bukan makanan. ${result.reason ?? 'Coba upload foto makanan ya!'}`,
+          type:     'not_food',
+          data:     null,
+          metadata: { source: 'vision_ai' },
         }
       }
-  
+
       return {
-        intent:  'recipe_image',
-        message: `Ini resep **${result.nama_makanan}** dari foto yang kamu kirim:`,
-        type:    'recipe_image',
-        data:    result,
-        metadata: { source: 'vision_ai', model: 'gemini/gemini-2.0-flash-lite' },
+        intent:   'recipe_image',
+        message:  `Ini resep **${result.nama_makanan}** dari foto yang kamu kirim:`,
+        type:     'recipe_image',
+        data:     result,
+        metadata: { source: 'vision_ai' },
       }
     } catch (error) {
-      this.logger.error(`Status: ${error?.response?.status}`)
-      this.logger.error(`Response data: ${JSON.stringify(error?.response?.data)}`)
-      this.logger.error(`Message: ${error?.message}`)
-  
+      this.logger.error(`Vision AI error: ${error?.message}`)
       return {
-        intent:  'recipe_image',
-        message: 'Maaf, aku tidak bisa menganalisis gambar ini. Pastikan foto menampilkan makanan dengan jelas ya!',
-        type:    'error',
-        metadata: {
-          source: 'vision_ai',
-          debug: {
-            status:  error?.response?.status,
-            message: error?.response?.data ?? error?.message,
-          },
-        },
+        intent:   'recipe_image',
+        message:  'Maaf, aku tidak bisa menganalisis gambar ini. Pastikan foto menampilkan makanan dengan jelas ya!',
+        type:     'error',
+        metadata: { source: 'vision_ai' },
       }
     }
   }
@@ -598,10 +775,19 @@ export class AiChatService {
   private classifyIntent(message: string): string {
     const lower = message.toLowerCase()
 
-    if (/resep|masak|bahan|cara buat|cara masak|bikin/.test(lower)) return 'recipe'
+    // Cook self / masak sendiri
+    if (/masak sendiri|masak di rumah|cook self|resep masak|cara masak|bahan masak|masak apa/.test(lower)) return 'cook_self'
 
+    // Taste recommendation
+    if (/sesuai selera|sesuai profil|rekomendasi untukku|rekomendasikan untukku|cocok untukku|selera aku/.test(lower)) return 'taste_recommendation'
+
+    // Recipe general
+    if (/resep|bahan|cara buat/.test(lower)) return 'recipe'
+
+    // Find place
     if (/carikan|cari tempat|restoran|warung|makan di|tempat makan|terdekat/.test(lower)) return 'find_place'
 
+    // Food suggestion
     if (/saran|sarankan|rekomendasikan|mau makan|mau minum|pengen|lagi pengen|makanan|minuman|jajanan|rekomendasi/.test(lower)) return 'food_suggestion'
 
     return 'general'
@@ -611,14 +797,14 @@ export class AiChatService {
     const stopWords = [
       'sarankan', 'saran', 'rekomendasikan', 'rekomendasi', 'carikan', 'cari',
       'buatkan', 'buat', 'mau', 'pengen', 'lagi', 'aku', 'saya',
-      'yang', 'enak', 'dong', 'donk', 'ya', 'yuk', 'deh', 'nih', 'dong',
-      'tempat', 'restoran', 'warung', 'resep',
+      'yang', 'enak', 'dong', 'donk', 'ya', 'yuk', 'deh', 'nih',
+      'tempat', 'restoran', 'warung', 'resep', 'masak', 'sendiri',
+      'sesuai', 'selera', 'profil', 'untukku',
     ]
-  
-    // Hapus stopwords tapi pertahankan kata penting seperti "minuman", "makanan"
+
     const words   = message.toLowerCase().split(' ')
     const keyword = words.filter(w => !stopWords.includes(w) && w.length > 1).join(' ')
-  
+
     return keyword.trim() || message
   }
 

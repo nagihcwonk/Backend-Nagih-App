@@ -15,7 +15,8 @@ export class CookSelfService {
 
   async requestRecipe(userId: number, dto: RequestRecipeDto) {
     const isFirstTime = !dto.message?.trim()
-    const sessionId   = dto.session_id ?? `user-${userId}-${uuidv4()}`
+    // const sessionId   = dto.session_id ?? `user-${userId}-${uuidv4()}`
+    const sessionId   = '12343231'
 
     return isFirstTime
       ? this.generateMasterRecipes(userId, sessionId)

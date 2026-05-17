@@ -1,10 +1,10 @@
 import {
   Controller, Get, Post, Put, Delete,
   Param, Body, Query, UseGuards,
-  UseInterceptors, UploadedFile
+  UseInterceptors, UploadedFile,
 } from '@nestjs/common'
 import { FileInterceptor } from '@nestjs/platform-express'
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger'
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiQuery } from '@nestjs/swagger'
 import { diskStorage } from 'multer'
 import { extname } from 'path'
 import { mkdirSync } from 'fs'
@@ -12,6 +12,7 @@ import { EatOutService } from './eat-out.service'
 import { CreateEatOutDto, UpdateEatOutDto } from './dto/eat-out.dto'
 import { QueryEatOutDto } from './dto/query-eat-out.dto'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
+import { CurrentUser } from '@/common/decorators/current-user.decorator'
 
 const storage = diskStorage({
   destination: (_, __, cb) => {
@@ -32,16 +33,34 @@ const storage = diskStorage({
 export class EatOutController {
   constructor(private readonly eatOutService: EatOutService) {}
 
+  // ==================== ADMIN ====================
+
   @Get()
   @ApiOperation({ summary: 'Get semua eat out dengan filter & pagination' })
-  findAll(@Query() query: QueryEatOutDto) {
-    return this.eatOutService.findAll(query)
+  @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
+  @ApiQuery({ name: 'long', required: false, example: 106.8451 })
+  findAll(
+    @Query() query: QueryEatOutDto,
+    @Query('lat')  lat?:  string,
+    @Query('long') long?: string,
+  ) {
+    const userLat  = lat  ? parseFloat(lat)  : undefined
+    const userLong = long ? parseFloat(long) : undefined
+    return this.eatOutService.findAll(query, userLat, userLong)
   }
 
   @Get(':uuid')
   @ApiOperation({ summary: 'Get detail eat out by UUID' })
-  findOne(@Param('uuid') uuid: string) {
-    return this.eatOutService.findOne(uuid)
+  @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
+  @ApiQuery({ name: 'long', required: false, example: 106.8451 })
+  findOne(
+    @Param('uuid') uuid: string,
+    @Query('lat')  lat?:  string,
+    @Query('long') long?: string,
+  ) {
+    const userLat  = lat  ? parseFloat(lat)  : undefined
+    const userLong = long ? parseFloat(long) : undefined
+    return this.eatOutService.findOne(uuid, userLat, userLong)
   }
 
   @Post()
@@ -91,5 +110,41 @@ export class EatOutController {
     @Param('restaurantUuid') restaurantUuid: string,
   ) {
     return this.eatOutService.removeRestaurant(uuid, restaurantUuid)
+  }
+
+  // ==================== USER ====================
+
+  @Get('user/list')
+  userFindAll(
+    @CurrentUser('id') userId: number,
+    @Query() query: QueryEatOutDto,
+  ) {
+    return this.eatOutService.userFindAll(userId, query, query.lat, query.long)
+  }
+
+  @Get('user/liked')
+  getLiked(
+    @CurrentUser('id') userId: number,
+    @Query() query: QueryEatOutDto,
+  ) {
+    return this.eatOutService.getLikedEatOuts(userId, query.lat, query.long)
+  }
+
+  @Get('user/:uuid')
+  userFindOne(
+    @CurrentUser('id') userId: number,
+    @Param('uuid') uuid: string,
+    @Query() query: QueryEatOutDto,
+  ) {
+    return this.eatOutService.userFindOne(userId, uuid, query.lat, query.long)
+  }
+
+  @Post('user/:uuid/like')
+  @ApiOperation({ summary: 'Toggle like/unlike eat out' })
+  toggleLike(
+    @CurrentUser('id') userId: number,
+    @Param('uuid') uuid: string,
+  ) {
+    return this.eatOutService.toggleLike(userId, uuid)
   }
 }

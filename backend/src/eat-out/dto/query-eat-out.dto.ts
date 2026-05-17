@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
-import { IsString, IsBoolean, IsOptional, IsInt, Min } from 'class-validator'
+import { IsString, IsBoolean, IsOptional, IsInt, Min, IsNumber } from 'class-validator'
 import { Type, Transform } from 'class-transformer'
 
 export class QueryEatOutDto {
@@ -32,6 +32,18 @@ export class QueryEatOutDto {
   @IsString()
   category?: string
 
+  @ApiPropertyOptional({ example: 25000, description: 'Harga minimum' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  min_price?: number
+
+  @ApiPropertyOptional({ example: 100000, description: 'Harga maksimum' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  max_price?: number
+
   @ApiPropertyOptional({ example: true })
   @IsOptional()
   @Transform(({ value }) => value === 'true' || value === true)
@@ -49,4 +61,16 @@ export class QueryEatOutDto {
   @Transform(({ value }) => value === 'true' || value === true)
   @IsBoolean()
   is_top_rating?: boolean
+
+  @ApiPropertyOptional({ example: -6.2146, description: 'Latitude user' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  lat?: number
+
+  @ApiPropertyOptional({ example: 106.8451, description: 'Longitude user' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  long?: number
 }
