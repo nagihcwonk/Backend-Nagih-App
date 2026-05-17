@@ -131,7 +131,7 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
-      where: { email: dto.email, name: dto.name }
+      where: { email: dto.email }
     })
     if (!user) throw new UnauthorizedException('Email atau password salah')
 
