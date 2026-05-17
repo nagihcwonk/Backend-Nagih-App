@@ -10,6 +10,7 @@ import { seedUsersOnboarding } from './seeders/onboarding.seeder'
 import { seedDkiJakarta } from './seeders/dki-jakart.seeder'
 import { seedEatOutRestaurantLink } from './seeders/eat-out-restaurant.seeder'
 import { seedMissingPhotos } from './seeders/missing-photos.seeder'
+import { seedTitleFriendly } from './seeders/title-friendly'
 dotenv.config()
 
 const adapter = new PrismaMariaDb({
@@ -36,20 +37,24 @@ async function main() {
   // await seedEatOuts(prisma)
 
   console.log('🔗 Seeding eat out restaurants...')
-  await seedEatOutRestaurantLink(prisma)
+  // await seedEatOutRestaurantLink(prisma)
   // await seedEatOutRestaurants(prisma)
 
   // console.log('📋 Seeding history & likes...')
   // await seedHistory(prisma)
 
   console.log('🌱 Seeding users onboarding...')
-  await seedUsersOnboarding(prisma)
+  // await seedUsersOnboarding(prisma)
   
   // console.log('Seeding DKI Jakarta');
   // await seedDkiJakarta(prisma)
 
   console.log('Seeding pexels')
-  await seedMissingPhotos(prisma)
+  // await seedMissingPhotos(prisma)
+
+  console.log('Seeding title friendly');
+  await seedTitleFriendly(prisma)
+  
   
 
   console.log('\n✅ Seeding selesai!')
