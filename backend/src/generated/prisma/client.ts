@@ -144,3 +144,8 @@ export type AiChatHistory = Prisma.AiChatHistoryModel
  * 
  */
 export type FoodDrink = Prisma.FoodDrinkModel
+/**
+ * Model Bookmark
+ * 
+ */
+export type Bookmark = Prisma.BookmarkModel

@@ -71,7 +71,8 @@ export const ModelName = {
   MasterCookSelfRecipe: 'MasterCookSelfRecipe',
   UserCookSelfProgress: 'UserCookSelfProgress',
   AiChatHistory: 'AiChatHistory',
-  FoodDrink: 'FoodDrink'
+  FoodDrink: 'FoodDrink',
+  Bookmark: 'Bookmark'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -446,6 +447,18 @@ export const FoodDrinkScalarFieldEnum = {
 export type FoodDrinkScalarFieldEnum = (typeof FoodDrinkScalarFieldEnum)[keyof typeof FoodDrinkScalarFieldEnum]
 
 
+export const BookmarkScalarFieldEnum = {
+  id: 'id',
+  bookmark_uuid: 'bookmark_uuid',
+  user_id: 'user_id',
+  type: 'type',
+  reference_id: 'reference_id',
+  created_at: 'created_at'
+} as const
+
+export type BookmarkScalarFieldEnum = (typeof BookmarkScalarFieldEnum)[keyof typeof BookmarkScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -671,4 +684,12 @@ export const FoodDrinkOrderByRelevanceFieldEnum = {
 } as const
 
 export type FoodDrinkOrderByRelevanceFieldEnum = (typeof FoodDrinkOrderByRelevanceFieldEnum)[keyof typeof FoodDrinkOrderByRelevanceFieldEnum]
+
+
+export const BookmarkOrderByRelevanceFieldEnum = {
+  bookmark_uuid: 'bookmark_uuid',
+  type: 'type'
+} as const
+
+export type BookmarkOrderByRelevanceFieldEnum = (typeof BookmarkOrderByRelevanceFieldEnum)[keyof typeof BookmarkOrderByRelevanceFieldEnum]
 

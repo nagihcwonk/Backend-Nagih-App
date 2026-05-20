@@ -76,6 +76,8 @@ model User {
 
   aiChatHistories AiChatHistory[] @relation("AiChatHistory")
 
+  bookmarks Bookmark[] @relation("UserBookmarks")
+
   @@map("users")
 }
 
@@ -506,4 +508,20 @@ model FoodDrink {
   deleted_at     DateTime?
 
   @@map("food_drinks")
+}
+
+model Bookmark {
+  id            BigInt    @id @default(autoincrement())
+  bookmark_uuid String    @unique @default(uuid())
+  user_id       BigInt
+  type          String    // 'food_drink' | 'eat_out' | 'recipe'
+  reference_id  BigInt    // id dari food_drink / eat_out / master_cook_self_recipe
+
+  created_at    DateTime  @default(now())
+
+  user User @relation("UserBookmarks", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, type, reference_id])
+  @@index([user_id, type])
+  @@map("bookmarks")
 }
