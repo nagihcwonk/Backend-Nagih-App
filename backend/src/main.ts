@@ -13,17 +13,21 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // 👇 static assets SEBELUM setGlobalPrefix
-  app.useStaticAssets(join(process.cwd(), 'uploads'), {
-    prefix: '/uploads',
-  });
-
-  app.setGlobalPrefix('api/v1');
-
+  // 1. CORS dulu — harus paling atas
   app.enableCors({
     origin: process.env.FRONTEND_URL ?? '*',
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
   })
+
+  // 2. Static assets
+  app.useStaticAssets(join(process.cwd(), 'uploads'), {
+    prefix: '/uploads',
+  })
+
+  // 3. Global prefix
+  app.setGlobalPrefix('api/v1')
 
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,

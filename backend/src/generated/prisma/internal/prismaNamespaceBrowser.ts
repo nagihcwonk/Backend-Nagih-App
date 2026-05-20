@@ -70,7 +70,8 @@ export const ModelName = {
   CookSelfHistory: 'CookSelfHistory',
   MasterCookSelfRecipe: 'MasterCookSelfRecipe',
   UserCookSelfProgress: 'UserCookSelfProgress',
-  AiChatHistory: 'AiChatHistory'
+  AiChatHistory: 'AiChatHistory',
+  FoodDrink: 'FoodDrink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,6 +433,19 @@ export const AiChatHistoryScalarFieldEnum = {
 export type AiChatHistoryScalarFieldEnum = (typeof AiChatHistoryScalarFieldEnum)[keyof typeof AiChatHistoryScalarFieldEnum]
 
 
+export const FoodDrinkScalarFieldEnum = {
+  id: 'id',
+  food_drink_uuid: 'food_drink_uuid',
+  title: 'title',
+  image_url: 'image_url',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type FoodDrinkScalarFieldEnum = (typeof FoodDrinkScalarFieldEnum)[keyof typeof FoodDrinkScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -648,4 +662,13 @@ export const AiChatHistoryOrderByRelevanceFieldEnum = {
 } as const
 
 export type AiChatHistoryOrderByRelevanceFieldEnum = (typeof AiChatHistoryOrderByRelevanceFieldEnum)[keyof typeof AiChatHistoryOrderByRelevanceFieldEnum]
+
+
+export const FoodDrinkOrderByRelevanceFieldEnum = {
+  food_drink_uuid: 'food_drink_uuid',
+  title: 'title',
+  image_url: 'image_url'
+} as const
+
+export type FoodDrinkOrderByRelevanceFieldEnum = (typeof FoodDrinkOrderByRelevanceFieldEnum)[keyof typeof FoodDrinkOrderByRelevanceFieldEnum]
 

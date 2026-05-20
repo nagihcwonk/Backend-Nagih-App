@@ -139,3 +139,8 @@ export type UserCookSelfProgress = Prisma.UserCookSelfProgressModel
  * 
  */
 export type AiChatHistory = Prisma.AiChatHistoryModel
+/**
+ * Model FoodDrink
+ * 
+ */
+export type FoodDrink = Prisma.FoodDrinkModel

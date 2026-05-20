@@ -495,3 +495,15 @@ model AiChatHistory {
   @@index([user_id, session_id])
   @@map("ai_chat_histories")
 }
+
+model FoodDrink {
+  id             BigInt    @id @default(autoincrement())
+  food_drink_uuid String   @unique @default(uuid())
+  title          String
+  image_url      String?
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  deleted_at     DateTime?
+
+  @@map("food_drinks")
+}

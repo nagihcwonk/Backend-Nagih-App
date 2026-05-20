@@ -62,6 +62,27 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/food-and-drink/': RouteRecordInfo<
+      '/food-and-drink/',
+      '/food-and-drink',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/food-and-drink/[id]/edit': RouteRecordInfo<
+      '/food-and-drink/[id]/edit',
+      '/food-and-drink/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/food-and-drink/create': RouteRecordInfo<
+      '/food-and-drink/create',
+      '/food-and-drink/create',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/inbox': RouteRecordInfo<
       '/inbox',
       '/inbox',
@@ -210,6 +231,24 @@ declare module 'vue-router/auto-routes' {
     'src/pages/eat-out/create.vue': {
       routes:
         | '/eat-out/create'
+      views:
+        | never
+    }
+    'src/pages/food-and-drink/index.vue': {
+      routes:
+        | '/food-and-drink/'
+      views:
+        | never
+    }
+    'src/pages/food-and-drink/[id]/edit.vue': {
+      routes:
+        | '/food-and-drink/[id]/edit'
+      views:
+        | never
+    }
+    'src/pages/food-and-drink/create.vue': {
+      routes:
+        | '/food-and-drink/create'
       views:
         | never
     }

@@ -43,6 +43,13 @@ const links = computed(() => [[
     to: '/restaurant',
     active: route.path.startsWith('/restaurant'),
     onSelect: () => { open.value = false }
+  },
+  {
+    label: 'Food And Drink',
+    icon: 'i-lucide-chef-hat',
+    to: '/food-and-drink',
+    active: route.path.startsWith('/food-and-drink'),
+    onSelect: () => { open.value = false }
   }
 ]] satisfies NavigationMenuItem[][])
 

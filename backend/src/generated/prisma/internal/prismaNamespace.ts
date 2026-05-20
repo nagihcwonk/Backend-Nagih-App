@@ -403,7 +403,8 @@ export const ModelName = {
   CookSelfHistory: 'CookSelfHistory',
   MasterCookSelfRecipe: 'MasterCookSelfRecipe',
   UserCookSelfProgress: 'UserCookSelfProgress',
-  AiChatHistory: 'AiChatHistory'
+  AiChatHistory: 'AiChatHistory',
+  FoodDrink: 'FoodDrink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation" | "nearbyRestaurantCache" | "otpCode" | "masterTasteProfiles" | "masterTasteProfileEatOut" | "cookSelfRecipe" | "cookSelfLike" | "cookSelfHistory" | "masterCookSelfRecipe" | "userCookSelfProgress" | "aiChatHistory"
+    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation" | "nearbyRestaurantCache" | "otpCode" | "masterTasteProfiles" | "masterTasteProfileEatOut" | "cookSelfRecipe" | "cookSelfLike" | "cookSelfHistory" | "masterCookSelfRecipe" | "userCookSelfProgress" | "aiChatHistory" | "foodDrink"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1743,6 +1744,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FoodDrink: {
+      payload: Prisma.$FoodDrinkPayload<ExtArgs>
+      fields: Prisma.FoodDrinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FoodDrinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FoodDrinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload>
+        }
+        findFirst: {
+          args: Prisma.FoodDrinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FoodDrinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload>
+        }
+        findMany: {
+          args: Prisma.FoodDrinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload>[]
+        }
+        create: {
+          args: Prisma.FoodDrinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload>
+        }
+        createMany: {
+          args: Prisma.FoodDrinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.FoodDrinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload>
+        }
+        update: {
+          args: Prisma.FoodDrinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.FoodDrinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FoodDrinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.FoodDrinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodDrinkPayload>
+        }
+        aggregate: {
+          args: Prisma.FoodDrinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFoodDrink>
+        }
+        groupBy: {
+          args: Prisma.FoodDrinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FoodDrinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FoodDrinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FoodDrinkCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2125,6 +2192,19 @@ export const AiChatHistoryScalarFieldEnum = {
 export type AiChatHistoryScalarFieldEnum = (typeof AiChatHistoryScalarFieldEnum)[keyof typeof AiChatHistoryScalarFieldEnum]
 
 
+export const FoodDrinkScalarFieldEnum = {
+  id: 'id',
+  food_drink_uuid: 'food_drink_uuid',
+  title: 'title',
+  image_url: 'image_url',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type FoodDrinkScalarFieldEnum = (typeof FoodDrinkScalarFieldEnum)[keyof typeof FoodDrinkScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2343,6 +2423,15 @@ export const AiChatHistoryOrderByRelevanceFieldEnum = {
 export type AiChatHistoryOrderByRelevanceFieldEnum = (typeof AiChatHistoryOrderByRelevanceFieldEnum)[keyof typeof AiChatHistoryOrderByRelevanceFieldEnum]
 
 
+export const FoodDrinkOrderByRelevanceFieldEnum = {
+  food_drink_uuid: 'food_drink_uuid',
+  title: 'title',
+  image_url: 'image_url'
+} as const
+
+export type FoodDrinkOrderByRelevanceFieldEnum = (typeof FoodDrinkOrderByRelevanceFieldEnum)[keyof typeof FoodDrinkOrderByRelevanceFieldEnum]
+
+
 
 /**
  * Field references
@@ -2519,6 +2608,7 @@ export type GlobalOmitConfig = {
   masterCookSelfRecipe?: Prisma.MasterCookSelfRecipeOmit
   userCookSelfProgress?: Prisma.UserCookSelfProgressOmit
   aiChatHistory?: Prisma.AiChatHistoryOmit
+  foodDrink?: Prisma.FoodDrinkOmit
 }
 
 /* Types for Logging */
