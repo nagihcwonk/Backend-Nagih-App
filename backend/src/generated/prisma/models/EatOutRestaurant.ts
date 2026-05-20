@@ -46,6 +46,7 @@ export type EatOutRestaurantSumAggregateOutputType = {
 
 export type EatOutRestaurantMinAggregateOutputType = {
   id: bigint | null
+  eat_out_restaurant_uuid: string | null
   eat_out_id: bigint | null
   restaurant_id: bigint | null
   created_by: bigint | null
@@ -58,6 +59,7 @@ export type EatOutRestaurantMinAggregateOutputType = {
 
 export type EatOutRestaurantMaxAggregateOutputType = {
   id: bigint | null
+  eat_out_restaurant_uuid: string | null
   eat_out_id: bigint | null
   restaurant_id: bigint | null
   created_by: bigint | null
@@ -70,6 +72,7 @@ export type EatOutRestaurantMaxAggregateOutputType = {
 
 export type EatOutRestaurantCountAggregateOutputType = {
   id: number
+  eat_out_restaurant_uuid: number
   eat_out_id: number
   restaurant_id: number
   created_by: number
@@ -102,6 +105,7 @@ export type EatOutRestaurantSumAggregateInputType = {
 
 export type EatOutRestaurantMinAggregateInputType = {
   id?: true
+  eat_out_restaurant_uuid?: true
   eat_out_id?: true
   restaurant_id?: true
   created_by?: true
@@ -114,6 +118,7 @@ export type EatOutRestaurantMinAggregateInputType = {
 
 export type EatOutRestaurantMaxAggregateInputType = {
   id?: true
+  eat_out_restaurant_uuid?: true
   eat_out_id?: true
   restaurant_id?: true
   created_by?: true
@@ -126,6 +131,7 @@ export type EatOutRestaurantMaxAggregateInputType = {
 
 export type EatOutRestaurantCountAggregateInputType = {
   id?: true
+  eat_out_restaurant_uuid?: true
   eat_out_id?: true
   restaurant_id?: true
   created_by?: true
@@ -225,6 +231,7 @@ export type EatOutRestaurantGroupByArgs<ExtArgs extends runtime.Types.Extensions
 
 export type EatOutRestaurantGroupByOutputType = {
   id: bigint
+  eat_out_restaurant_uuid: string
   eat_out_id: bigint
   restaurant_id: bigint
   created_by: bigint | null
@@ -260,6 +267,7 @@ export type EatOutRestaurantWhereInput = {
   OR?: Prisma.EatOutRestaurantWhereInput[]
   NOT?: Prisma.EatOutRestaurantWhereInput | Prisma.EatOutRestaurantWhereInput[]
   id?: Prisma.BigIntFilter<"EatOutRestaurant"> | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFilter<"EatOutRestaurant"> | string
   eat_out_id?: Prisma.BigIntFilter<"EatOutRestaurant"> | bigint | number
   restaurant_id?: Prisma.BigIntFilter<"EatOutRestaurant"> | bigint | number
   created_by?: Prisma.BigIntNullableFilter<"EatOutRestaurant"> | bigint | number | null
@@ -277,6 +285,7 @@ export type EatOutRestaurantWhereInput = {
 
 export type EatOutRestaurantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  eat_out_restaurant_uuid?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   restaurant_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -290,10 +299,12 @@ export type EatOutRestaurantOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   updatedBy?: Prisma.UserOrderByWithRelationInput
   deletedBy?: Prisma.UserOrderByWithRelationInput
+  _relevance?: Prisma.EatOutRestaurantOrderByRelevanceInput
 }
 
 export type EatOutRestaurantWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id_restaurant_id?: Prisma.EatOutRestaurantEat_out_idRestaurant_idCompoundUniqueInput
   AND?: Prisma.EatOutRestaurantWhereInput | Prisma.EatOutRestaurantWhereInput[]
   OR?: Prisma.EatOutRestaurantWhereInput[]
@@ -311,10 +322,11 @@ export type EatOutRestaurantWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-}, "id" | "eat_out_id_restaurant_id">
+}, "id" | "eat_out_restaurant_uuid" | "eat_out_id_restaurant_id">
 
 export type EatOutRestaurantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  eat_out_restaurant_uuid?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   restaurant_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -335,6 +347,7 @@ export type EatOutRestaurantScalarWhereWithAggregatesInput = {
   OR?: Prisma.EatOutRestaurantScalarWhereWithAggregatesInput[]
   NOT?: Prisma.EatOutRestaurantScalarWhereWithAggregatesInput | Prisma.EatOutRestaurantScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"EatOutRestaurant"> | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringWithAggregatesFilter<"EatOutRestaurant"> | string
   eat_out_id?: Prisma.BigIntWithAggregatesFilter<"EatOutRestaurant"> | bigint | number
   restaurant_id?: Prisma.BigIntWithAggregatesFilter<"EatOutRestaurant"> | bigint | number
   created_by?: Prisma.BigIntNullableWithAggregatesFilter<"EatOutRestaurant"> | bigint | number | null
@@ -347,6 +360,7 @@ export type EatOutRestaurantScalarWhereWithAggregatesInput = {
 
 export type EatOutRestaurantCreateInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -359,6 +373,7 @@ export type EatOutRestaurantCreateInput = {
 
 export type EatOutRestaurantUncheckedCreateInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   created_by?: bigint | number | null
@@ -371,6 +386,7 @@ export type EatOutRestaurantUncheckedCreateInput = {
 
 export type EatOutRestaurantUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -383,6 +399,7 @@ export type EatOutRestaurantUpdateInput = {
 
 export type EatOutRestaurantUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -395,6 +412,7 @@ export type EatOutRestaurantUncheckedUpdateInput = {
 
 export type EatOutRestaurantCreateManyInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   created_by?: bigint | number | null
@@ -407,6 +425,7 @@ export type EatOutRestaurantCreateManyInput = {
 
 export type EatOutRestaurantUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -414,6 +433,7 @@ export type EatOutRestaurantUpdateManyMutationInput = {
 
 export type EatOutRestaurantUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -434,6 +454,12 @@ export type EatOutRestaurantOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type EatOutRestaurantOrderByRelevanceInput = {
+  fields: Prisma.EatOutRestaurantOrderByRelevanceFieldEnum | Prisma.EatOutRestaurantOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
+}
+
 export type EatOutRestaurantEat_out_idRestaurant_idCompoundUniqueInput = {
   eat_out_id: bigint | number
   restaurant_id: bigint | number
@@ -441,6 +467,7 @@ export type EatOutRestaurantEat_out_idRestaurant_idCompoundUniqueInput = {
 
 export type EatOutRestaurantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  eat_out_restaurant_uuid?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   restaurant_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -462,6 +489,7 @@ export type EatOutRestaurantAvgOrderByAggregateInput = {
 
 export type EatOutRestaurantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  eat_out_restaurant_uuid?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   restaurant_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -474,6 +502,7 @@ export type EatOutRestaurantMaxOrderByAggregateInput = {
 
 export type EatOutRestaurantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  eat_out_restaurant_uuid?: Prisma.SortOrder
   eat_out_id?: Prisma.SortOrder
   restaurant_id?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
@@ -705,6 +734,7 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutEatOutNestedInput = {
 
 export type EatOutRestaurantCreateWithoutCreatedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -716,6 +746,7 @@ export type EatOutRestaurantCreateWithoutCreatedByInput = {
 
 export type EatOutRestaurantUncheckedCreateWithoutCreatedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   updated_by?: bigint | number | null
@@ -737,6 +768,7 @@ export type EatOutRestaurantCreateManyCreatedByInputEnvelope = {
 
 export type EatOutRestaurantCreateWithoutUpdatedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -748,6 +780,7 @@ export type EatOutRestaurantCreateWithoutUpdatedByInput = {
 
 export type EatOutRestaurantUncheckedCreateWithoutUpdatedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   created_by?: bigint | number | null
@@ -769,6 +802,7 @@ export type EatOutRestaurantCreateManyUpdatedByInputEnvelope = {
 
 export type EatOutRestaurantCreateWithoutDeletedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -780,6 +814,7 @@ export type EatOutRestaurantCreateWithoutDeletedByInput = {
 
 export type EatOutRestaurantUncheckedCreateWithoutDeletedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   created_by?: bigint | number | null
@@ -820,6 +855,7 @@ export type EatOutRestaurantScalarWhereInput = {
   OR?: Prisma.EatOutRestaurantScalarWhereInput[]
   NOT?: Prisma.EatOutRestaurantScalarWhereInput | Prisma.EatOutRestaurantScalarWhereInput[]
   id?: Prisma.BigIntFilter<"EatOutRestaurant"> | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFilter<"EatOutRestaurant"> | string
   eat_out_id?: Prisma.BigIntFilter<"EatOutRestaurant"> | bigint | number
   restaurant_id?: Prisma.BigIntFilter<"EatOutRestaurant"> | bigint | number
   created_by?: Prisma.BigIntNullableFilter<"EatOutRestaurant"> | bigint | number | null
@@ -864,6 +900,7 @@ export type EatOutRestaurantUpdateManyWithWhereWithoutDeletedByInput = {
 
 export type EatOutRestaurantCreateWithoutRestaurantInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -875,6 +912,7 @@ export type EatOutRestaurantCreateWithoutRestaurantInput = {
 
 export type EatOutRestaurantUncheckedCreateWithoutRestaurantInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
@@ -912,6 +950,7 @@ export type EatOutRestaurantUpdateManyWithWhereWithoutRestaurantInput = {
 
 export type EatOutRestaurantCreateWithoutEatOutInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -923,6 +962,7 @@ export type EatOutRestaurantCreateWithoutEatOutInput = {
 
 export type EatOutRestaurantUncheckedCreateWithoutEatOutInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   restaurant_id: bigint | number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
@@ -960,6 +1000,7 @@ export type EatOutRestaurantUpdateManyWithWhereWithoutEatOutInput = {
 
 export type EatOutRestaurantCreateManyCreatedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   updated_by?: bigint | number | null
@@ -971,6 +1012,7 @@ export type EatOutRestaurantCreateManyCreatedByInput = {
 
 export type EatOutRestaurantCreateManyUpdatedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   created_by?: bigint | number | null
@@ -982,6 +1024,7 @@ export type EatOutRestaurantCreateManyUpdatedByInput = {
 
 export type EatOutRestaurantCreateManyDeletedByInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   restaurant_id: bigint | number
   created_by?: bigint | number | null
@@ -993,6 +1036,7 @@ export type EatOutRestaurantCreateManyDeletedByInput = {
 
 export type EatOutRestaurantUpdateWithoutCreatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1004,6 +1048,7 @@ export type EatOutRestaurantUpdateWithoutCreatedByInput = {
 
 export type EatOutRestaurantUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1015,6 +1060,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutCreatedByInput = {
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1026,6 +1072,7 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutCreatedByInput = {
 
 export type EatOutRestaurantUpdateWithoutUpdatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1037,6 +1084,7 @@ export type EatOutRestaurantUpdateWithoutUpdatedByInput = {
 
 export type EatOutRestaurantUncheckedUpdateWithoutUpdatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1048,6 +1096,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutUpdatedByInput = {
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutUpdatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1059,6 +1108,7 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutUpdatedByInput = {
 
 export type EatOutRestaurantUpdateWithoutDeletedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1070,6 +1120,7 @@ export type EatOutRestaurantUpdateWithoutDeletedByInput = {
 
 export type EatOutRestaurantUncheckedUpdateWithoutDeletedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1081,6 +1132,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutDeletedByInput = {
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutDeletedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1092,6 +1144,7 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutDeletedByInput = {
 
 export type EatOutRestaurantCreateManyRestaurantInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   eat_out_id: bigint | number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
@@ -1103,6 +1156,7 @@ export type EatOutRestaurantCreateManyRestaurantInput = {
 
 export type EatOutRestaurantUpdateWithoutRestaurantInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1114,6 +1168,7 @@ export type EatOutRestaurantUpdateWithoutRestaurantInput = {
 
 export type EatOutRestaurantUncheckedUpdateWithoutRestaurantInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1125,6 +1180,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutRestaurantInput = {
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutRestaurantInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1136,6 +1192,7 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutRestaurantInput = {
 
 export type EatOutRestaurantCreateManyEatOutInput = {
   id?: bigint | number
+  eat_out_restaurant_uuid?: string
   restaurant_id: bigint | number
   created_by?: bigint | number | null
   updated_by?: bigint | number | null
@@ -1147,6 +1204,7 @@ export type EatOutRestaurantCreateManyEatOutInput = {
 
 export type EatOutRestaurantUpdateWithoutEatOutInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1158,6 +1216,7 @@ export type EatOutRestaurantUpdateWithoutEatOutInput = {
 
 export type EatOutRestaurantUncheckedUpdateWithoutEatOutInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1169,6 +1228,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutEatOutInput = {
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutEatOutInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1182,6 +1242,7 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutEatOutInput = {
 
 export type EatOutRestaurantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  eat_out_restaurant_uuid?: boolean
   eat_out_id?: boolean
   restaurant_id?: boolean
   created_by?: boolean
@@ -1201,6 +1262,7 @@ export type EatOutRestaurantSelect<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type EatOutRestaurantSelectScalar = {
   id?: boolean
+  eat_out_restaurant_uuid?: boolean
   eat_out_id?: boolean
   restaurant_id?: boolean
   created_by?: boolean
@@ -1211,7 +1273,7 @@ export type EatOutRestaurantSelectScalar = {
   deleted_at?: boolean
 }
 
-export type EatOutRestaurantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eat_out_id" | "restaurant_id" | "created_by" | "updated_by" | "deleted_by" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["eatOutRestaurant"]>
+export type EatOutRestaurantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eat_out_restaurant_uuid" | "eat_out_id" | "restaurant_id" | "created_by" | "updated_by" | "deleted_by" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["eatOutRestaurant"]>
 export type EatOutRestaurantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   eatOut?: boolean | Prisma.EatOutDefaultArgs<ExtArgs>
   restaurant?: boolean | Prisma.RestaurantDefaultArgs<ExtArgs>
@@ -1231,6 +1293,7 @@ export type $EatOutRestaurantPayload<ExtArgs extends runtime.Types.Extensions.In
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
+    eat_out_restaurant_uuid: string
     eat_out_id: bigint
     restaurant_id: bigint
     created_by: bigint | null
@@ -1614,6 +1677,7 @@ export interface Prisma__EatOutRestaurantClient<T, Null = never, ExtArgs extends
  */
 export interface EatOutRestaurantFieldRefs {
   readonly id: Prisma.FieldRef<"EatOutRestaurant", 'BigInt'>
+  readonly eat_out_restaurant_uuid: Prisma.FieldRef<"EatOutRestaurant", 'String'>
   readonly eat_out_id: Prisma.FieldRef<"EatOutRestaurant", 'BigInt'>
   readonly restaurant_id: Prisma.FieldRef<"EatOutRestaurant", 'BigInt'>
   readonly created_by: Prisma.FieldRef<"EatOutRestaurant", 'BigInt'>

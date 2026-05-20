@@ -243,6 +243,7 @@ model EatOut {
 
 model EatOutRestaurant {
   id              BigInt    @id @default(autoincrement())
+  eat_out_restaurant_uuid String    @unique @default(uuid())
   eat_out_id      BigInt
   restaurant_id   BigInt
 

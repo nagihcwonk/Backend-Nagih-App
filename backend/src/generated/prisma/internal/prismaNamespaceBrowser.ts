@@ -228,6 +228,7 @@ export type EatOutScalarFieldEnum = (typeof EatOutScalarFieldEnum)[keyof typeof 
 
 export const EatOutRestaurantScalarFieldEnum = {
   id: 'id',
+  eat_out_restaurant_uuid: 'eat_out_restaurant_uuid',
   eat_out_id: 'eat_out_id',
   restaurant_id: 'restaurant_id',
   created_by: 'created_by',
@@ -571,6 +572,13 @@ export const EatOutOrderByRelevanceFieldEnum = {
 } as const
 
 export type EatOutOrderByRelevanceFieldEnum = (typeof EatOutOrderByRelevanceFieldEnum)[keyof typeof EatOutOrderByRelevanceFieldEnum]
+
+
+export const EatOutRestaurantOrderByRelevanceFieldEnum = {
+  eat_out_restaurant_uuid: 'eat_out_restaurant_uuid'
+} as const
+
+export type EatOutRestaurantOrderByRelevanceFieldEnum = (typeof EatOutRestaurantOrderByRelevanceFieldEnum)[keyof typeof EatOutRestaurantOrderByRelevanceFieldEnum]
 
 
 export const EatOutLikeOrderByRelevanceFieldEnum = {
