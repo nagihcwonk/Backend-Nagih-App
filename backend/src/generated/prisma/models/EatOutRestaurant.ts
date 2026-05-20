@@ -281,6 +281,7 @@ export type EatOutRestaurantWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  bookmarks?: Prisma.BookmarkListRelationFilter
 }
 
 export type EatOutRestaurantOrderByWithRelationInput = {
@@ -299,6 +300,7 @@ export type EatOutRestaurantOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   updatedBy?: Prisma.UserOrderByWithRelationInput
   deletedBy?: Prisma.UserOrderByWithRelationInput
+  bookmarks?: Prisma.BookmarkOrderByRelationAggregateInput
   _relevance?: Prisma.EatOutRestaurantOrderByRelevanceInput
 }
 
@@ -322,6 +324,7 @@ export type EatOutRestaurantWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   deletedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  bookmarks?: Prisma.BookmarkListRelationFilter
 }, "id" | "eat_out_restaurant_uuid" | "eat_out_id_restaurant_id">
 
 export type EatOutRestaurantOrderByWithAggregationInput = {
@@ -369,6 +372,7 @@ export type EatOutRestaurantCreateInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantUpdatedInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantDeletedInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantUncheckedCreateInput = {
@@ -382,6 +386,7 @@ export type EatOutRestaurantUncheckedCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantUpdateInput = {
@@ -395,6 +400,7 @@ export type EatOutRestaurantUpdateInput = {
   createdBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantUpdatedNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantDeletedNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateInput = {
@@ -408,6 +414,7 @@ export type EatOutRestaurantUncheckedUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantCreateManyInput = {
@@ -520,6 +527,11 @@ export type EatOutRestaurantSumOrderByAggregateInput = {
   created_by?: Prisma.SortOrder
   updated_by?: Prisma.SortOrder
   deleted_by?: Prisma.SortOrder
+}
+
+export type EatOutRestaurantNullableScalarRelationFilter = {
+  is?: Prisma.EatOutRestaurantWhereInput | null
+  isNot?: Prisma.EatOutRestaurantWhereInput | null
 }
 
 export type EatOutRestaurantCreateNestedManyWithoutCreatedByInput = {
@@ -732,6 +744,22 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutEatOutNestedInput = {
   deleteMany?: Prisma.EatOutRestaurantScalarWhereInput | Prisma.EatOutRestaurantScalarWhereInput[]
 }
 
+export type EatOutRestaurantCreateNestedOneWithoutBookmarksInput = {
+  create?: Prisma.XOR<Prisma.EatOutRestaurantCreateWithoutBookmarksInput, Prisma.EatOutRestaurantUncheckedCreateWithoutBookmarksInput>
+  connectOrCreate?: Prisma.EatOutRestaurantCreateOrConnectWithoutBookmarksInput
+  connect?: Prisma.EatOutRestaurantWhereUniqueInput
+}
+
+export type EatOutRestaurantUpdateOneWithoutBookmarksNestedInput = {
+  create?: Prisma.XOR<Prisma.EatOutRestaurantCreateWithoutBookmarksInput, Prisma.EatOutRestaurantUncheckedCreateWithoutBookmarksInput>
+  connectOrCreate?: Prisma.EatOutRestaurantCreateOrConnectWithoutBookmarksInput
+  upsert?: Prisma.EatOutRestaurantUpsertWithoutBookmarksInput
+  disconnect?: Prisma.EatOutRestaurantWhereInput | boolean
+  delete?: Prisma.EatOutRestaurantWhereInput | boolean
+  connect?: Prisma.EatOutRestaurantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EatOutRestaurantUpdateToOneWithWhereWithoutBookmarksInput, Prisma.EatOutRestaurantUpdateWithoutBookmarksInput>, Prisma.EatOutRestaurantUncheckedUpdateWithoutBookmarksInput>
+}
+
 export type EatOutRestaurantCreateWithoutCreatedByInput = {
   id?: bigint | number
   eat_out_restaurant_uuid?: string
@@ -742,6 +770,7 @@ export type EatOutRestaurantCreateWithoutCreatedByInput = {
   restaurant: Prisma.RestaurantCreateNestedOneWithoutEatOutsInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantUpdatedInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantDeletedInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantUncheckedCreateWithoutCreatedByInput = {
@@ -754,6 +783,7 @@ export type EatOutRestaurantUncheckedCreateWithoutCreatedByInput = {
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantCreateOrConnectWithoutCreatedByInput = {
@@ -776,6 +806,7 @@ export type EatOutRestaurantCreateWithoutUpdatedByInput = {
   restaurant: Prisma.RestaurantCreateNestedOneWithoutEatOutsInput
   createdBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantCreatedInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantDeletedInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantUncheckedCreateWithoutUpdatedByInput = {
@@ -788,6 +819,7 @@ export type EatOutRestaurantUncheckedCreateWithoutUpdatedByInput = {
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantCreateOrConnectWithoutUpdatedByInput = {
@@ -810,6 +842,7 @@ export type EatOutRestaurantCreateWithoutDeletedByInput = {
   restaurant: Prisma.RestaurantCreateNestedOneWithoutEatOutsInput
   createdBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantUpdatedInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantUncheckedCreateWithoutDeletedByInput = {
@@ -822,6 +855,7 @@ export type EatOutRestaurantUncheckedCreateWithoutDeletedByInput = {
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantCreateOrConnectWithoutDeletedByInput = {
@@ -908,6 +942,7 @@ export type EatOutRestaurantCreateWithoutRestaurantInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantUpdatedInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantDeletedInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantUncheckedCreateWithoutRestaurantInput = {
@@ -920,6 +955,7 @@ export type EatOutRestaurantUncheckedCreateWithoutRestaurantInput = {
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantCreateOrConnectWithoutRestaurantInput = {
@@ -958,6 +994,7 @@ export type EatOutRestaurantCreateWithoutEatOutInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantUpdatedInput
   deletedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantDeletedInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantUncheckedCreateWithoutEatOutInput = {
@@ -970,6 +1007,7 @@ export type EatOutRestaurantUncheckedCreateWithoutEatOutInput = {
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutEatOutRestaurantInput
 }
 
 export type EatOutRestaurantCreateOrConnectWithoutEatOutInput = {
@@ -996,6 +1034,74 @@ export type EatOutRestaurantUpdateWithWhereUniqueWithoutEatOutInput = {
 export type EatOutRestaurantUpdateManyWithWhereWithoutEatOutInput = {
   where: Prisma.EatOutRestaurantScalarWhereInput
   data: Prisma.XOR<Prisma.EatOutRestaurantUpdateManyMutationInput, Prisma.EatOutRestaurantUncheckedUpdateManyWithoutEatOutInput>
+}
+
+export type EatOutRestaurantCreateWithoutBookmarksInput = {
+  id?: bigint | number
+  eat_out_restaurant_uuid?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  eatOut: Prisma.EatOutCreateNestedOneWithoutRestaurantsInput
+  restaurant: Prisma.RestaurantCreateNestedOneWithoutEatOutsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantUpdatedInput
+  deletedBy?: Prisma.UserCreateNestedOneWithoutEatOutRestaurantDeletedInput
+}
+
+export type EatOutRestaurantUncheckedCreateWithoutBookmarksInput = {
+  id?: bigint | number
+  eat_out_restaurant_uuid?: string
+  eat_out_id: bigint | number
+  restaurant_id: bigint | number
+  created_by?: bigint | number | null
+  updated_by?: bigint | number | null
+  deleted_by?: bigint | number | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+}
+
+export type EatOutRestaurantCreateOrConnectWithoutBookmarksInput = {
+  where: Prisma.EatOutRestaurantWhereUniqueInput
+  create: Prisma.XOR<Prisma.EatOutRestaurantCreateWithoutBookmarksInput, Prisma.EatOutRestaurantUncheckedCreateWithoutBookmarksInput>
+}
+
+export type EatOutRestaurantUpsertWithoutBookmarksInput = {
+  update: Prisma.XOR<Prisma.EatOutRestaurantUpdateWithoutBookmarksInput, Prisma.EatOutRestaurantUncheckedUpdateWithoutBookmarksInput>
+  create: Prisma.XOR<Prisma.EatOutRestaurantCreateWithoutBookmarksInput, Prisma.EatOutRestaurantUncheckedCreateWithoutBookmarksInput>
+  where?: Prisma.EatOutRestaurantWhereInput
+}
+
+export type EatOutRestaurantUpdateToOneWithWhereWithoutBookmarksInput = {
+  where?: Prisma.EatOutRestaurantWhereInput
+  data: Prisma.XOR<Prisma.EatOutRestaurantUpdateWithoutBookmarksInput, Prisma.EatOutRestaurantUncheckedUpdateWithoutBookmarksInput>
+}
+
+export type EatOutRestaurantUpdateWithoutBookmarksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  eatOut?: Prisma.EatOutUpdateOneRequiredWithoutRestaurantsNestedInput
+  restaurant?: Prisma.RestaurantUpdateOneRequiredWithoutEatOutsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantUpdatedNestedInput
+  deletedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantDeletedNestedInput
+}
+
+export type EatOutRestaurantUncheckedUpdateWithoutBookmarksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  eat_out_restaurant_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  eat_out_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  restaurant_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type EatOutRestaurantCreateManyCreatedByInput = {
@@ -1044,6 +1150,7 @@ export type EatOutRestaurantUpdateWithoutCreatedByInput = {
   restaurant?: Prisma.RestaurantUpdateOneRequiredWithoutEatOutsNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantUpdatedNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantDeletedNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateWithoutCreatedByInput = {
@@ -1056,6 +1163,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutCreatedByInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1080,6 +1188,7 @@ export type EatOutRestaurantUpdateWithoutUpdatedByInput = {
   restaurant?: Prisma.RestaurantUpdateOneRequiredWithoutEatOutsNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantCreatedNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantDeletedNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateWithoutUpdatedByInput = {
@@ -1092,6 +1201,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutUpdatedByInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutUpdatedByInput = {
@@ -1116,6 +1226,7 @@ export type EatOutRestaurantUpdateWithoutDeletedByInput = {
   restaurant?: Prisma.RestaurantUpdateOneRequiredWithoutEatOutsNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantUpdatedNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateWithoutDeletedByInput = {
@@ -1128,6 +1239,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutDeletedByInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutDeletedByInput = {
@@ -1164,6 +1276,7 @@ export type EatOutRestaurantUpdateWithoutRestaurantInput = {
   createdBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantUpdatedNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantDeletedNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateWithoutRestaurantInput = {
@@ -1176,6 +1289,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutRestaurantInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutRestaurantInput = {
@@ -1212,6 +1326,7 @@ export type EatOutRestaurantUpdateWithoutEatOutInput = {
   createdBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantUpdatedNestedInput
   deletedBy?: Prisma.UserUpdateOneWithoutEatOutRestaurantDeletedNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateWithoutEatOutInput = {
@@ -1224,6 +1339,7 @@ export type EatOutRestaurantUncheckedUpdateWithoutEatOutInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutEatOutRestaurantNestedInput
 }
 
 export type EatOutRestaurantUncheckedUpdateManyWithoutEatOutInput = {
@@ -1238,6 +1354,35 @@ export type EatOutRestaurantUncheckedUpdateManyWithoutEatOutInput = {
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type EatOutRestaurantCountOutputType
+ */
+
+export type EatOutRestaurantCountOutputType = {
+  bookmarks: number
+}
+
+export type EatOutRestaurantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bookmarks?: boolean | EatOutRestaurantCountOutputTypeCountBookmarksArgs
+}
+
+/**
+ * EatOutRestaurantCountOutputType without action
+ */
+export type EatOutRestaurantCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EatOutRestaurantCountOutputType
+   */
+  select?: Prisma.EatOutRestaurantCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * EatOutRestaurantCountOutputType without action
+ */
+export type EatOutRestaurantCountOutputTypeCountBookmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookmarkWhereInput
+}
 
 
 export type EatOutRestaurantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1256,6 +1401,8 @@ export type EatOutRestaurantSelect<ExtArgs extends runtime.Types.Extensions.Inte
   createdBy?: boolean | Prisma.EatOutRestaurant$createdByArgs<ExtArgs>
   updatedBy?: boolean | Prisma.EatOutRestaurant$updatedByArgs<ExtArgs>
   deletedBy?: boolean | Prisma.EatOutRestaurant$deletedByArgs<ExtArgs>
+  bookmarks?: boolean | Prisma.EatOutRestaurant$bookmarksArgs<ExtArgs>
+  _count?: boolean | Prisma.EatOutRestaurantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eatOutRestaurant"]>
 
 
@@ -1280,6 +1427,8 @@ export type EatOutRestaurantInclude<ExtArgs extends runtime.Types.Extensions.Int
   createdBy?: boolean | Prisma.EatOutRestaurant$createdByArgs<ExtArgs>
   updatedBy?: boolean | Prisma.EatOutRestaurant$updatedByArgs<ExtArgs>
   deletedBy?: boolean | Prisma.EatOutRestaurant$deletedByArgs<ExtArgs>
+  bookmarks?: boolean | Prisma.EatOutRestaurant$bookmarksArgs<ExtArgs>
+  _count?: boolean | Prisma.EatOutRestaurantCountOutputTypeDefaultArgs<ExtArgs>
 }
 
 export type $EatOutRestaurantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1290,6 +1439,7 @@ export type $EatOutRestaurantPayload<ExtArgs extends runtime.Types.Extensions.In
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     updatedBy: Prisma.$UserPayload<ExtArgs> | null
     deletedBy: Prisma.$UserPayload<ExtArgs> | null
+    bookmarks: Prisma.$BookmarkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1647,6 +1797,7 @@ export interface Prisma__EatOutRestaurantClient<T, Null = never, ExtArgs extends
   createdBy<T extends Prisma.EatOutRestaurant$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EatOutRestaurant$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   updatedBy<T extends Prisma.EatOutRestaurant$updatedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EatOutRestaurant$updatedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   deletedBy<T extends Prisma.EatOutRestaurant$deletedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EatOutRestaurant$deletedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  bookmarks<T extends Prisma.EatOutRestaurant$bookmarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EatOutRestaurant$bookmarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookmarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2083,6 +2234,30 @@ export type EatOutRestaurant$deletedByArgs<ExtArgs extends runtime.Types.Extensi
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * EatOutRestaurant.bookmarks
+ */
+export type EatOutRestaurant$bookmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bookmark
+   */
+  select?: Prisma.BookmarkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Bookmark
+   */
+  omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
+  where?: Prisma.BookmarkWhereInput
+  orderBy?: Prisma.BookmarkOrderByWithRelationInput | Prisma.BookmarkOrderByWithRelationInput[]
+  cursor?: Prisma.BookmarkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookmarkScalarFieldEnum | Prisma.BookmarkScalarFieldEnum[]
 }
 
 /**

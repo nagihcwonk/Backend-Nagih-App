@@ -453,6 +453,7 @@ export const BookmarkScalarFieldEnum = {
   bookmark_uuid: 'bookmark_uuid',
   user_id: 'user_id',
   type: 'type',
+  eat_out_restaurant_id: 'eat_out_restaurant_id',
   reference_id: 'reference_id',
   created_at: 'created_at'
 } as const

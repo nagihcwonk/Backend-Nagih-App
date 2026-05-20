@@ -2,20 +2,26 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { IsString, IsOptional, IsIn, IsUUID } from 'class-validator'
 
 export class CreateBookmarkDto {
-  @ApiProperty({ example: 'food_drink', enum: ['food_drink', 'eat_out', 'recipe'] })
+  @ApiProperty({ example: 'eat_out_restaurant', enum: ['eat_out_restaurant', 'recipe', 'food_drink'] })
   @IsString()
-  @IsIn(['food_drink', 'eat_out', 'recipe'])
+  @IsIn(['eat_out_restaurant', 'recipe', 'food_drink'])
   type: string
 
-  @ApiProperty({ example: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' })
+  @ApiPropertyOptional({ description: 'UUID eat_out_restaurant (untuk type eat_out_restaurant)' })
+  @IsOptional()
   @IsUUID()
-  reference_uuid: string
+  eat_out_restaurant_uuid?: string
+
+  @ApiPropertyOptional({ description: 'UUID reference (untuk recipe / food_drink)' })
+  @IsOptional()
+  @IsUUID()
+  reference_uuid?: string
 }
 
 export class QueryBookmarkDto {
-  @ApiPropertyOptional({ example: 'food_drink', enum: ['food_drink', 'eat_out', 'recipe'] })
+  @ApiPropertyOptional({ example: 'eat_out_restaurant', enum: ['eat_out_restaurant', 'recipe', 'food_drink'] })
   @IsOptional()
   @IsString()
-  @IsIn(['food_drink', 'eat_out', 'recipe'])
+  @IsIn(['eat_out_restaurant', 'recipe', 'food_drink'])
   type?: string
 }

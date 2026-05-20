@@ -261,6 +261,8 @@ model EatOutRestaurant {
   updatedBy User? @relation("EatOutRestaurantUpdatedBy", fields: [updated_by], references: [id])
   deletedBy User? @relation("EatOutRestaurantDeletedBy", fields: [deleted_by], references: [id])
 
+  bookmarks Bookmark[] @relation("BookmarkEatOutRestaurant")
+
   @@unique([eat_out_id, restaurant_id])
   @@map("eat_out_restaurants")
 }
@@ -512,16 +514,19 @@ model FoodDrink {
 }
 
 model Bookmark {
-  id            BigInt    @id @default(autoincrement())
-  bookmark_uuid String    @unique @default(uuid())
-  user_id       BigInt
-  type          String    // 'food_drink' | 'eat_out' | 'recipe'
-  reference_id  BigInt    // id dari food_drink / eat_out / master_cook_self_recipe
+  id                      BigInt   @id @default(autoincrement())
+  bookmark_uuid           String   @unique @default(uuid())
+  user_id                 BigInt
+  type                    String   // 'eat_out_restaurant' | 'recipe' | 'food_drink'
+  eat_out_restaurant_id   BigInt?  // untuk tipe eat_out_restaurant
+  reference_id            BigInt?  // untuk recipe / food_drink
 
-  created_at    DateTime  @default(now())
+  created_at              DateTime @default(now())
 
-  user User @relation("UserBookmarks", fields: [user_id], references: [id], onDelete: Cascade)
+  user             User              @relation("UserBookmarks", fields: [user_id], references: [id], onDelete: Cascade)
+  eatOutRestaurant EatOutRestaurant? @relation("BookmarkEatOutRestaurant", fields: [eat_out_restaurant_id], references: [id])
 
+  @@unique([user_id, type, eat_out_restaurant_id])
   @@unique([user_id, type, reference_id])
   @@index([user_id, type])
   @@map("bookmarks")
