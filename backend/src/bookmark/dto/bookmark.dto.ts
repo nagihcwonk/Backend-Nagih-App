@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { IsString, IsNumber, IsOptional, IsIn } from 'class-validator'
-import { Type } from 'class-transformer'
+import { IsString, IsOptional, IsIn, IsUUID } from 'class-validator'
 
 export class CreateBookmarkDto {
   @ApiProperty({ example: 'food_drink', enum: ['food_drink', 'eat_out', 'recipe'] })
@@ -8,10 +7,9 @@ export class CreateBookmarkDto {
   @IsIn(['food_drink', 'eat_out', 'recipe'])
   type: string
 
-  @ApiProperty({ example: 1 })
-  @Type(() => Number)
-  @IsNumber()
-  reference_id: number
+  @ApiProperty({ example: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' })
+  @IsUUID()
+  reference_uuid: string
 }
 
 export class QueryBookmarkDto {

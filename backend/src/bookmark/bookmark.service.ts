@@ -15,7 +15,6 @@ export class BookmarkService {
       orderBy: { created_at: 'desc' },
     })
 
-    // Populate reference data per type
     const populated = await Promise.all(
       bookmarks.map(async (bookmark) => {
         let reference = null
@@ -38,15 +37,12 @@ export class BookmarkService {
       })
     )
 
-    return {
-      message: 'Data bookmark',
-      data: populated,
-    }
+    return { message: 'Data bookmark', data: populated }
   }
 
   async create(userId: bigint, dto: CreateBookmarkDto) {
-    // Validasi reference exists
-    await this.validateReference(dto.type, dto.reference_id)
+    // Cari reference by uuid → ambil id-nya
+    const reference = await this.validateReference(dto.type, dto.reference_uuid)
 
     // Cek duplikat
     const existing = await this.prisma.bookmark.findUnique({
@@ -54,7 +50,7 @@ export class BookmarkService {
         user_id_type_reference_id: {
           user_id:      userId,
           type:         dto.type,
-          reference_id: dto.reference_id,
+          reference_id: reference.id,
         },
       },
     })
@@ -64,11 +60,11 @@ export class BookmarkService {
       data: {
         user_id:      userId,
         type:         dto.type,
-        reference_id: dto.reference_id,
+        reference_id: reference.id,  // simpan id bukan uuid
       },
     })
 
-    return { message: 'Bookmark berhasil ditambahkan', data }
+    return { message: 'Bookmark berhasil ditambahkan', data: { ...data, reference } }
   }
 
   async remove(userId: bigint, uuid: string) {
@@ -87,23 +83,25 @@ export class BookmarkService {
     return { message: 'Bookmark berhasil dihapus', data: null }
   }
 
-  private async validateReference(type: string, referenceId: number) {
-    let exists = null
+  private async validateReference(type: string, referenceUuid: string) {
+    let reference = null
 
     if (type === 'food_drink') {
-      exists = await this.prisma.foodDrink.findFirst({
-        where: { id: referenceId, deleted_at: null },
+      reference = await this.prisma.foodDrink.findFirst({
+        where: { food_drink_uuid: referenceUuid, deleted_at: null },
       })
     } else if (type === 'eat_out') {
-      exists = await this.prisma.eatOut.findFirst({
-        where: { id: referenceId, deleted_at: null },
+      reference = await this.prisma.eatOut.findFirst({
+        where: { eat_out_uuid: referenceUuid, deleted_at: null },
       })
     } else if (type === 'recipe') {
-      exists = await this.prisma.masterCookSelfRecipe.findFirst({
-        where: { id: referenceId, deleted_at: null },
+      reference = await this.prisma.masterCookSelfRecipe.findFirst({
+        where: { recipe_uuid: referenceUuid, deleted_at: null },
       })
     }
 
-    if (!exists) throw new NotFoundException(`Data ${type} tidak ditemukan`)
+    if (!reference) throw new NotFoundException(`Data ${type} tidak ditemukan`)
+
+    return reference
   }
 }
