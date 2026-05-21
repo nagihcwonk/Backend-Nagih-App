@@ -27,6 +27,7 @@ import { AiChatModule } from './ai-chat/ai-chat.module';
 import { PexelsModule } from './pexels/pexels.module';
 import { FoodDrinkModule } from './food-drink/food-drink.module';
 import { BookmarkModule } from './bookmark/bookmark.module';
+import { HistoryModule } from './history/history.module';
 
 @Module({
   imports: [
@@ -55,7 +56,8 @@ import { BookmarkModule } from './bookmark/bookmark.module';
     AiChatModule,
     PexelsModule,
     FoodDrinkModule,
-    BookmarkModule
+    BookmarkModule,
+    HistoryModule
   ],
   controllers: [AppController],
   providers: [AppService],

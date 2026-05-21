@@ -1,22 +1,22 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { IsString, IsBoolean, IsOptional } from 'class-validator'
+import { IsBoolean, IsString, IsOptional, IsUUID } from 'class-validator'
 
 export class ToggleLikeDto {
-  @ApiProperty({ example: 'abc123-uuid-here', description: 'UUID eat out' })
-  @IsString()
+  @ApiProperty({ example: '4daa0d2d-ac55-4940-978d-49897270b9ba' })
+  @IsUUID()
   eat_out_uuid: string
 
-  @ApiProperty({ example: true, description: 'true = like, false = unlike' })
+  @ApiProperty({ example: true })
   @IsBoolean()
   is_liked: boolean
 
-  @ApiPropertyOptional({
-    example: 'eat_out',
-    description: 'Mode interaksi',
-    enum: ['eat_out', 'taste_profile'],
-    default: 'eat_out',
-  })
+  @ApiPropertyOptional({ example: 'eat_out', enum: ['eat_out', 'taste_profile'] })
   @IsOptional()
   @IsString()
-  mode?: string = 'eat_out'
+  mode?: string
+
+  @ApiPropertyOptional({ description: 'UUID eat_out_restaurant yang dipilih user' })
+  @IsOptional()
+  @IsUUID()
+  eat_out_restaurant_uuid?: string
 }

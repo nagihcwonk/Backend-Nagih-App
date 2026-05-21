@@ -262,6 +262,7 @@ model EatOutRestaurant {
   deletedBy User? @relation("EatOutRestaurantDeletedBy", fields: [deleted_by], references: [id])
 
   bookmarks Bookmark[] @relation("BookmarkEatOutRestaurant")
+  likes EatOutLike[] @relation("EatOutLikeRestaurant")
 
   @@unique([eat_out_id, restaurant_id])
   @@map("eat_out_restaurants")
@@ -272,6 +273,7 @@ model EatOutLike {
   like_uuid   String   @unique @default(uuid())
   user_id     BigInt
   eat_out_id  BigInt
+  eat_out_restaurant_id BigInt?
   is_liked    Boolean  @default(true)
   mode        String   @default("eat_out")
   created_at  DateTime @default(now())
@@ -279,6 +281,7 @@ model EatOutLike {
 
   user   User   @relation("EatOutLikes", fields: [user_id], references: [id], onDelete: Cascade)
   eatOut EatOut @relation("EatOutLikes", fields: [eat_out_id], references: [id], onDelete: Cascade)
+  eatOutRestaurant EatOutRestaurant? @relation("EatOutLikeRestaurant", fields: [eat_out_restaurant_id], references: [id])
 
   @@unique([user_id, eat_out_id, mode])
   @@map("eat_out_likes")

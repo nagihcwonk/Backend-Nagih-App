@@ -16,10 +16,11 @@ export class ResponseInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       map((data) => ({
-        status: statusCode,
-        message: data?.message ?? 'Success',
-        data: data?.data ?? data ?? null,
-        meta: data?.meta ?? null,
+        status:   statusCode,
+        message:  data?.message  ?? 'Success',
+        data:     data?.data     ?? data ?? null,
+        meta:     data?.meta     ?? null,
+        summary:  data?.summary  ?? null, // 👈 tambah ini
       })),
     );
   }

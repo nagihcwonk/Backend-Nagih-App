@@ -2072,6 +2072,7 @@ export const EatOutLikeScalarFieldEnum = {
   like_uuid: 'like_uuid',
   user_id: 'user_id',
   eat_out_id: 'eat_out_id',
+  eat_out_restaurant_id: 'eat_out_restaurant_id',
   is_liked: 'is_liked',
   mode: 'mode',
   created_at: 'created_at',

@@ -9,42 +9,46 @@ export class BookmarkService {
   async findAll(userId: bigint, query: QueryBookmarkDto) {
     const where: any = { user_id: userId }
     if (query.type) where.type = query.type
-
-    const bookmarks = await this.prisma.bookmark.findMany({
-      where,
-      include: {
-        eatOutRestaurant: {
-          include: {
-            eatOut: {
-              select: {
-                eat_out_uuid:   true,
-                title:          true,
-                title_friendly: true,
-                price:          true,
-                rating:         true,
-                category:       true,
-                type_mood:      true,
-                image_url:      true,
-              }
-            },
-            restaurant: {
-              select: {
-                restaurant_uuid: true,
-                name:            true,
-                address:         true,
-                lat:             true,
-                long:            true,
-                google_maps_url: true,
-                rating:          true,
-                image_url:       true,
-              }
-            },
-          }
+  
+    const [bookmarks, totalEatOutRestaurant, totalRecipe] = await Promise.all([
+      this.prisma.bookmark.findMany({
+        where,
+        include: {
+          eatOutRestaurant: {
+            include: {
+              eatOut: {
+                select: {
+                  eat_out_uuid:   true,
+                  title:          true,
+                  title_friendly: true,
+                  price:          true,
+                  rating:         true,
+                  category:       true,
+                  type_mood:      true,
+                  image_url:      true,
+                }
+              },
+              restaurant: {
+                select: {
+                  restaurant_uuid: true,
+                  name:            true,
+                  address:         true,
+                  lat:             true,
+                  long:            true,
+                  google_maps_url: true,
+                  rating:          true,
+                  image_url:       true,
+                }
+              },
+            }
+          },
         },
-      },
-      orderBy: { created_at: 'desc' },
-    })
-
+        orderBy: { created_at: 'desc' },
+      }),
+      this.prisma.bookmark.count({ where: { user_id: userId, type: 'eat_out_restaurant' } }),
+      this.prisma.bookmark.count({ where: { user_id: userId, type: 'recipe' } }),
+    ])
+  
     // Populate reference untuk recipe & food_drink
     const populated = await Promise.all(
       bookmarks.map(async (bookmark) => {
@@ -54,19 +58,26 @@ export class BookmarkService {
           })
           return { ...bookmark, reference }
         }
-
+  
         if (bookmark.type === 'recipe' && bookmark.reference_id) {
           const reference = await this.prisma.masterCookSelfRecipe.findFirst({
             where: { id: bookmark.reference_id, deleted_at: null },
           })
           return { ...bookmark, reference }
         }
-
+  
         return bookmark
       })
     )
-
-    return { message: 'Data bookmark', data: populated }
+  
+    return {
+      message: 'Data bookmark',
+      data: populated,
+      summary: {
+        total_eat_out_restaurant: totalEatOutRestaurant,
+        total_recipe:             totalRecipe,
+      }
+    }
   }
 
   async create(userId: bigint, dto: CreateBookmarkDto) {
