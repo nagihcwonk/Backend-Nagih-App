@@ -2281,6 +2281,7 @@ export const BookmarkScalarFieldEnum = {
   type: 'type',
   eat_out_restaurant_id: 'eat_out_restaurant_id',
   reference_id: 'reference_id',
+  recipe_source: 'recipe_source',
   created_at: 'created_at'
 } as const
 
@@ -2523,7 +2524,8 @@ export type FoodDrinkOrderByRelevanceFieldEnum = (typeof FoodDrinkOrderByRelevan
 
 export const BookmarkOrderByRelevanceFieldEnum = {
   bookmark_uuid: 'bookmark_uuid',
-  type: 'type'
+  type: 'type',
+  recipe_source: 'recipe_source'
 } as const
 
 export type BookmarkOrderByRelevanceFieldEnum = (typeof BookmarkOrderByRelevanceFieldEnum)[keyof typeof BookmarkOrderByRelevanceFieldEnum]

@@ -47,6 +47,7 @@ export type BookmarkMinAggregateOutputType = {
   type: string | null
   eat_out_restaurant_id: bigint | null
   reference_id: bigint | null
+  recipe_source: string | null
   created_at: Date | null
 }
 
@@ -57,6 +58,7 @@ export type BookmarkMaxAggregateOutputType = {
   type: string | null
   eat_out_restaurant_id: bigint | null
   reference_id: bigint | null
+  recipe_source: string | null
   created_at: Date | null
 }
 
@@ -67,6 +69,7 @@ export type BookmarkCountAggregateOutputType = {
   type: number
   eat_out_restaurant_id: number
   reference_id: number
+  recipe_source: number
   created_at: number
   _all: number
 }
@@ -93,6 +96,7 @@ export type BookmarkMinAggregateInputType = {
   type?: true
   eat_out_restaurant_id?: true
   reference_id?: true
+  recipe_source?: true
   created_at?: true
 }
 
@@ -103,6 +107,7 @@ export type BookmarkMaxAggregateInputType = {
   type?: true
   eat_out_restaurant_id?: true
   reference_id?: true
+  recipe_source?: true
   created_at?: true
 }
 
@@ -113,6 +118,7 @@ export type BookmarkCountAggregateInputType = {
   type?: true
   eat_out_restaurant_id?: true
   reference_id?: true
+  recipe_source?: true
   created_at?: true
   _all?: true
 }
@@ -210,6 +216,7 @@ export type BookmarkGroupByOutputType = {
   type: string
   eat_out_restaurant_id: bigint | null
   reference_id: bigint | null
+  recipe_source: string | null
   created_at: Date
   _count: BookmarkCountAggregateOutputType | null
   _avg: BookmarkAvgAggregateOutputType | null
@@ -243,6 +250,7 @@ export type BookmarkWhereInput = {
   type?: Prisma.StringFilter<"Bookmark"> | string
   eat_out_restaurant_id?: Prisma.BigIntNullableFilter<"Bookmark"> | bigint | number | null
   reference_id?: Prisma.BigIntNullableFilter<"Bookmark"> | bigint | number | null
+  recipe_source?: Prisma.StringNullableFilter<"Bookmark"> | string | null
   created_at?: Prisma.DateTimeFilter<"Bookmark"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   eatOutRestaurant?: Prisma.XOR<Prisma.EatOutRestaurantNullableScalarRelationFilter, Prisma.EatOutRestaurantWhereInput> | null
@@ -255,6 +263,7 @@ export type BookmarkOrderByWithRelationInput = {
   type?: Prisma.SortOrder
   eat_out_restaurant_id?: Prisma.SortOrderInput | Prisma.SortOrder
   reference_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  recipe_source?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   eatOutRestaurant?: Prisma.EatOutRestaurantOrderByWithRelationInput
@@ -273,6 +282,7 @@ export type BookmarkWhereUniqueInput = Prisma.AtLeast<{
   type?: Prisma.StringFilter<"Bookmark"> | string
   eat_out_restaurant_id?: Prisma.BigIntNullableFilter<"Bookmark"> | bigint | number | null
   reference_id?: Prisma.BigIntNullableFilter<"Bookmark"> | bigint | number | null
+  recipe_source?: Prisma.StringNullableFilter<"Bookmark"> | string | null
   created_at?: Prisma.DateTimeFilter<"Bookmark"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   eatOutRestaurant?: Prisma.XOR<Prisma.EatOutRestaurantNullableScalarRelationFilter, Prisma.EatOutRestaurantWhereInput> | null
@@ -285,6 +295,7 @@ export type BookmarkOrderByWithAggregationInput = {
   type?: Prisma.SortOrder
   eat_out_restaurant_id?: Prisma.SortOrderInput | Prisma.SortOrder
   reference_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  recipe_source?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.BookmarkCountOrderByAggregateInput
   _avg?: Prisma.BookmarkAvgOrderByAggregateInput
@@ -303,6 +314,7 @@ export type BookmarkScalarWhereWithAggregatesInput = {
   type?: Prisma.StringWithAggregatesFilter<"Bookmark"> | string
   eat_out_restaurant_id?: Prisma.BigIntNullableWithAggregatesFilter<"Bookmark"> | bigint | number | null
   reference_id?: Prisma.BigIntNullableWithAggregatesFilter<"Bookmark"> | bigint | number | null
+  recipe_source?: Prisma.StringNullableWithAggregatesFilter<"Bookmark"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Bookmark"> | Date | string
 }
 
@@ -311,6 +323,7 @@ export type BookmarkCreateInput = {
   bookmark_uuid?: string
   type: string
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookmarksInput
   eatOutRestaurant?: Prisma.EatOutRestaurantCreateNestedOneWithoutBookmarksInput
@@ -323,6 +336,7 @@ export type BookmarkUncheckedCreateInput = {
   type: string
   eat_out_restaurant_id?: bigint | number | null
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
 }
 
@@ -331,6 +345,7 @@ export type BookmarkUpdateInput = {
   bookmark_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookmarksNestedInput
   eatOutRestaurant?: Prisma.EatOutRestaurantUpdateOneWithoutBookmarksNestedInput
@@ -343,6 +358,7 @@ export type BookmarkUncheckedUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_restaurant_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -353,6 +369,7 @@ export type BookmarkCreateManyInput = {
   type: string
   eat_out_restaurant_id?: bigint | number | null
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
 }
 
@@ -361,6 +378,7 @@ export type BookmarkUpdateManyMutationInput = {
   bookmark_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -371,6 +389,7 @@ export type BookmarkUncheckedUpdateManyInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_restaurant_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -409,6 +428,7 @@ export type BookmarkCountOrderByAggregateInput = {
   type?: Prisma.SortOrder
   eat_out_restaurant_id?: Prisma.SortOrder
   reference_id?: Prisma.SortOrder
+  recipe_source?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -426,6 +446,7 @@ export type BookmarkMaxOrderByAggregateInput = {
   type?: Prisma.SortOrder
   eat_out_restaurant_id?: Prisma.SortOrder
   reference_id?: Prisma.SortOrder
+  recipe_source?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -436,6 +457,7 @@ export type BookmarkMinOrderByAggregateInput = {
   type?: Prisma.SortOrder
   eat_out_restaurant_id?: Prisma.SortOrder
   reference_id?: Prisma.SortOrder
+  recipe_source?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -535,6 +557,7 @@ export type BookmarkCreateWithoutUserInput = {
   bookmark_uuid?: string
   type: string
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
   eatOutRestaurant?: Prisma.EatOutRestaurantCreateNestedOneWithoutBookmarksInput
 }
@@ -545,6 +568,7 @@ export type BookmarkUncheckedCreateWithoutUserInput = {
   type: string
   eat_out_restaurant_id?: bigint | number | null
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
 }
 
@@ -584,6 +608,7 @@ export type BookmarkScalarWhereInput = {
   type?: Prisma.StringFilter<"Bookmark"> | string
   eat_out_restaurant_id?: Prisma.BigIntNullableFilter<"Bookmark"> | bigint | number | null
   reference_id?: Prisma.BigIntNullableFilter<"Bookmark"> | bigint | number | null
+  recipe_source?: Prisma.StringNullableFilter<"Bookmark"> | string | null
   created_at?: Prisma.DateTimeFilter<"Bookmark"> | Date | string
 }
 
@@ -592,6 +617,7 @@ export type BookmarkCreateWithoutEatOutRestaurantInput = {
   bookmark_uuid?: string
   type: string
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookmarksInput
 }
@@ -602,6 +628,7 @@ export type BookmarkUncheckedCreateWithoutEatOutRestaurantInput = {
   user_id: bigint | number
   type: string
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
 }
 
@@ -637,6 +664,7 @@ export type BookmarkCreateManyUserInput = {
   type: string
   eat_out_restaurant_id?: bigint | number | null
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
 }
 
@@ -645,6 +673,7 @@ export type BookmarkUpdateWithoutUserInput = {
   bookmark_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eatOutRestaurant?: Prisma.EatOutRestaurantUpdateOneWithoutBookmarksNestedInput
 }
@@ -655,6 +684,7 @@ export type BookmarkUncheckedUpdateWithoutUserInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_restaurant_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -664,6 +694,7 @@ export type BookmarkUncheckedUpdateManyWithoutUserInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   eat_out_restaurant_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -673,6 +704,7 @@ export type BookmarkCreateManyEatOutRestaurantInput = {
   user_id: bigint | number
   type: string
   reference_id?: bigint | number | null
+  recipe_source?: string | null
   created_at?: Date | string
 }
 
@@ -681,6 +713,7 @@ export type BookmarkUpdateWithoutEatOutRestaurantInput = {
   bookmark_uuid?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookmarksNestedInput
 }
@@ -691,6 +724,7 @@ export type BookmarkUncheckedUpdateWithoutEatOutRestaurantInput = {
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   type?: Prisma.StringFieldUpdateOperationsInput | string
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -700,6 +734,7 @@ export type BookmarkUncheckedUpdateManyWithoutEatOutRestaurantInput = {
   user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   type?: Prisma.StringFieldUpdateOperationsInput | string
   reference_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  recipe_source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -712,6 +747,7 @@ export type BookmarkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   type?: boolean
   eat_out_restaurant_id?: boolean
   reference_id?: boolean
+  recipe_source?: boolean
   created_at?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   eatOutRestaurant?: boolean | Prisma.Bookmark$eatOutRestaurantArgs<ExtArgs>
@@ -726,10 +762,11 @@ export type BookmarkSelectScalar = {
   type?: boolean
   eat_out_restaurant_id?: boolean
   reference_id?: boolean
+  recipe_source?: boolean
   created_at?: boolean
 }
 
-export type BookmarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookmark_uuid" | "user_id" | "type" | "eat_out_restaurant_id" | "reference_id" | "created_at", ExtArgs["result"]["bookmark"]>
+export type BookmarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookmark_uuid" | "user_id" | "type" | "eat_out_restaurant_id" | "reference_id" | "recipe_source" | "created_at", ExtArgs["result"]["bookmark"]>
 export type BookmarkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   eatOutRestaurant?: boolean | Prisma.Bookmark$eatOutRestaurantArgs<ExtArgs>
@@ -748,6 +785,7 @@ export type $BookmarkPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     type: string
     eat_out_restaurant_id: bigint | null
     reference_id: bigint | null
+    recipe_source: string | null
     created_at: Date
   }, ExtArgs["result"]["bookmark"]>
   composites: {}
@@ -1126,6 +1164,7 @@ export interface BookmarkFieldRefs {
   readonly type: Prisma.FieldRef<"Bookmark", 'String'>
   readonly eat_out_restaurant_id: Prisma.FieldRef<"Bookmark", 'BigInt'>
   readonly reference_id: Prisma.FieldRef<"Bookmark", 'BigInt'>
+  readonly recipe_source: Prisma.FieldRef<"Bookmark", 'String'>
   readonly created_at: Prisma.FieldRef<"Bookmark", 'DateTime'>
 }
     
