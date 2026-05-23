@@ -523,6 +523,7 @@ model Bookmark {
   type                    String   // 'eat_out_restaurant' | 'recipe' | 'food_drink'
   eat_out_restaurant_id   BigInt?  // untuk tipe eat_out_restaurant
   reference_id            BigInt?  // untuk recipe / food_drink
+  recipe_source           String?
 
   created_at              DateTime @default(now())
 

@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from 'uuid'
 export class CookSelfService {
   private readonly logger = new Logger(CookSelfService.name)
   private readonly n8nUrl = 'https://n8n.nagih.tech/webhook/image-generator-masak'
+  private readonly MAX_RETRY = 20 // batas maksimal hit ke n8n agar tidak infinite loop
 
   constructor(private prisma: PrismaService) {}
 
@@ -15,7 +16,6 @@ export class CookSelfService {
 
   async requestRecipe(userId: number, dto: RequestRecipeDto) {
     const isFirstTime = !dto.message?.trim()
-    // const sessionId   = dto.session_id ?? `user-${userId}-${uuidv4()}`
     const sessionId   = '12343231'
 
     return isFirstTime
@@ -30,75 +30,61 @@ export class CookSelfService {
       where: { user_id: userId },
     })
 
-    // Kalau master sudah banyak → pakai yang ada, filter by match score
-    const existingMasters = await this.prisma.masterCookSelfRecipe.findMany({
-      where:   { deleted_at: null },
-      take:    20,
-      orderBy: { created_at: 'desc' },
-    })
+    const TARGET      = 5
+    const savedMasters: any[] = []
+    let   attempt     = 0
 
-    if (existingMasters.length >= 5 && tastePalette) {
-      const scored = existingMasters
-        .map(m => ({
-          master:          m,
-          cook_percentage: this.calcMatchScore({ flavour: m.flavour }, tastePalette),
-        }))
-        .sort((a, b) => b.cook_percentage - a.cook_percentage)
-        .slice(0, 5)
+    this.logger.log(`Generating ${TARGET} new master recipes for user ${userId}`)
 
-      this.logger.log(`Using ${scored.length} existing masters for user ${userId}`)
+    // Terus hit n8n sampai terkumpul 5 resep baru, maksimal MAX_RETRY kali
+    while (savedMasters.length < TARGET && attempt < this.MAX_RETRY) {
+      attempt++
+      this.logger.log(`n8n attempt ${attempt}, collected ${savedMasters.length}/${TARGET}`)
 
-      return {
-        message:    'Resep dari koleksi general',
-        type:       'master',
-        session_id: sessionId,
-        data: scored.map(s => ({
-          recipe_uuid:     s.master.recipe_uuid,
-          cook_percentage: s.cook_percentage,
-          type:            'master',
-          recipe:          s.master,
-        })),
-      }
-    }
+      const needed     = TARGET - savedMasters.length
+      const variations = await this.buildVariationMessages(userId, needed)
 
-    // Generate baru dari n8n dengan 5 variasi
-    const variations = await this.buildVariationMessages(userId)
-    this.logger.log(`Generating new master recipes for user ${userId}`)
-
-    let allRecipes: any[] = []
-    try {
-      const responses = await Promise.all(
-        variations.map((msg, i) =>
-          axios.post(this.n8nUrl, { message: msg, sessionId: `${sessionId}-${i}` }, { timeout: 60000 })
+      let batchRecipes: any[] = []
+      try {
+        const responses = await Promise.all(
+          variations.map((msg, i) =>
+            axios.post(
+              this.n8nUrl,
+              { message: msg, sessionId: `${sessionId}-${attempt}-${i}` },
+              { timeout: 60000 },
+            )
+          )
         )
-      )
 
-      responses.forEach(r => {
-        const data = r.data
-        const recs = Array.isArray(data) ? data : [data]
-        allRecipes.push(...recs)
-      })
-    } catch (error) {
-      this.logger.error(`n8n request failed:`, error)
-      throw new ServiceUnavailableException('Layanan resep sedang tidak tersedia, coba lagi nanti')
-    }
+        responses.forEach(r => {
+          const data = r.data
+          const recs = Array.isArray(data) ? data : [data]
+          batchRecipes.push(...recs)
+        })
+      } catch (error) {
+        this.logger.warn(`n8n attempt ${attempt} failed, retrying... Error: ${error}`)
+        continue // lanjut retry, jangan throw dulu
+      }
 
-    // Simpan ke MasterCookSelfRecipe — skip duplicate by title
-    const savedMasters = await Promise.all(
-      allRecipes.map(async recipe => {
+      // Simpan ke master — skip duplicate by title
+      for (const recipe of batchRecipes) {
+        if (savedMasters.length >= TARGET) break
+
         const existing = await this.prisma.masterCookSelfRecipe.findFirst({
           where: { title: recipe.title, deleted_at: null },
         })
-        if (existing) return existing
+        if (existing) {
+          this.logger.log(`Skipping duplicate: "${recipe.title}"`)
+          continue
+        }
 
-        return this.prisma.masterCookSelfRecipe.create({
+        const saved = await this.prisma.masterCookSelfRecipe.create({
           data: {
             title:       recipe.title       ?? 'Resep',
             category:    recipe.category    ?? {},
             description: recipe.description ?? '',
             image_url:   recipe.image?.thumbnail ?? null,
             meta:        recipe.meta        ?? {},
-            // Bersihkan field checked/status — disimpan per user di UserCookSelfProgress
             ingredients: this.stripIngredients(recipe.ingredients ?? []),
             steps:       this.stripSteps(recipe.steps ?? []),
             flavour:     recipe.flavour     ?? {},
@@ -106,8 +92,19 @@ export class CookSelfService {
             source:      'system_generated',
           },
         })
-      })
-    )
+
+        savedMasters.push(saved)
+        this.logger.log(`Saved master #${savedMasters.length}: "${saved.title}"`)
+      }
+    }
+
+    if (savedMasters.length === 0) {
+      throw new ServiceUnavailableException('Layanan resep sedang tidak tersedia, coba lagi nanti')
+    }
+
+    if (savedMasters.length < TARGET) {
+      this.logger.warn(`Only got ${savedMasters.length}/${TARGET} after ${attempt} attempts`)
+    }
 
     return {
       message:    'Resep general berhasil dibuat',
@@ -145,7 +142,6 @@ export class CookSelfService {
       where: { user_id: userId },
     })
 
-    // Simpan setiap resep sebagai record terpisah di CookSelfRecipe
     const saved = await Promise.all(
       recipes.map(recipe => {
         const enriched = tastePalette
@@ -178,13 +174,11 @@ export class CookSelfService {
   // ==================== GET DETAIL (AUTO DETECT) ====================
 
   async getDetail(userId: number, recipeUuid: string) {
-    // Cek master dulu
     const master = await this.prisma.masterCookSelfRecipe.findUnique({
       where: { recipe_uuid: recipeUuid },
     })
 
     if (master) {
-      // Ambil progress user
       const progress = await this.prisma.userCookSelfProgress.findUnique({
         where: { user_id_master_recipe_id: { user_id: userId, master_recipe_id: master.id } },
       })
@@ -210,7 +204,6 @@ export class CookSelfService {
       }
     }
 
-    // Cek user recipe
     const userRecipe = await this.prisma.cookSelfRecipe.findFirst({
       where: { recipe_uuid: recipeUuid, user_id: userId },
     })
@@ -261,7 +254,7 @@ export class CookSelfService {
   }
 
   private async updateUserIngredient(userRecipe: any, ingredientId: string, checked: boolean) {
-    const recipes   = userRecipe.recipes as any[]
+    const recipes    = userRecipe.recipes as any[]
     const ingredient = recipes[0]?.ingredients?.find((i: any) => i.id === ingredientId)
     if (ingredient) ingredient.checked = checked
 
@@ -304,8 +297,8 @@ export class CookSelfService {
       ? [...new Set([...doneSteps, stepNumber])]
       : doneSteps.filter(n => n !== stepNumber)
 
-    const totalSteps    = (master.steps as any[]).length
-    const newStatus     = doneSteps.length === totalSteps ? 'completed' : 'in_progress'
+    const totalSteps = (master.steps as any[]).length
+    const newStatus  = doneSteps.length === totalSteps ? 'completed' : 'in_progress'
 
     await this.prisma.userCookSelfProgress.update({
       where: { id: progress.id },
@@ -329,6 +322,92 @@ export class CookSelfService {
     })
 
     return { message: 'Status step diupdate', data: { step_number: stepNumber, status } }
+  }
+
+   // ==================== LIST CAMPUR (MASTER + USER) ====================
+ 
+   async getList(userId: number, query: QueryCookSelfDto) {
+    const { page = 1, limit = 10 } = query
+    const skip = (page - 1) * limit
+ 
+    const tastePalette = await this.prisma.tastePalette.findUnique({
+      where: { user_id: userId },
+    })
+ 
+    // Ambil total masing-masing
+    const [totalUser, totalMaster] = await Promise.all([
+      this.prisma.cookSelfRecipe.count({
+        where: { user_id: userId },
+      }),
+      this.prisma.masterCookSelfRecipe.count({
+        where: { deleted_at: null },
+      }),
+    ])
+ 
+    const total = totalUser + totalMaster
+ 
+    // Hitung berapa user recipe dan master yang diambil di page ini
+    // User recipe diambil duluan, master mengisi sisanya
+    const userSkip       = Math.min(skip, totalUser)
+    const userTake       = Math.max(0, Math.min(limit, totalUser - userSkip))
+    const masterSkip     = Math.max(0, skip - totalUser)
+    const masterTake     = Math.max(0, limit - userTake)
+ 
+    const [userRecipes, masterRecipes] = await Promise.all([
+      userTake > 0
+        ? this.prisma.cookSelfRecipe.findMany({
+            where:   { user_id: userId },
+            skip:    userSkip,
+            take:    userTake,
+            orderBy: { created_at: 'desc' },
+          })
+        : [],
+      masterTake > 0
+        ? this.prisma.masterCookSelfRecipe.findMany({
+            where:   { deleted_at: null },
+            skip:    masterSkip,
+            take:    masterTake,
+            orderBy: { created_at: 'desc' },
+          })
+        : [],
+    ])
+ 
+    // Format user recipes
+    const formattedUser = (userRecipes as any[]).map(r => ({
+      recipe_uuid:     r.recipe_uuid,
+      type:            'user',
+      cook_percentage: tastePalette
+        ? this.calcMatchScore((r.recipes as any[])[0], tastePalette)
+        : null,
+      recipe:          (r.recipes as any[])[0],
+      created_at:      r.created_at,
+    }))
+ 
+    // Format master recipes
+    const formattedMaster = (masterRecipes as any[]).map(m => ({
+      recipe_uuid:     m.recipe_uuid,
+      type:            'master',
+      cook_percentage: tastePalette
+        ? this.calcMatchScore({ flavour: m.flavour }, tastePalette)
+        : 80,
+      recipe:          m,
+      created_at:      m.created_at,
+    }))
+ 
+    const data = [...formattedUser, ...formattedMaster]
+ 
+    return {
+      message: 'List resep',
+      data,
+      meta: {
+        total,
+        total_user:   totalUser,
+        total_master: totalMaster,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
   }
 
   // ==================== HISTORY USER SEARCH ====================
@@ -364,7 +443,7 @@ export class CookSelfService {
     return steps.map(({ status, ...rest }) => rest)
   }
 
-  private async buildVariationMessages(userId: number): Promise<string[]> {
+  private async buildVariationMessages(userId: number, count: number = 5): Promise<string[]> {
     const tastePalette = await this.prisma.tastePalette.findUnique({ where: { user_id: userId } })
     const tasteType = tastePalette
       ? (Array.isArray(tastePalette.taste_type)
@@ -372,13 +451,21 @@ export class CookSelfService {
           : tastePalette.taste_type)
       : 'rumahan'
 
-    return [
+    const allVariations = [
       `Resep makanan utama (nasi/mie) yang ${tasteType}`,
       `Resep sup atau berkuah yang ${tasteType}`,
       `Resep tumisan sayur yang ${tasteType}`,
       `Resep lauk pauk (ayam/ikan/daging) yang ${tasteType}`,
       `Resep camilan atau jajanan rumahan yang ${tasteType}`,
+      `Resep makanan berkuah khas daerah yang ${tasteType}`,
+      `Resep gorengan atau makanan digoreng yang ${tasteType}`,
+      `Resep makanan berbahan dasar tahu/tempe yang ${tasteType}`,
+      `Resep makanan berbahan dasar seafood yang ${tasteType}`,
+      `Resep makanan berbahan dasar telur yang ${tasteType}`,
     ]
+
+    // Ambil sebanyak yang dibutuhkan, rotate jika count > allVariations.length
+    return Array.from({ length: count }, (_, i) => allVariations[i % allVariations.length])
   }
 
   private calcMatchScore(recipe: any, tastePalette: any): number {

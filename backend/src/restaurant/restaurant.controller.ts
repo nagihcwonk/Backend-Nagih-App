@@ -5,7 +5,7 @@ import {
   Query
 } from '@nestjs/common'
 import { FileInterceptor } from '@nestjs/platform-express'
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger'
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { diskStorage } from 'multer'
 import { extname } from 'path'
 import { mkdirSync } from 'fs'
@@ -34,21 +34,24 @@ export class RestaurantController {
   constructor(private readonly restaurantService: RestaurantService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get semua restoran' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get semua restoran' })
   findAll(@Query() query: QueryRestaurantDto) {
     return this.restaurantService.findAll(query)
   }
 
   @Get(':uuid')
-  @ApiOperation({ summary: 'Get detail restoran by UUID' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get detail restoran by UUID' })
   findOne(@Param('uuid') uuid: string) {
     return this.restaurantService.findOne(uuid)
   }
 
   @Post()
-  @ApiOperation({ summary: 'Tambah restoran baru' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('image', { storage }))
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Tambah restoran baru' })
+  // @ApiConsumes('multipart/form-data')
+  // @UseInterceptors(FileInterceptor('image', { storage }))
   create(
     @Body() dto: CreateRestaurantDto,
     @UploadedFile() file?: Express.Multer.File,
@@ -58,9 +61,10 @@ export class RestaurantController {
   }
 
   @Put(':uuid')
-  @ApiOperation({ summary: 'Update restoran' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('image', { storage }))
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Update restoran' })
+  // @ApiConsumes('multipart/form-data')
+  // @UseInterceptors(FileInterceptor('image', { storage }))
   update(
     @Param('uuid') uuid: string,
     @Body() dto: UpdateRestaurantDto,
@@ -71,7 +75,8 @@ export class RestaurantController {
   }
 
   @Delete(':uuid')
-  @ApiOperation({ summary: 'Hapus restoran (soft delete)' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Hapus restoran (soft delete)' })
   remove(@Param('uuid') uuid: string) {
     return this.restaurantService.remove(uuid)
   }

@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Body, Query, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { CookSelfHistoryService } from './cook-self-history.service'
@@ -13,7 +13,8 @@ export class CookSelfHistoryController {
   constructor(private readonly service: CookSelfHistoryService) {}
 
   @Post('record')
-  @ApiOperation({ summary: 'Catat interaksi cook self — auto detect master atau user' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Catat interaksi cook self — auto detect master atau user' })
   record(
     @CurrentUser('id') userId: number,
     @Body() dto: RecordCookSelfHistoryDto,
@@ -22,9 +23,10 @@ export class CookSelfHistoryController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Riwayat cook self digroup by tanggal' })
-  @ApiQuery({ name: 'period', required: false, enum: ['today', 'week', 'month'] })
-  @ApiQuery({ name: 'action', required: false, enum: ['view', 'like', 'unlike', 'cook_done'] })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Riwayat cook self digroup by tanggal' })
+  // @ApiQuery({ name: 'period', required: false, enum: ['today', 'week', 'month'] })
+  // @ApiQuery({ name: 'action', required: false, enum: ['view', 'like', 'unlike', 'cook_done'] })
   findAll(
     @CurrentUser('id') userId: number,
     @Query() query: QueryCookSelfHistoryDto,
@@ -33,7 +35,8 @@ export class CookSelfHistoryController {
   }
 
   @Get('stats')
-  @ApiOperation({ summary: 'Statistik cook self' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Statistik cook self' })
   getStats(@CurrentUser('id') userId: number) {
     return this.service.getStats(userId)
   }

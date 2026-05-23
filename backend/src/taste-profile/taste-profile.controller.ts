@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Query, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { IsOptional } from 'class-validator'
 import { Type } from 'class-transformer'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
@@ -14,7 +14,8 @@ export class TasteProfileController {
   constructor(private readonly service: TasteProfileService) {}
 
   @Get('my-profile')
-  @ApiOperation({ summary: 'Get taste palette user yang sedang login' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get taste palette user yang sedang login' })
   getMyProfile(@CurrentUser('id') userId: number) {
     return this.service.getMyProfile(userId)
   }

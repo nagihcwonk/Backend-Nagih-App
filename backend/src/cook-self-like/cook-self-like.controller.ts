@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Param, Body, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam } from '@nestjs/swagger'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { CookSelfLikeService } from './cook-self-like.service'
@@ -22,8 +22,9 @@ export class CookSelfLikeController {
   }
 
   @Get('status/:uuid')
-  @ApiOperation({ summary: 'Cek status like resep' })
-  @ApiParam({ name: 'uuid' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Cek status like resep' })
+  // @ApiParam({ name: 'uuid' })
   getStatus(
     @CurrentUser('id') userId: number,
     @Param('uuid') uuid: string,
@@ -32,7 +33,8 @@ export class CookSelfLikeController {
   }
 
   @Get('my-likes')
-  @ApiOperation({ summary: 'Semua resep yang disukai (master + user)' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Semua resep yang disukai (master + user)' })
   getLikedList(@CurrentUser('id') userId: number) {
     return this.service.getLikedList(userId)
   }

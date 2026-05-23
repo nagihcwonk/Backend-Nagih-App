@@ -4,7 +4,7 @@ import {
   UseInterceptors, UploadedFile,
 } from '@nestjs/common'
 import { FileInterceptor } from '@nestjs/platform-express'
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiQuery } from '@nestjs/swagger'
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiQuery, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { diskStorage } from 'multer'
 import { extname } from 'path'
 import { mkdirSync } from 'fs'
@@ -36,9 +36,10 @@ export class EatOutController {
   // ==================== ADMIN ====================
 
   @Get()
-  @ApiOperation({ summary: 'Get semua eat out dengan filter & pagination' })
-  @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
-  @ApiQuery({ name: 'long', required: false, example: 106.8451 })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get semua eat out dengan filter & pagination' })
+  // @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
+  // @ApiQuery({ name: 'long', required: false, example: 106.8451 })
   findAll(
     @Query() query: QueryEatOutDto,
     @Query('lat')  lat?:  string,
@@ -50,6 +51,7 @@ export class EatOutController {
   }
 
   @Get(':uuid')
+  // @ApiExcludeEndpoint()
   @ApiOperation({ summary: 'Get detail eat out by UUID' })
   @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
   @ApiQuery({ name: 'long', required: false, example: 106.8451 })
@@ -64,9 +66,10 @@ export class EatOutController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Tambah eat out baru' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('image', { storage }))
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Tambah eat out baru' })
+  // @ApiConsumes('multipart/form-data')
+  // @UseInterceptors(FileInterceptor('image', { storage }))
   create(
     @Body() dto: CreateEatOutDto,
     @UploadedFile() file?: Express.Multer.File,
@@ -76,9 +79,10 @@ export class EatOutController {
   }
 
   @Put(':uuid')
-  @ApiOperation({ summary: 'Update eat out' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('image', { storage }))
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Update eat out' })
+  // @ApiConsumes('multipart/form-data')
+  // @UseInterceptors(FileInterceptor('image', { storage }))
   update(
     @Param('uuid') uuid: string,
     @Body() dto: UpdateEatOutDto,
@@ -89,13 +93,15 @@ export class EatOutController {
   }
 
   @Delete(':uuid')
-  @ApiOperation({ summary: 'Hapus eat out (soft delete)' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Hapus eat out (soft delete)' })
   remove(@Param('uuid') uuid: string) {
     return this.eatOutService.remove(uuid)
   }
 
   @Post(':uuid/restaurants/:restaurantUuid')
-  @ApiOperation({ summary: 'Tambah restoran ke eat out' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Tambah restoran ke eat out' })
   addRestaurant(
     @Param('uuid') uuid: string,
     @Param('restaurantUuid') restaurantUuid: string,
@@ -104,7 +110,8 @@ export class EatOutController {
   }
 
   @Delete(':uuid/restaurants/:restaurantUuid')
-  @ApiOperation({ summary: 'Hapus restoran dari eat out' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Hapus restoran dari eat out' })
   removeRestaurant(
     @Param('uuid') uuid: string,
     @Param('restaurantUuid') restaurantUuid: string,
@@ -123,6 +130,7 @@ export class EatOutController {
   }
 
   @Get('user/liked')
+  @ApiExcludeEndpoint()
   getLiked(
     @CurrentUser('id') userId: number,
     @Query() query: QueryEatOutDto,
@@ -131,6 +139,7 @@ export class EatOutController {
   }
 
   @Get('user/:uuid')
+  @ApiExcludeEndpoint()
   userFindOne(
     @CurrentUser('id') userId: number,
     @Param('uuid') uuid: string,
@@ -140,6 +149,7 @@ export class EatOutController {
   }
 
   @Post('user/:uuid/like')
+  @ApiExcludeEndpoint()
   @ApiOperation({ summary: 'Toggle like/unlike eat out' })
   toggleLike(
     @CurrentUser('id') userId: number,

@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Patch, Body, Query, Param, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam } from '@nestjs/swagger'
+import { Controller, Post, Get, Patch, Body, Query, Param, UseGuards, Request } from '@nestjs/common'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { CookSelfService } from './cook-self.service'
@@ -24,8 +24,23 @@ export class CookSelfController {
     return this.service.requestRecipe(userId, dto)
   }
 
+  @Get('list')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List resep campuran',
+    description: 'Menampilkan user recipe (milik sendiri) dulu, lalu dilanjut master recipe. Kalau belum pernah generate, hanya tampil master.',
+  })
+  @ApiQuery({ name: 'page',  required: false, type: Number, example: 1  })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  getList(@Request() req: any, @Query() query: QueryCookSelfDto) {
+    return this.service.getList(req.user.id, query)
+  }
+ 
+
   @Get('history')
-  @ApiOperation({ summary: 'Riwayat resep dari search manual user' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Riwayat resep dari search manual user' })
   getHistory(
     @CurrentUser('id') userId: number,
     @Query() query: QueryCookSelfDto,

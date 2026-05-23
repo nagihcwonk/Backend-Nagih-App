@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Param, Query, UseGuards, Body } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { EatOutLikeService } from './eat-out-like.service'
@@ -25,9 +25,10 @@ export class EatOutLikeController {
   }
 
   @Get('status/:uuid')
-  @ApiOperation({ summary: 'Cek status like eat out' })
-  @ApiParam({ name: 'uuid', description: 'UUID eat out' })
-  @ApiQuery({ name: 'mode', required: false, enum: ['eat_out', 'taste_profile'], description: 'Default: eat_out' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Cek status like eat out' })
+  // @ApiParam({ name: 'uuid', description: 'UUID eat out' })
+  // @ApiQuery({ name: 'mode', required: false, enum: ['eat_out', 'taste_profile'], description: 'Default: eat_out' })
   getStatus(
     @CurrentUser('id') userId: number,
     @Param('uuid') uuid: string,
@@ -37,13 +38,14 @@ export class EatOutLikeController {
   }
 
   @Get('my-likes')
-  @ApiOperation({ summary: 'Get semua yang disukai user' })
-  @ApiQuery({
-    name:     'mode',
-    required: false,
-    enum:     ['semua', 'eat_out', 'taste_profile'],
-    description: 'Filter by mode. Default: semua',
-  })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get semua yang disukai user' })
+  // @ApiQuery({
+  //   name:     'mode',
+  //   required: false,
+  //   enum:     ['semua', 'eat_out', 'taste_profile'],
+  //   description: 'Filter by mode. Default: semua',
+  // })
   getLikedList(
     @CurrentUser('id') userId: number,
     @Query('mode') mode?: string,
@@ -52,7 +54,8 @@ export class EatOutLikeController {
   }
 
   @Get('my-likes/summary')
-  @ApiOperation({ summary: 'Get jumlah likes per mode (eat_out & taste_profile)' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get jumlah likes per mode (eat_out & taste_profile)' })
   getMyLikesGrouped(@CurrentUser('id') userId: number) {
     return this.service.getMyLikesGrouped(userId)
   }

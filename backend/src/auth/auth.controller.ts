@@ -1,5 +1,5 @@
 import { Controller, Post, Body, UseGuards, Get, Req } from '@nestjs/common'
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody } from '@nestjs/swagger'
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { IsEmail, IsString, Length } from 'class-validator'
 import { ApiProperty } from '@nestjs/swagger'
 import { AuthService } from './auth.service'
@@ -63,7 +63,8 @@ export class AuthController {
   }
 
   @Post('refresh')
-  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Refresh access token' })
   refresh(@Req() req: any) {
     return this.authService.refresh(req.user.id, req.user.refreshToken)
   }
@@ -77,9 +78,10 @@ export class AuthController {
   }
 
   @Get('me')
-  @ApiBearerAuth('JWT-auth')
-  @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Get data user yang sedang login' })
+  @ApiExcludeEndpoint()
+  // @ApiBearerAuth('JWT-auth')
+  // @UseGuards(JwtAuthGuard)
+  // @ApiOperation({ summary: 'Get data user yang sedang login' })
   me(@Req() req: any) {
     return this.authService.me(req.user.id)
   }
