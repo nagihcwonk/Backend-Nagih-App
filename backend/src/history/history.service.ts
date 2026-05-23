@@ -111,7 +111,6 @@ export class HistoryService {
       eatOutItems = eatOutLikes.map(l => {
         const restaurant = l.eatOutRestaurant?.restaurant ?? null
 
-        // Hitung distance kalau ada koordinat user & restaurant
         const distance_km = (hasLocation && restaurant?.lat && restaurant?.long)
           ? this.calculateDistance(lat!, long!, restaurant.lat, restaurant.long)
           : null
@@ -145,13 +144,25 @@ export class HistoryService {
               title:       true,
               image_url:   true,
               category:    true,
+              description: true,
+              ingredients: true,
+              steps:       true,
+              flavour:     true,
               rating:      true,
+              meta:        true,
+              source:      true,
+              created_at:  true,
             }
           },
           userRecipe: {
             select: {
+              id:              true,
               recipe_uuid:     true,
+              user_id:         true,
+              session_id:      true,
               request_message: true,
+              recipes:         true,
+              created_at:      true,
             }
           }
         }

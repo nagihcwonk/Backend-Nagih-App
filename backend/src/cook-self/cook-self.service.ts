@@ -70,17 +70,19 @@ export class CookSelfService {
       for (const recipe of batchRecipes) {
         if (savedMasters.length >= TARGET) break
 
+        const cleanedTitle = this.cleanTitle(recipe.title ?? 'Resep')
+
         const existing = await this.prisma.masterCookSelfRecipe.findFirst({
-          where: { title: recipe.title, deleted_at: null },
+          where: { title: cleanedTitle, deleted_at: null },
         })
         if (existing) {
-          this.logger.log(`Skipping duplicate: "${recipe.title}"`)
+          this.logger.log(`Skipping duplicate: "${cleanedTitle}"`)
           continue
         }
 
         const saved = await this.prisma.masterCookSelfRecipe.create({
           data: {
-            title:       recipe.title       ?? 'Resep',
+            title:       cleanedTitle,
             category:    recipe.category    ?? {},
             description: recipe.description ?? '',
             image_url:   recipe.image?.thumbnail ?? null,
@@ -324,17 +326,16 @@ export class CookSelfService {
     return { message: 'Status step diupdate', data: { step_number: stepNumber, status } }
   }
 
-   // ==================== LIST CAMPUR (MASTER + USER) ====================
- 
-   async getList(userId: number, query: QueryCookSelfDto) {
+  // ==================== LIST CAMPUR (MASTER + USER) ====================
+
+  async getList(userId: number, query: QueryCookSelfDto) {
     const { page = 1, limit = 10 } = query
     const skip = (page - 1) * limit
- 
+
     const tastePalette = await this.prisma.tastePalette.findUnique({
       where: { user_id: userId },
     })
- 
-    // Ambil total masing-masing
+
     const [totalUser, totalMaster] = await Promise.all([
       this.prisma.cookSelfRecipe.count({
         where: { user_id: userId },
@@ -343,16 +344,13 @@ export class CookSelfService {
         where: { deleted_at: null },
       }),
     ])
- 
-    const total = totalUser + totalMaster
- 
-    // Hitung berapa user recipe dan master yang diambil di page ini
-    // User recipe diambil duluan, master mengisi sisanya
-    const userSkip       = Math.min(skip, totalUser)
-    const userTake       = Math.max(0, Math.min(limit, totalUser - userSkip))
-    const masterSkip     = Math.max(0, skip - totalUser)
-    const masterTake     = Math.max(0, limit - userTake)
- 
+
+    const total      = totalUser + totalMaster
+    const userSkip   = Math.min(skip, totalUser)
+    const userTake   = Math.max(0, Math.min(limit, totalUser - userSkip))
+    const masterSkip = Math.max(0, skip - totalUser)
+    const masterTake = Math.max(0, limit - userTake)
+
     const [userRecipes, masterRecipes] = await Promise.all([
       userTake > 0
         ? this.prisma.cookSelfRecipe.findMany({
@@ -371,8 +369,7 @@ export class CookSelfService {
           })
         : [],
     ])
- 
-    // Format user recipes
+
     const formattedUser = (userRecipes as any[]).map(r => ({
       recipe_uuid:     r.recipe_uuid,
       type:            'user',
@@ -382,8 +379,7 @@ export class CookSelfService {
       recipe:          (r.recipes as any[])[0],
       created_at:      r.created_at,
     }))
- 
-    // Format master recipes
+
     const formattedMaster = (masterRecipes as any[]).map(m => ({
       recipe_uuid:     m.recipe_uuid,
       type:            'master',
@@ -393,9 +389,9 @@ export class CookSelfService {
       recipe:          m,
       created_at:      m.created_at,
     }))
- 
+
     const data = [...formattedUser, ...formattedMaster]
- 
+
     return {
       message: 'List resep',
       data,
@@ -434,6 +430,23 @@ export class CookSelfService {
   }
 
   // ==================== HELPERS ====================
+
+  private cleanTitle(raw: string): string {
+    // Potong di tanda (, -, –, :, , ke belakang
+    let title = raw.replace(/\s*[\(\-\u2013:,].*$/, '').trim()
+
+    // Buang kata sifat/deskriptif mulai dari kata ke-3
+    const descriptive = [
+      'gurih','pedas','manis','segar','spesial','kaya','kenyal','ringan',
+      'lembut','bening','tradisional','istimewa','kampung','rempah','nikmat',
+      'lezat','creamy','crispy','original','bakar','rebus','goreng','tumis',
+    ]
+    const words = title.split(' ')
+    const cutIdx = words.findIndex((w, i) => i >= 2 && descriptive.includes(w.toLowerCase()))
+    if (cutIdx !== -1) title = words.slice(0, cutIdx).join(' ')
+
+    return title || raw
+  }
 
   private stripIngredients(ingredients: any[]) {
     return ingredients.map(({ checked, ...rest }) => rest)
