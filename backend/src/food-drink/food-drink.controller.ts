@@ -25,8 +25,6 @@ const storage = diskStorage({
 })
 
 @ApiTags('Food & Drink')
-@ApiBearerAuth('JWT-auth')
-@UseGuards(JwtAuthGuard)
 @Controller('food-drinks')
 export class FoodDrinkController {
   constructor(private readonly foodDrinkService: FoodDrinkService) {}
@@ -37,12 +35,16 @@ export class FoodDrinkController {
     return this.foodDrinkService.findAll()
   }
 
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
   @Get(':uuid')
   @ApiOperation({ summary: 'Get detail food & drink by UUID' })
   findOne(@Param('uuid') uuid: string) {
     return this.foodDrinkService.findOne(uuid)
   }
 
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
   @Post()
   @ApiOperation({ summary: 'Tambah food & drink baru' })
   @ApiConsumes('multipart/form-data')
@@ -55,6 +57,8 @@ export class FoodDrinkController {
     return this.foodDrinkService.create(dto, imageUrl)
   }
 
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
   @Put(':uuid')
   @ApiOperation({ summary: 'Update food & drink' })
   @ApiConsumes('multipart/form-data')
@@ -68,6 +72,8 @@ export class FoodDrinkController {
     return this.foodDrinkService.update(uuid, dto, imageUrl)
   }
 
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
   @Delete(':uuid')
   @ApiOperation({ summary: 'Hapus food & drink (soft delete)' })
   remove(@Param('uuid') uuid: string) {
