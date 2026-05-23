@@ -8,12 +8,4 @@ export class AnalyzeImageDto {
     description: 'Foto makanan yang ingin dianalisis (JPG, PNG, WEBP)',
   })
   image: Express.Multer.File
-
-  @ApiPropertyOptional({
-    description: 'Session ID (opsional, akan dibuat otomatis jika tidak ada)',
-    example:     'chat-1-abc123',
-  })
-  @IsOptional()
-  @IsString()
-  session_id?: string
 }

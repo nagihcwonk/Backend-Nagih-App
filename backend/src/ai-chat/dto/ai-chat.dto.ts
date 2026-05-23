@@ -1,25 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { IsString, IsOptional } from 'class-validator'
+import { IsOptional, IsString } from 'class-validator'
 
 export class SendMessageDto {
   @ApiProperty({
-    example: 'Sarankan makanan segar',
+    example:     'Sarankan makanan segar',
     description: 'Pesan dari user',
   })
   @IsString()
   message: string
 
   @ApiPropertyOptional({
-    example: 'session-abc123',
-    description: 'Session ID untuk lanjutkan chat. Kosong = buat session baru.',
-  })
-  @IsOptional()
-  @IsString()
-  session_id?: string
-
-  @ApiPropertyOptional({
-    example: 'yes',
     description: 'Konfirmasi generate: "yes" | "no" (untuk pending_action)',
+    example:     'yes',
   })
   @IsOptional()
   @IsString()
@@ -38,4 +30,13 @@ export class SendMessageDto {
   @ApiPropertyOptional({ example: 106.8456, description: 'Longitude user' })
   @IsOptional()
   long?: number
+}
+
+export class AnalyzeImageDto {
+  @ApiProperty({
+    type:        'string',
+    format:      'binary',
+    description: 'Foto makanan yang ingin dianalisis (JPG, PNG, WEBP)',
+  })
+  image: Express.Multer.File
 }

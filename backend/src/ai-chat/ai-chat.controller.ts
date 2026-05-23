@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Body, Query, Param, UseGuards, UseInterceptors, BadRequestException, UploadedFile } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiConsumes, ApiBody } from '@nestjs/swagger'
+import { Controller, Post, Get, Body, UseGuards, UseInterceptors, BadRequestException, UploadedFile } from '@nestjs/common'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiConsumes, ApiBody } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { AiChatService } from './ai-chat.service'
@@ -27,20 +27,20 @@ export class AiChatController {
     `,
   })
   sendMessage(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id')   userId:   number,
+    @CurrentUser('uuid') userUuid: string,
     @Body() dto: SendMessageDto,
   ) {
-    return this.service.sendMessage(userId, dto)
+    return this.service.sendMessage(userId, userUuid, dto)
   }
 
-  @Get('history/:sessionId')
-  @ApiOperation({ summary: 'Get riwayat chat per session' })
-  @ApiParam({ name: 'sessionId' })
+  @Get('history')
+  @ApiOperation({ summary: 'Get riwayat chat user' })
   getHistory(
-    @CurrentUser('id') userId: number,
-    @Param('sessionId') sessionId: string,
+    @CurrentUser('id')   userId:   number,
+    @CurrentUser('uuid') userUuid: string,
   ) {
-    return this.service.getHistory(userId, sessionId)
+    return this.service.getHistory(userId, userUuid)
   }
 
   @Post('analyze-image')
@@ -53,7 +53,7 @@ export class AiChatController {
   @UseInterceptors(
     FileInterceptor('image', {
       storage: memoryStorage(),
-      limits:  { fileSize: 10 * 1024 * 1024 }, // max 10MB
+      limits:  { fileSize: 10 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         const allowed = ['image/jpeg', 'image/png', 'image/webp']
         if (!allowed.includes(file.mimetype)) {
@@ -64,12 +64,12 @@ export class AiChatController {
     }),
   )
   analyzeImage(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id')   userId:   number,
+    @CurrentUser('uuid') userUuid: string,
     @UploadedFile() file: Express.Multer.File,
-    @Body() dto: AnalyzeImageDto,
   ) {
     if (!file) throw new BadRequestException('File gambar wajib diupload.')
-    return this.service.analyzeImage(userId, file, dto.session_id)
+    return this.service.analyzeImage(userId, userUuid, file)
   }
 
   @Get('sessions')

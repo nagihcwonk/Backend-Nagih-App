@@ -18,6 +18,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       where: { id: payload.sub },
     })
     if (!user) throw new UnauthorizedException('User tidak ditemukan')
-    return user
+
+    return {
+      ...user,
+      uuid: user.user_uuid, // ← tambah alias uuid
+    }
   }
 }
