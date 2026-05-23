@@ -70,7 +70,6 @@ export class UserService {
   async update(uuid: string, dto: UpdateUserDto) {
     await this.findOne(uuid)
 
-    // Cek email duplikat kalau email diupdate
     if (dto.email) {
       const existing = await this.prisma.user.findFirst({
         where: { email: dto.email, NOT: { user_uuid: uuid } }
@@ -117,53 +116,101 @@ export class UserService {
   }
 
   async getProfile(userId: number) {
-    const user = await this.prisma.user.findUnique({
-      where:  { id: userId },
-      omit:   excludeFields,
-      include: {
-        tastePalette: true,
-        onboarding:   { select: { completed: true, answers: true, created_at: true } },
-        eatOutLikes:  { where: { is_liked: true }, select: { eat_out_id: true } },
-      },
-    })
+    const [user, favoriteCategories] = await Promise.all([
+      this.prisma.user.findUnique({
+        where:  { id: userId },
+        omit:   excludeFields,
+        include: {
+          tastePalette: true,
+          onboarding:   { select: { completed: true, answers: true, created_at: true } },
+          eatOutLikes:  { where: { is_liked: true }, select: { eat_out_id: true } },
+        },
+      }),
+      this.getFavoriteCategories(userId),
+    ])
+
     if (!user) throw new NotFoundException('User tidak ditemukan')
 
     return {
       message: 'Profil user',
       data: {
         ...user,
-        total_likes: user.eatOutLikes.length,
-        eatOutLikes: undefined,
+        total_likes:          user.eatOutLikes.length,
+        eatOutLikes:          undefined,
+        favorite_categories:  favoriteCategories,
       },
     }
+  }
+
+  // ==================== FAVORITE CATEGORIES ====================
+
+  private async getFavoriteCategories(userId: number): Promise<string[]> {
+    // Ambil kategori dari eat-out yang di-like
+    const eatOutLikes = await this.prisma.eatOutLike.findMany({
+      where:   { user_id: userId, is_liked: true },
+      include: {
+        eatOut: { select: { category: true, title: true } },
+      },
+    })
+
+    // Ambil kategori dari master recipe yang di-like
+    const recipeLikes = await this.prisma.cookSelfLike.findMany({
+      where:   { user_id: userId, is_liked: true, master_recipe_id: { not: null } },
+      include: {
+        masterRecipe: { select: { category: true, title: true } },
+      },
+    })
+
+    // Hitung frekuensi kemunculan tiap kategori
+    const freq: Record<string, number> = {}
+
+    // Dari eat-out: pakai category field
+    for (const like of eatOutLikes) {
+      const cat = like.eatOut?.category
+      if (cat) freq[cat] = (freq[cat] ?? 0) + 1
+    }
+
+    // Dari master recipe: pakai category.main atau category.sub (JSON)
+    for (const like of recipeLikes) {
+      const cat = like.masterRecipe?.category as any
+      if (!cat) continue
+
+      // category adalah JSON: { main, sub, author }
+      if (cat.main) freq[cat.main] = (freq[cat.main] ?? 0) + 1
+      if (cat.sub && cat.sub !== cat.main) freq[cat.sub] = (freq[cat.sub] ?? 0) + 1
+    }
+
+    // Sort by frekuensi, ambil top 10
+    const sorted = Object.entries(freq)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([category]) => category)
+
+    return sorted
   }
 
   async changePassword(userId: number, dto: ChangePasswordDto) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user) throw new NotFoundException('User tidak ditemukan')
-  
-    // Cek apakah user pakai provider (Google/Apple) — tidak punya password
+
     if (user.provider) {
       throw new BadRequestException('Akun ini menggunakan login sosial, tidak bisa ganti password')
     }
-  
-    // Verifikasi password lama
+
     const isMatch = await bcrypt.compare(dto.old_password, user.password)
     if (!isMatch) throw new BadRequestException('Password lama tidak sesuai')
-  
-    // Cek konfirmasi password baru
+
     if (dto.new_password !== dto.confirm_password) {
       throw new BadRequestException('Konfirmasi password tidak cocok')
     }
-  
-    // Hash password baru
+
     const hashedPassword = await bcrypt.hash(dto.new_password, 10)
-  
+
     await this.prisma.user.update({
       where: { id: userId },
       data:  { password: hashedPassword },
     })
-  
+
     return { message: 'Password berhasil diubah', data: null }
   }
 }
