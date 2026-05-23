@@ -28,6 +28,7 @@ import { PexelsModule } from './pexels/pexels.module';
 import { FoodDrinkModule } from './food-drink/food-drink.module';
 import { BookmarkModule } from './bookmark/bookmark.module';
 import { HistoryModule } from './history/history.module';
+import { ExploreModule } from './explore/explore.module';
 
 @Module({
   imports: [
@@ -57,7 +58,8 @@ import { HistoryModule } from './history/history.module';
     PexelsModule,
     FoodDrinkModule,
     BookmarkModule,
-    HistoryModule
+    HistoryModule,
+    ExploreModule
   ],
   controllers: [AppController],
   providers: [AppService],
