@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Body, UseGuards, UseInterceptors, BadRequestException, UploadedFile } from '@nestjs/common'
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiConsumes, ApiBody } from '@nestjs/swagger'
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiConsumes, ApiBody, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { AiChatService } from './ai-chat.service'
@@ -73,13 +73,15 @@ export class AiChatController {
   }
 
   @Get('sessions')
-  @ApiOperation({ summary: 'Get semua session chat user' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get semua session chat user' })
   getSessions(@CurrentUser('id') userId: number) {
     return this.service.getSessions(userId)
   }
 
   @Get('suggested-prompts')
-  @ApiOperation({ summary: 'Get suggested prompts untuk ditampilkan di UI' })
+  @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Get suggested prompts untuk ditampilkan di UI' })
   getSuggestedPrompts() {
     return {
       message: 'Suggested prompts',
