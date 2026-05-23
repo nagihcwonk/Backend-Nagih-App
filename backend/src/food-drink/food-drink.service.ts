@@ -6,12 +6,26 @@ import { CreateFoodDrinkDto, UpdateFoodDrinkDto } from './dto/food-drink.dto'
 export class FoodDrinkService {
   constructor(private prisma: PrismaService) {}
 
+  private getImageUrl(imagePath: string | null): string | null {
+    if (!imagePath) return null
+    const baseUrl = process.env.APP_URL ?? 'http://localhost:3000'
+    return `${baseUrl}${imagePath}`
+  }
+
+  private formatData(item: any) {
+    return {
+      ...item,
+      image_url: item.image_url,
+      link_image_url: this.getImageUrl(item.image_url)
+    }
+  }
+
   async findAll() {
     const data = await this.prisma.foodDrink.findMany({
       where: { deleted_at: null },
       orderBy: { created_at: 'desc' },
     })
-    return { message: 'Data food & drink', data }
+    return { message: 'Data food & drink', data: data.map(this.formatData.bind(this)) }
   }
 
   async findOne(uuid: string) {
@@ -21,14 +35,14 @@ export class FoodDrinkService {
     if (!foodDrink || foodDrink.deleted_at) {
       throw new NotFoundException('Food & drink tidak ditemukan')
     }
-    return { message: 'Detail food & drink', data: foodDrink }
+    return { message: 'Detail food & drink', data: this.formatData(foodDrink) }
   }
 
   async create(dto: CreateFoodDrinkDto, imageUrl?: string) {
     const data = await this.prisma.foodDrink.create({
       data: { ...dto, ...(imageUrl && { image_url: imageUrl }) },
     })
-    return { message: 'Food & drink berhasil ditambahkan', data }
+    return { message: 'Food & drink berhasil ditambahkan', data: this.formatData(data) }
   }
 
   async update(uuid: string, dto: UpdateFoodDrinkDto, imageUrl?: string) {
@@ -37,7 +51,7 @@ export class FoodDrinkService {
       where: { food_drink_uuid: uuid },
       data: { ...dto, ...(imageUrl && { image_url: imageUrl }) },
     })
-    return { message: 'Food & drink berhasil diupdate', data }
+    return { message: 'Food & drink berhasil diupdate', data: this.formatData(data) }
   }
 
   async remove(uuid: string) {
