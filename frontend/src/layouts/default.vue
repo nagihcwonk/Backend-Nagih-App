@@ -45,6 +45,20 @@ const links = computed(() => [[
     onSelect: () => { open.value = false }
   },
   {
+    label: 'Master Resep General',
+    icon: 'i-lucide-cooking-pot',
+    to: '/master-recipes',
+    active: route.path.startsWith('/master-recipes'),
+    onSelect: () => { open.value = false }
+  },
+  {
+    label: 'Master Resep User',
+    icon: 'i-lucide-book-user',
+    to: '/user-recipes',
+    active: route.path.startsWith('/user-recipes'),
+    onSelect: () => { open.value = false }
+  },
+  {
     label: 'Food And Drink',
     icon: 'i-lucide-chef-hat',
     to: '/food-and-drink',

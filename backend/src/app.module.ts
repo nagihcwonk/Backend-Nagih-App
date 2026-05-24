@@ -29,6 +29,7 @@ import { FoodDrinkModule } from './food-drink/food-drink.module';
 import { BookmarkModule } from './bookmark/bookmark.module';
 import { HistoryModule } from './history/history.module';
 import { ExploreModule } from './explore/explore.module';
+import { MasterRecipeModule } from './master-recipe/master-recipe.module';
 
 @Module({
   imports: [
@@ -59,7 +60,8 @@ import { ExploreModule } from './explore/explore.module';
     FoodDrinkModule,
     BookmarkModule,
     HistoryModule,
-    ExploreModule
+    ExploreModule,
+    MasterRecipeModule
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -97,6 +97,27 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/master-recipes/': RouteRecordInfo<
+      '/master-recipes/',
+      '/master-recipes',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/master-recipes/[id]/edit': RouteRecordInfo<
+      '/master-recipes/[id]/edit',
+      '/master-recipes/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/master-recipes/create': RouteRecordInfo<
+      '/master-recipes/create',
+      '/master-recipes/create',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/restaurant/': RouteRecordInfo<
       '/restaurant/',
       '/restaurant',
@@ -191,6 +212,13 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/user-recipes/': RouteRecordInfo<
+      '/user-recipes/',
+      '/user-recipes',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
   }
 
   /**
@@ -261,6 +289,24 @@ declare module 'vue-router/auto-routes' {
     'src/pages/login.vue': {
       routes:
         | '/login'
+      views:
+        | never
+    }
+    'src/pages/master-recipes/index.vue': {
+      routes:
+        | '/master-recipes/'
+      views:
+        | never
+    }
+    'src/pages/master-recipes/[id]/edit.vue': {
+      routes:
+        | '/master-recipes/[id]/edit'
+      views:
+        | never
+    }
+    'src/pages/master-recipes/create.vue': {
+      routes:
+        | '/master-recipes/create'
       views:
         | never
     }
@@ -343,6 +389,12 @@ declare module 'vue-router/auto-routes' {
     'src/pages/user/[id]/edit.vue': {
       routes:
         | '/user/[id]/edit'
+      views:
+        | never
+    }
+    'src/pages/user-recipes/index.vue': {
+      routes:
+        | '/user-recipes/'
       views:
         | never
     }
