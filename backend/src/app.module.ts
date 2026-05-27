@@ -30,6 +30,7 @@ import { BookmarkModule } from './bookmark/bookmark.module';
 import { HistoryModule } from './history/history.module';
 import { ExploreModule } from './explore/explore.module';
 import { MasterRecipeModule } from './master-recipe/master-recipe.module';
+import { ImageGenerationModule } from './image-generation/image-generation.module';
 
 @Module({
   imports: [
@@ -61,7 +62,8 @@ import { MasterRecipeModule } from './master-recipe/master-recipe.module';
     BookmarkModule,
     HistoryModule,
     ExploreModule,
-    MasterRecipeModule
+    MasterRecipeModule,
+    ImageGenerationModule
   ],
   controllers: [AppController],
   providers: [AppService],

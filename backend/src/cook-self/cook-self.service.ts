@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from 'uuid'
 export class CookSelfService {
   private readonly logger = new Logger(CookSelfService.name)
   private readonly n8nUrl = 'https://n8n.nagih.tech/webhook/image-generator-masak'
-  private readonly MAX_RETRY = 20 // batas maksimal hit ke n8n agar tidak infinite loop
+  private readonly MAX_RETRY = 20
 
   constructor(private prisma: PrismaService) {}
 
@@ -36,7 +36,6 @@ export class CookSelfService {
 
     this.logger.log(`Generating ${TARGET} new master recipes for user ${userId}`)
 
-    // Terus hit n8n sampai terkumpul 5 resep baru, maksimal MAX_RETRY kali
     while (savedMasters.length < TARGET && attempt < this.MAX_RETRY) {
       attempt++
       this.logger.log(`n8n attempt ${attempt}, collected ${savedMasters.length}/${TARGET}`)
@@ -63,10 +62,9 @@ export class CookSelfService {
         })
       } catch (error) {
         this.logger.warn(`n8n attempt ${attempt} failed, retrying... Error: ${error}`)
-        continue // lanjut retry, jangan throw dulu
+        continue
       }
 
-      // Simpan ke master — skip duplicate by title
       for (const recipe of batchRecipes) {
         if (savedMasters.length >= TARGET) break
 
@@ -86,6 +84,7 @@ export class CookSelfService {
             category:    recipe.category    ?? {},
             description: recipe.description ?? '',
             image_url:   recipe.image?.thumbnail ?? null,
+            image_type:  recipe.image?.thumbnail ? 'system' : 'ai',  // ← simpan ke DB
             meta:        recipe.meta        ?? {},
             ingredients: this.stripIngredients(recipe.ingredients ?? []),
             steps:       this.stripSteps(recipe.steps ?? []),
@@ -116,6 +115,7 @@ export class CookSelfService {
         recipe_uuid:     m.recipe_uuid,
         cook_percentage: tastePalette ? this.calcMatchScore({ flavour: m.flavour }, tastePalette) : 80,
         type:            'master',
+        image_type:      m.image_url ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
         recipe:          m,
       })),
     }
@@ -150,12 +150,14 @@ export class CookSelfService {
           ? { ...recipe, cook_percentage: recipe.cook_percentage ?? this.calcMatchScore(recipe, tastePalette) }
           : recipe
 
+        const imageType = recipe?.image?.thumbnail ? 'system' : 'ai'
         return this.prisma.cookSelfRecipe.create({
           data: {
             user_id:         userId,
             session_id:      sessionId,
             request_message: message,
             recipes:         [enriched],
+            image_type:      imageType,  // ← simpan ke DB
           },
         })
       })
@@ -165,11 +167,15 @@ export class CookSelfService {
       message:    'Resep berhasil dibuat',
       type:       'user',
       session_id: sessionId,
-      data: saved.map(s => ({
-        recipe_uuid: s.recipe_uuid,
-        type:        'user',
-        recipe:      (s.recipes as any[])[0],
-      })),
+      data: saved.map(s => {
+        const recipe = (s.recipes as any[])[0]
+        return {
+          recipe_uuid: s.recipe_uuid,
+          type:        'user',
+          image_type:  recipe?.image?.thumbnail ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
+          recipe,
+        }
+      }),
     }
   }
 
@@ -193,6 +199,7 @@ export class CookSelfService {
         type:    'master',
         data: {
           ...master,
+          image_type: master.image_url ? 'system' : 'ai',  // ← tambah di detail juga
           ingredients: (master.ingredients as any[]).map(ing => ({
             ...ing,
             checked: checkedIngredients.includes(ing.id),
@@ -211,10 +218,14 @@ export class CookSelfService {
     })
     if (!userRecipe) throw new NotFoundException('Resep tidak ditemukan')
 
+    const recipe = (userRecipe.recipes as any[])[0]
     return {
       message: 'Detail resep',
       type:    'user',
-      data:    userRecipe,
+      data: {
+        ...userRecipe,
+        image_type: recipe?.image?.thumbnail ? 'system' : 'ai',  // ← tambah di detail juga
+      },
     }
   }
 
@@ -370,22 +381,23 @@ export class CookSelfService {
         : [],
     ])
 
-    const formattedUser = (userRecipes as any[]).map(r => ({
-      recipe_uuid:     r.recipe_uuid,
-      type:            'user',
-      cook_percentage: tastePalette
-        ? this.calcMatchScore((r.recipes as any[])[0], tastePalette)
-        : null,
-      recipe:          (r.recipes as any[])[0],
-      created_at:      r.created_at,
-    }))
+    const formattedUser = (userRecipes as any[]).map(r => {
+      const recipe = (r.recipes as any[])[0]
+      return {
+        recipe_uuid:     r.recipe_uuid,
+        type:            'user',
+        image_type:      recipe?.image?.thumbnail ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
+        cook_percentage: tastePalette ? this.calcMatchScore(recipe, tastePalette) : null,
+        recipe,
+        created_at:      r.created_at,
+      }
+    })
 
     const formattedMaster = (masterRecipes as any[]).map(m => ({
       recipe_uuid:     m.recipe_uuid,
       type:            'master',
-      cook_percentage: tastePalette
-        ? this.calcMatchScore({ flavour: m.flavour }, tastePalette)
-        : 80,
+      image_type:      m.image_url ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
+      cook_percentage: tastePalette ? this.calcMatchScore({ flavour: m.flavour }, tastePalette) : 80,
       recipe:          m,
       created_at:      m.created_at,
     }))
@@ -432,10 +444,8 @@ export class CookSelfService {
   // ==================== HELPERS ====================
 
   private cleanTitle(raw: string): string {
-    // Potong di tanda (, -, –, :, , ke belakang
     let title = raw.replace(/\s*[\(\-\u2013:,].*$/, '').trim()
 
-    // Buang kata sifat/deskriptif mulai dari kata ke-3
     const descriptive = [
       'gurih','pedas','manis','segar','spesial','kaya','kenyal','ringan',
       'lembut','bening','tradisional','istimewa','kampung','rempah','nikmat',
@@ -477,7 +487,6 @@ export class CookSelfService {
       `Resep makanan berbahan dasar telur yang ${tasteType}`,
     ]
 
-    // Ambil sebanyak yang dibutuhkan, rotate jika count > allVariations.length
     return Array.from({ length: count }, (_, i) => allVariations[i % allVariations.length])
   }
 

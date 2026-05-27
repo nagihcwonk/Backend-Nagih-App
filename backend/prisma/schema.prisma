@@ -399,6 +399,7 @@ model CookSelfRecipe {
   session_id      String
   request_message String
   recipes         Json
+  image_type      String   @default("system")
   created_at      DateTime @default(now())
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -458,6 +459,7 @@ model MasterCookSelfRecipe {
   flavour     Json
   rating      Float     @default(0)
   source      String    @default("system_generated")
+  image_type      String   @default("system")
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
   deleted_at  DateTime?

@@ -44,6 +44,7 @@ export type MasterCookSelfRecipeMinAggregateOutputType = {
   image_url: string | null
   rating: number | null
   source: string | null
+  image_type: string | null
   created_at: Date | null
   updated_at: Date | null
   deleted_at: Date | null
@@ -57,6 +58,7 @@ export type MasterCookSelfRecipeMaxAggregateOutputType = {
   image_url: string | null
   rating: number | null
   source: string | null
+  image_type: string | null
   created_at: Date | null
   updated_at: Date | null
   deleted_at: Date | null
@@ -75,6 +77,7 @@ export type MasterCookSelfRecipeCountAggregateOutputType = {
   flavour: number
   rating: number
   source: number
+  image_type: number
   created_at: number
   updated_at: number
   deleted_at: number
@@ -100,6 +103,7 @@ export type MasterCookSelfRecipeMinAggregateInputType = {
   image_url?: true
   rating?: true
   source?: true
+  image_type?: true
   created_at?: true
   updated_at?: true
   deleted_at?: true
@@ -113,6 +117,7 @@ export type MasterCookSelfRecipeMaxAggregateInputType = {
   image_url?: true
   rating?: true
   source?: true
+  image_type?: true
   created_at?: true
   updated_at?: true
   deleted_at?: true
@@ -131,6 +136,7 @@ export type MasterCookSelfRecipeCountAggregateInputType = {
   flavour?: true
   rating?: true
   source?: true
+  image_type?: true
   created_at?: true
   updated_at?: true
   deleted_at?: true
@@ -236,6 +242,7 @@ export type MasterCookSelfRecipeGroupByOutputType = {
   flavour: runtime.JsonValue
   rating: number
   source: string
+  image_type: string
   created_at: Date
   updated_at: Date
   deleted_at: Date | null
@@ -277,6 +284,7 @@ export type MasterCookSelfRecipeWhereInput = {
   flavour?: Prisma.JsonFilter<"MasterCookSelfRecipe">
   rating?: Prisma.FloatFilter<"MasterCookSelfRecipe"> | number
   source?: Prisma.StringFilter<"MasterCookSelfRecipe"> | string
+  image_type?: Prisma.StringFilter<"MasterCookSelfRecipe"> | string
   created_at?: Prisma.DateTimeFilter<"MasterCookSelfRecipe"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"MasterCookSelfRecipe"> | Date | string
   deleted_at?: Prisma.DateTimeNullableFilter<"MasterCookSelfRecipe"> | Date | string | null
@@ -298,6 +306,7 @@ export type MasterCookSelfRecipeOrderByWithRelationInput = {
   flavour?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -323,6 +332,7 @@ export type MasterCookSelfRecipeWhereUniqueInput = Prisma.AtLeast<{
   flavour?: Prisma.JsonFilter<"MasterCookSelfRecipe">
   rating?: Prisma.FloatFilter<"MasterCookSelfRecipe"> | number
   source?: Prisma.StringFilter<"MasterCookSelfRecipe"> | string
+  image_type?: Prisma.StringFilter<"MasterCookSelfRecipe"> | string
   created_at?: Prisma.DateTimeFilter<"MasterCookSelfRecipe"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"MasterCookSelfRecipe"> | Date | string
   deleted_at?: Prisma.DateTimeNullableFilter<"MasterCookSelfRecipe"> | Date | string | null
@@ -344,6 +354,7 @@ export type MasterCookSelfRecipeOrderByWithAggregationInput = {
   flavour?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -370,6 +381,7 @@ export type MasterCookSelfRecipeScalarWhereWithAggregatesInput = {
   flavour?: Prisma.JsonWithAggregatesFilter<"MasterCookSelfRecipe">
   rating?: Prisma.FloatWithAggregatesFilter<"MasterCookSelfRecipe"> | number
   source?: Prisma.StringWithAggregatesFilter<"MasterCookSelfRecipe"> | string
+  image_type?: Prisma.StringWithAggregatesFilter<"MasterCookSelfRecipe"> | string
   created_at?: Prisma.DateTimeWithAggregatesFilter<"MasterCookSelfRecipe"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"MasterCookSelfRecipe"> | Date | string
   deleted_at?: Prisma.DateTimeNullableWithAggregatesFilter<"MasterCookSelfRecipe"> | Date | string | null
@@ -388,6 +400,7 @@ export type MasterCookSelfRecipeCreateInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -409,6 +422,7 @@ export type MasterCookSelfRecipeUncheckedCreateInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -430,6 +444,7 @@ export type MasterCookSelfRecipeUpdateInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -451,6 +466,7 @@ export type MasterCookSelfRecipeUncheckedUpdateInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -472,6 +488,7 @@ export type MasterCookSelfRecipeCreateManyInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -490,6 +507,7 @@ export type MasterCookSelfRecipeUpdateManyMutationInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -508,6 +526,7 @@ export type MasterCookSelfRecipeUncheckedUpdateManyInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -537,6 +556,7 @@ export type MasterCookSelfRecipeCountOrderByAggregateInput = {
   flavour?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrder
@@ -555,6 +575,7 @@ export type MasterCookSelfRecipeMaxOrderByAggregateInput = {
   image_url?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrder
@@ -568,6 +589,7 @@ export type MasterCookSelfRecipeMinOrderByAggregateInput = {
   image_url?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   deleted_at?: Prisma.SortOrder
@@ -642,6 +664,7 @@ export type MasterCookSelfRecipeCreateWithoutLikesInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -662,6 +685,7 @@ export type MasterCookSelfRecipeUncheckedCreateWithoutLikesInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -698,6 +722,7 @@ export type MasterCookSelfRecipeUpdateWithoutLikesInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -718,6 +743,7 @@ export type MasterCookSelfRecipeUncheckedUpdateWithoutLikesInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -738,6 +764,7 @@ export type MasterCookSelfRecipeCreateWithoutHistoriesInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -758,6 +785,7 @@ export type MasterCookSelfRecipeUncheckedCreateWithoutHistoriesInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -794,6 +822,7 @@ export type MasterCookSelfRecipeUpdateWithoutHistoriesInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -814,6 +843,7 @@ export type MasterCookSelfRecipeUncheckedUpdateWithoutHistoriesInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -834,6 +864,7 @@ export type MasterCookSelfRecipeCreateWithoutProgressesInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -854,6 +885,7 @@ export type MasterCookSelfRecipeUncheckedCreateWithoutProgressesInput = {
   flavour: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: number
   source?: string
+  image_type?: string
   created_at?: Date | string
   updated_at?: Date | string
   deleted_at?: Date | string | null
@@ -890,6 +922,7 @@ export type MasterCookSelfRecipeUpdateWithoutProgressesInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -910,6 +943,7 @@ export type MasterCookSelfRecipeUncheckedUpdateWithoutProgressesInput = {
   flavour?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   source?: Prisma.StringFieldUpdateOperationsInput | string
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -979,6 +1013,7 @@ export type MasterCookSelfRecipeSelect<ExtArgs extends runtime.Types.Extensions.
   flavour?: boolean
   rating?: boolean
   source?: boolean
+  image_type?: boolean
   created_at?: boolean
   updated_at?: boolean
   deleted_at?: boolean
@@ -1003,12 +1038,13 @@ export type MasterCookSelfRecipeSelectScalar = {
   flavour?: boolean
   rating?: boolean
   source?: boolean
+  image_type?: boolean
   created_at?: boolean
   updated_at?: boolean
   deleted_at?: boolean
 }
 
-export type MasterCookSelfRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "recipe_uuid" | "title" | "category" | "description" | "image_url" | "meta" | "ingredients" | "steps" | "flavour" | "rating" | "source" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["masterCookSelfRecipe"]>
+export type MasterCookSelfRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "recipe_uuid" | "title" | "category" | "description" | "image_url" | "meta" | "ingredients" | "steps" | "flavour" | "rating" | "source" | "image_type" | "created_at" | "updated_at" | "deleted_at", ExtArgs["result"]["masterCookSelfRecipe"]>
 export type MasterCookSelfRecipeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   progresses?: boolean | Prisma.MasterCookSelfRecipe$progressesArgs<ExtArgs>
   likes?: boolean | Prisma.MasterCookSelfRecipe$likesArgs<ExtArgs>
@@ -1036,6 +1072,7 @@ export type $MasterCookSelfRecipePayload<ExtArgs extends runtime.Types.Extension
     flavour: runtime.JsonValue
     rating: number
     source: string
+    image_type: string
     created_at: Date
     updated_at: Date
     deleted_at: Date | null
@@ -1423,6 +1460,7 @@ export interface MasterCookSelfRecipeFieldRefs {
   readonly flavour: Prisma.FieldRef<"MasterCookSelfRecipe", 'Json'>
   readonly rating: Prisma.FieldRef<"MasterCookSelfRecipe", 'Float'>
   readonly source: Prisma.FieldRef<"MasterCookSelfRecipe", 'String'>
+  readonly image_type: Prisma.FieldRef<"MasterCookSelfRecipe", 'String'>
   readonly created_at: Prisma.FieldRef<"MasterCookSelfRecipe", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"MasterCookSelfRecipe", 'DateTime'>
   readonly deleted_at: Prisma.FieldRef<"MasterCookSelfRecipe", 'DateTime'>

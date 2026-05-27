@@ -352,6 +352,7 @@ export const CookSelfRecipeScalarFieldEnum = {
   session_id: 'session_id',
   request_message: 'request_message',
   recipes: 'recipes',
+  image_type: 'image_type',
   created_at: 'created_at'
 } as const
 
@@ -398,6 +399,7 @@ export const MasterCookSelfRecipeScalarFieldEnum = {
   flavour: 'flavour',
   rating: 'rating',
   source: 'source',
+  image_type: 'image_type',
   created_at: 'created_at',
   updated_at: 'updated_at',
   deleted_at: 'deleted_at'
@@ -637,7 +639,8 @@ export type MasterTasteProfilesOrderByRelevanceFieldEnum = (typeof MasterTastePr
 export const CookSelfRecipeOrderByRelevanceFieldEnum = {
   recipe_uuid: 'recipe_uuid',
   session_id: 'session_id',
-  request_message: 'request_message'
+  request_message: 'request_message',
+  image_type: 'image_type'
 } as const
 
 export type CookSelfRecipeOrderByRelevanceFieldEnum = (typeof CookSelfRecipeOrderByRelevanceFieldEnum)[keyof typeof CookSelfRecipeOrderByRelevanceFieldEnum]
@@ -663,7 +666,8 @@ export const MasterCookSelfRecipeOrderByRelevanceFieldEnum = {
   title: 'title',
   description: 'description',
   image_url: 'image_url',
-  source: 'source'
+  source: 'source',
+  image_type: 'image_type'
 } as const
 
 export type MasterCookSelfRecipeOrderByRelevanceFieldEnum = (typeof MasterCookSelfRecipeOrderByRelevanceFieldEnum)[keyof typeof MasterCookSelfRecipeOrderByRelevanceFieldEnum]

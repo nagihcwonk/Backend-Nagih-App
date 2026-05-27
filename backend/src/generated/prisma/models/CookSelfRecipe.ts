@@ -42,6 +42,7 @@ export type CookSelfRecipeMinAggregateOutputType = {
   user_id: bigint | null
   session_id: string | null
   request_message: string | null
+  image_type: string | null
   created_at: Date | null
 }
 
@@ -51,6 +52,7 @@ export type CookSelfRecipeMaxAggregateOutputType = {
   user_id: bigint | null
   session_id: string | null
   request_message: string | null
+  image_type: string | null
   created_at: Date | null
 }
 
@@ -61,6 +63,7 @@ export type CookSelfRecipeCountAggregateOutputType = {
   session_id: number
   request_message: number
   recipes: number
+  image_type: number
   created_at: number
   _all: number
 }
@@ -82,6 +85,7 @@ export type CookSelfRecipeMinAggregateInputType = {
   user_id?: true
   session_id?: true
   request_message?: true
+  image_type?: true
   created_at?: true
 }
 
@@ -91,6 +95,7 @@ export type CookSelfRecipeMaxAggregateInputType = {
   user_id?: true
   session_id?: true
   request_message?: true
+  image_type?: true
   created_at?: true
 }
 
@@ -101,6 +106,7 @@ export type CookSelfRecipeCountAggregateInputType = {
   session_id?: true
   request_message?: true
   recipes?: true
+  image_type?: true
   created_at?: true
   _all?: true
 }
@@ -198,6 +204,7 @@ export type CookSelfRecipeGroupByOutputType = {
   session_id: string
   request_message: string
   recipes: runtime.JsonValue
+  image_type: string
   created_at: Date
   _count: CookSelfRecipeCountAggregateOutputType | null
   _avg: CookSelfRecipeAvgAggregateOutputType | null
@@ -231,6 +238,7 @@ export type CookSelfRecipeWhereInput = {
   session_id?: Prisma.StringFilter<"CookSelfRecipe"> | string
   request_message?: Prisma.StringFilter<"CookSelfRecipe"> | string
   recipes?: Prisma.JsonFilter<"CookSelfRecipe">
+  image_type?: Prisma.StringFilter<"CookSelfRecipe"> | string
   created_at?: Prisma.DateTimeFilter<"CookSelfRecipe"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   likes?: Prisma.CookSelfLikeListRelationFilter
@@ -244,6 +252,7 @@ export type CookSelfRecipeOrderByWithRelationInput = {
   session_id?: Prisma.SortOrder
   request_message?: Prisma.SortOrder
   recipes?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   likes?: Prisma.CookSelfLikeOrderByRelationAggregateInput
@@ -261,6 +270,7 @@ export type CookSelfRecipeWhereUniqueInput = Prisma.AtLeast<{
   session_id?: Prisma.StringFilter<"CookSelfRecipe"> | string
   request_message?: Prisma.StringFilter<"CookSelfRecipe"> | string
   recipes?: Prisma.JsonFilter<"CookSelfRecipe">
+  image_type?: Prisma.StringFilter<"CookSelfRecipe"> | string
   created_at?: Prisma.DateTimeFilter<"CookSelfRecipe"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   likes?: Prisma.CookSelfLikeListRelationFilter
@@ -274,6 +284,7 @@ export type CookSelfRecipeOrderByWithAggregationInput = {
   session_id?: Prisma.SortOrder
   request_message?: Prisma.SortOrder
   recipes?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.CookSelfRecipeCountOrderByAggregateInput
   _avg?: Prisma.CookSelfRecipeAvgOrderByAggregateInput
@@ -292,6 +303,7 @@ export type CookSelfRecipeScalarWhereWithAggregatesInput = {
   session_id?: Prisma.StringWithAggregatesFilter<"CookSelfRecipe"> | string
   request_message?: Prisma.StringWithAggregatesFilter<"CookSelfRecipe"> | string
   recipes?: Prisma.JsonWithAggregatesFilter<"CookSelfRecipe">
+  image_type?: Prisma.StringWithAggregatesFilter<"CookSelfRecipe"> | string
   created_at?: Prisma.DateTimeWithAggregatesFilter<"CookSelfRecipe"> | Date | string
 }
 
@@ -301,6 +313,7 @@ export type CookSelfRecipeCreateInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfRecipesInput
   likes?: Prisma.CookSelfLikeCreateNestedManyWithoutUserRecipeInput
@@ -314,6 +327,7 @@ export type CookSelfRecipeUncheckedCreateInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutUserRecipeInput
   histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserRecipeInput
@@ -325,6 +339,7 @@ export type CookSelfRecipeUpdateInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfRecipesNestedInput
   likes?: Prisma.CookSelfLikeUpdateManyWithoutUserRecipeNestedInput
@@ -338,6 +353,7 @@ export type CookSelfRecipeUncheckedUpdateInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserRecipeNestedInput
   histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserRecipeNestedInput
@@ -350,6 +366,7 @@ export type CookSelfRecipeCreateManyInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
 }
 
@@ -359,6 +376,7 @@ export type CookSelfRecipeUpdateManyMutationInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -369,6 +387,7 @@ export type CookSelfRecipeUncheckedUpdateManyInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -395,6 +414,7 @@ export type CookSelfRecipeCountOrderByAggregateInput = {
   session_id?: Prisma.SortOrder
   request_message?: Prisma.SortOrder
   recipes?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -409,6 +429,7 @@ export type CookSelfRecipeMaxOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   session_id?: Prisma.SortOrder
   request_message?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -418,6 +439,7 @@ export type CookSelfRecipeMinOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   session_id?: Prisma.SortOrder
   request_message?: Prisma.SortOrder
+  image_type?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -511,6 +533,7 @@ export type CookSelfRecipeCreateWithoutUserInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   likes?: Prisma.CookSelfLikeCreateNestedManyWithoutUserRecipeInput
   histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserRecipeInput
@@ -522,6 +545,7 @@ export type CookSelfRecipeUncheckedCreateWithoutUserInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutUserRecipeInput
   histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserRecipeInput
@@ -563,6 +587,7 @@ export type CookSelfRecipeScalarWhereInput = {
   session_id?: Prisma.StringFilter<"CookSelfRecipe"> | string
   request_message?: Prisma.StringFilter<"CookSelfRecipe"> | string
   recipes?: Prisma.JsonFilter<"CookSelfRecipe">
+  image_type?: Prisma.StringFilter<"CookSelfRecipe"> | string
   created_at?: Prisma.DateTimeFilter<"CookSelfRecipe"> | Date | string
 }
 
@@ -572,6 +597,7 @@ export type CookSelfRecipeCreateWithoutLikesInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfRecipesInput
   histories?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserRecipeInput
@@ -584,6 +610,7 @@ export type CookSelfRecipeUncheckedCreateWithoutLikesInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   histories?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserRecipeInput
 }
@@ -610,6 +637,7 @@ export type CookSelfRecipeUpdateWithoutLikesInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfRecipesNestedInput
   histories?: Prisma.CookSelfHistoryUpdateManyWithoutUserRecipeNestedInput
@@ -622,6 +650,7 @@ export type CookSelfRecipeUncheckedUpdateWithoutLikesInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserRecipeNestedInput
 }
@@ -632,6 +661,7 @@ export type CookSelfRecipeCreateWithoutHistoriesInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCookSelfRecipesInput
   likes?: Prisma.CookSelfLikeCreateNestedManyWithoutUserRecipeInput
@@ -644,6 +674,7 @@ export type CookSelfRecipeUncheckedCreateWithoutHistoriesInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
   likes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutUserRecipeInput
 }
@@ -670,6 +701,7 @@ export type CookSelfRecipeUpdateWithoutHistoriesInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCookSelfRecipesNestedInput
   likes?: Prisma.CookSelfLikeUpdateManyWithoutUserRecipeNestedInput
@@ -682,6 +714,7 @@ export type CookSelfRecipeUncheckedUpdateWithoutHistoriesInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserRecipeNestedInput
 }
@@ -692,6 +725,7 @@ export type CookSelfRecipeCreateManyUserInput = {
   session_id: string
   request_message: string
   recipes: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: string
   created_at?: Date | string
 }
 
@@ -701,6 +735,7 @@ export type CookSelfRecipeUpdateWithoutUserInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CookSelfLikeUpdateManyWithoutUserRecipeNestedInput
   histories?: Prisma.CookSelfHistoryUpdateManyWithoutUserRecipeNestedInput
@@ -712,6 +747,7 @@ export type CookSelfRecipeUncheckedUpdateWithoutUserInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserRecipeNestedInput
   histories?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserRecipeNestedInput
@@ -723,6 +759,7 @@ export type CookSelfRecipeUncheckedUpdateManyWithoutUserInput = {
   session_id?: Prisma.StringFieldUpdateOperationsInput | string
   request_message?: Prisma.StringFieldUpdateOperationsInput | string
   recipes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  image_type?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -773,6 +810,7 @@ export type CookSelfRecipeSelect<ExtArgs extends runtime.Types.Extensions.Intern
   session_id?: boolean
   request_message?: boolean
   recipes?: boolean
+  image_type?: boolean
   created_at?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   likes?: boolean | Prisma.CookSelfRecipe$likesArgs<ExtArgs>
@@ -789,10 +827,11 @@ export type CookSelfRecipeSelectScalar = {
   session_id?: boolean
   request_message?: boolean
   recipes?: boolean
+  image_type?: boolean
   created_at?: boolean
 }
 
-export type CookSelfRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "recipe_uuid" | "user_id" | "session_id" | "request_message" | "recipes" | "created_at", ExtArgs["result"]["cookSelfRecipe"]>
+export type CookSelfRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "recipe_uuid" | "user_id" | "session_id" | "request_message" | "recipes" | "image_type" | "created_at", ExtArgs["result"]["cookSelfRecipe"]>
 export type CookSelfRecipeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   likes?: boolean | Prisma.CookSelfRecipe$likesArgs<ExtArgs>
@@ -814,6 +853,7 @@ export type $CookSelfRecipePayload<ExtArgs extends runtime.Types.Extensions.Inte
     session_id: string
     request_message: string
     recipes: runtime.JsonValue
+    image_type: string
     created_at: Date
   }, ExtArgs["result"]["cookSelfRecipe"]>
   composites: {}
@@ -1193,6 +1233,7 @@ export interface CookSelfRecipeFieldRefs {
   readonly session_id: Prisma.FieldRef<"CookSelfRecipe", 'String'>
   readonly request_message: Prisma.FieldRef<"CookSelfRecipe", 'String'>
   readonly recipes: Prisma.FieldRef<"CookSelfRecipe", 'Json'>
+  readonly image_type: Prisma.FieldRef<"CookSelfRecipe", 'String'>
   readonly created_at: Prisma.FieldRef<"CookSelfRecipe", 'DateTime'>
 }
     
