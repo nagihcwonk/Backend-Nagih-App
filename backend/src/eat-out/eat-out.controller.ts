@@ -10,7 +10,7 @@ import { extname } from 'path'
 import { mkdirSync } from 'fs'
 import { EatOutService } from './eat-out.service'
 import { CreateEatOutDto, UpdateEatOutDto } from './dto/eat-out.dto'
-import { QueryEatOutDto } from './dto/query-eat-out.dto'
+import { QueryEatOutDto, QueryEatOutUserDto } from './dto/query-eat-out.dto'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 
@@ -37,9 +37,6 @@ export class EatOutController {
 
   @Get()
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Get semua eat out dengan filter & pagination' })
-  // @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
-  // @ApiQuery({ name: 'long', required: false, example: 106.8451 })
   findAll(
     @Query() query: QueryEatOutDto,
     @Query('lat')  lat?:  string,
@@ -50,26 +47,8 @@ export class EatOutController {
     return this.eatOutService.findAll(query, userLat, userLong)
   }
 
-  @Get(':uuid')
-  // @ApiExcludeEndpoint()
-  @ApiOperation({ summary: 'Get detail eat out by UUID' })
-  @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
-  @ApiQuery({ name: 'long', required: false, example: 106.8451 })
-  findOne(
-    @Param('uuid') uuid: string,
-    @Query('lat')  lat?:  string,
-    @Query('long') long?: string,
-  ) {
-    const userLat  = lat  ? parseFloat(lat)  : undefined
-    const userLong = long ? parseFloat(long) : undefined
-    return this.eatOutService.findOne(uuid, userLat, userLong)
-  }
-
   @Post()
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Tambah eat out baru' })
-  // @ApiConsumes('multipart/form-data')
-  // @UseInterceptors(FileInterceptor('image', { storage }))
   create(
     @Body() dto: CreateEatOutDto,
     @UploadedFile() file?: Express.Multer.File,
@@ -80,9 +59,6 @@ export class EatOutController {
 
   @Put(':uuid')
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Update eat out' })
-  // @ApiConsumes('multipart/form-data')
-  // @UseInterceptors(FileInterceptor('image', { storage }))
   update(
     @Param('uuid') uuid: string,
     @Body() dto: UpdateEatOutDto,
@@ -94,14 +70,12 @@ export class EatOutController {
 
   @Delete(':uuid')
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Hapus eat out (soft delete)' })
   remove(@Param('uuid') uuid: string) {
     return this.eatOutService.remove(uuid)
   }
 
   @Post(':uuid/restaurants/:restaurantUuid')
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Tambah restoran ke eat out' })
   addRestaurant(
     @Param('uuid') uuid: string,
     @Param('restaurantUuid') restaurantUuid: string,
@@ -111,7 +85,6 @@ export class EatOutController {
 
   @Delete(':uuid/restaurants/:restaurantUuid')
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Hapus restoran dari eat out' })
   removeRestaurant(
     @Param('uuid') uuid: string,
     @Param('restaurantUuid') restaurantUuid: string,
@@ -122,9 +95,10 @@ export class EatOutController {
   // ==================== USER ====================
 
   @Get('user/list')
+  @ApiOperation({ summary: 'Get list eat out untuk user (random 10, tanpa pagination)' })
   userFindAll(
     @CurrentUser('id') userId: number,
-    @Query() query: QueryEatOutDto,
+    @Query() query: QueryEatOutUserDto,
   ) {
     return this.eatOutService.userFindAll(userId, query, query.lat, query.long)
   }
@@ -133,7 +107,7 @@ export class EatOutController {
   @ApiExcludeEndpoint()
   getLiked(
     @CurrentUser('id') userId: number,
-    @Query() query: QueryEatOutDto,
+    @Query() query: QueryEatOutUserDto,
   ) {
     return this.eatOutService.getLikedEatOuts(userId, query.lat, query.long)
   }
@@ -143,18 +117,33 @@ export class EatOutController {
   userFindOne(
     @CurrentUser('id') userId: number,
     @Param('uuid') uuid: string,
-    @Query() query: QueryEatOutDto,
+    @Query() query: QueryEatOutUserDto,
   ) {
     return this.eatOutService.userFindOne(userId, uuid, query.lat, query.long)
   }
 
-  @Post('user/:uuid/like')
-  @ApiExcludeEndpoint()
-  @ApiOperation({ summary: 'Toggle like/unlike eat out' })
-  toggleLike(
-    @CurrentUser('id') userId: number,
+  // @Post('user/:uuid/like')
+  // @ApiExcludeEndpoint()
+  // @ApiOperation({ summary: 'Toggle like/unlike eat out' })
+  // toggleLike(
+  //   @CurrentUser('id') userId: number,
+  //   @Param('uuid') uuid: string,
+  // ) {
+  //   return this.eatOutService.toggleLike(userId, uuid)
+  // }
+
+  // Taruh paling bawah agar tidak menangkap route user/*
+  @Get(':uuid')
+  @ApiOperation({ summary: 'Get detail eat out by UUID' })
+  @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
+  @ApiQuery({ name: 'long', required: false, example: 106.8451 })
+  findOne(
     @Param('uuid') uuid: string,
+    @Query('lat')  lat?:  string,
+    @Query('long') long?: string,
   ) {
-    return this.eatOutService.toggleLike(userId, uuid)
+    const userLat  = lat  ? parseFloat(lat)  : undefined
+    const userLong = long ? parseFloat(long) : undefined
+    return this.eatOutService.findOne(uuid, userLat, userLong)
   }
 }

@@ -14,9 +14,4 @@ export class ToggleLikeDto {
   @IsOptional()
   @IsString()
   mode?: string
-
-  @ApiPropertyOptional({ description: 'UUID eat_out_restaurant yang dipilih user' })
-  @IsOptional()
-  @IsUUID()
-  eat_out_restaurant_uuid?: string
 }

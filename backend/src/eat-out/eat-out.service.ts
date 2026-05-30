@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../../prisma/prisma.service'
 import { CreateEatOutDto, UpdateEatOutDto } from './dto/eat-out.dto'
-import { QueryEatOutDto } from './dto/query-eat-out.dto'
+import { QueryEatOutDto, QueryEatOutUserDto } from './dto/query-eat-out.dto'
 
 @Injectable()
 export class EatOutService {
@@ -47,20 +47,120 @@ export class EatOutService {
     return { ...eatOut, restaurants: sorted }
   }
 
+  private formatEatOut(eatOut: any, userLat?: number, userLong?: number) {
+    if (!eatOut) return eatOut
+
+    let distance_km: number | null = null
+    if (userLat && userLong && eatOut.restaurants?.length > 0) {
+      const distances = eatOut.restaurants
+        .map((r: any) => r.restaurant)
+        .filter((r: any) => r?.lat && r?.long)
+        .map((r: any) => this.calculateDistance(userLat, userLong, r.lat, r.long))
+        .sort((a: number, b: number) => a - b)
+      if (distances.length > 0) distance_km = distances[0]
+    }
+
+    const { restaurants: _, ...rest } = eatOut
+    return { ...rest, distance_km }
+  }
+
+  /**
+   * Ambil restaurant yang namanya paling cocok dengan title eat out,
+   * sort by distance, return 1 terdekat
+   */
+  private async getNearestRestaurant(eatOutId: bigint, title: string, userLat?: number, userLong?: number) {
+    const eatOutRestaurants = await this.prisma.eatOutRestaurant.findMany({
+      where:   { eat_out_id: eatOutId },
+      include: { restaurant: true },
+    })
+
+    if (eatOutRestaurants.length === 0) return null
+
+    const titleWords = title.toLowerCase().split(' ').filter((w: string) => w.length > 2)
+
+    const titleFull = title.toLowerCase()
+
+    const scored = eatOutRestaurants
+      .map((r: any) => r.restaurant)
+      .filter(Boolean)
+      .map((r: any) => {
+        const rName = r.name.toLowerCase()
+
+        // Hitung berapa kata title yang match
+        const matchedWords  = titleWords.filter((w: string) => rName.includes(w))
+        const missedWords   = titleWords.filter((w: string) => !rName.includes(w))
+        const matchRatio    = titleWords.length > 0 ? matchedWords.length / titleWords.length : 0
+
+        // Base score dari ratio kata yang match (0-100)
+        let score = matchRatio * 100
+
+        // Bonus kalau nama mengandung full title
+        if (rName.includes(titleFull)) score += 50
+
+        // Bonus bigram — kata berurutan yang match
+        for (let i = 0; i < titleWords.length - 1; i++) {
+          const bigram = `${titleWords[i]} ${titleWords[i + 1]}`
+          if (rName.includes(bigram)) score += 10
+        }
+
+        // Penalti per kata yang tidak match
+        score -= missedWords.length * 15
+
+        return {
+          ...r,
+          _score: score,
+          distance_km: (userLat && userLong && r.lat && r.long)
+            ? this.calculateDistance(userLat, userLong, r.lat, r.long)
+            : null,
+        }
+      })
+
+    const maxScore = Math.max(...scored.map((r: any) => r._score))
+
+    // Ambil yang score tertinggi, lalu sort by distance
+    const best = scored
+      .filter((r: any) => r._score === maxScore)
+      .sort((a: any, b: any) => (a.distance_km ?? 999) - (b.distance_km ?? 999))[0]
+
+    // Hapus field _score sebelum return
+    if (best) {
+      const { _score, ...rest } = best
+      return rest
+    }
+
+    return null
+  }
+
+  private buildEatOutResponse(eatOut: any, restaurants: any) {
+    return {
+      id:                    eatOut.id,
+      eat_out_uuid:          eatOut.eat_out_uuid,
+      title:                 eatOut.title,
+      title_friendly:        eatOut.title_friendly,
+      description:           eatOut.description ?? null,
+      category:              eatOut.category,
+      type_mood:             eatOut.type_mood,
+      price:                 eatOut.price,
+      rating:                eatOut.rating,
+      image_url:             eatOut.image_url,
+      is_halal:              eatOut.is_halal,
+      is_near:               eatOut.is_near,
+      is_top_rating:         eatOut.is_top_rating,
+      score_pedas:           eatOut.score_pedas,
+      score_gurih:           eatOut.score_gurih,
+      score_berkuah:         eatOut.score_berkuah,
+      score_manis:           eatOut.score_manis,
+      score_toleransi_aroma: eatOut.score_toleransi_aroma,
+      created_at:            eatOut.created_at,
+      updated_at:            eatOut.updated_at,
+      restaurants,
+    }
+  }
+
   // ==================== ADMIN ====================
 
   async findAll(query: QueryEatOutDto, userLat?: number, userLong?: number) {
-    const {
-      page  = 1,
-      limit = 10,
-      search,
-      type_mood,
-      category,
-      is_halal,
-      is_near,
-      is_top_rating,
-    } = query
-
+    const { page = 1, limit = 10, search, type_mood, category, is_halal, is_near, is_top_rating } = query
     const skip  = (page - 1) * limit
     const where: any = { deleted_at: null }
 
@@ -79,13 +179,7 @@ export class EatOutService {
     if (is_top_rating !== undefined) where.is_top_rating = is_top_rating
 
     const [data, total] = await Promise.all([
-      this.prisma.eatOut.findMany({
-        where,
-        skip,
-        take:    limit,
-        orderBy: { created_at: 'desc' },
-        include: this.includeRestaurants,
-      }),
+      this.prisma.eatOut.findMany({ where, skip, take: limit, orderBy: { created_at: 'desc' }, include: this.includeRestaurants }),
       this.prisma.eatOut.count({ where }),
     ])
 
@@ -94,25 +188,22 @@ export class EatOutService {
     return {
       message: 'Data eat out',
       data:    enriched,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      meta:    { total, page, limit, totalPages: Math.ceil(total / limit) },
     }
   }
 
   async findOne(uuid: string, userLat?: number, userLong?: number) {
     const eatOut = await this.prisma.eatOut.findUnique({
-      where:   { eat_out_uuid: uuid },
-      include: this.includeRestaurants,
+      where: { eat_out_uuid: uuid },
     })
     if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
 
-    const enriched = this.enrichRestaurants(eatOut, userLat, userLong)
+    const nearest = await this.getNearestRestaurant(eatOut.id, eatOut.title, userLat, userLong)
 
-    return { message: 'Detail eat out', data: enriched }
+    return {
+      message: 'Detail eat out',
+      data:    this.buildEatOutResponse(eatOut, nearest),
+    }
   }
 
   async create(dto: CreateEatOutDto, imageUrl?: string) {
@@ -132,9 +223,7 @@ export class EatOutService {
         ...eatOutData,
         ...(imageUrl && { image_url: imageUrl }),
         ...(restaurantDbIds.length && {
-          restaurants: {
-            create: restaurantDbIds.map(id => ({ restaurant_id: id })),
-          },
+          restaurants: { create: restaurantDbIds.map(id => ({ restaurant_id: id })) },
         }),
       },
       include: this.includeRestaurants,
@@ -144,13 +233,13 @@ export class EatOutService {
   }
 
   async update(uuid: string, dto: UpdateEatOutDto, imageUrl?: string) {
-    const existing = await this.findOne(uuid)
+    const eatOut = await this.prisma.eatOut.findUnique({ where: { eat_out_uuid: uuid } })
+    if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
+
     const { restaurantIds, ...eatOutData } = dto
 
     if (restaurantIds !== undefined) {
-      await this.prisma.eatOutRestaurant.deleteMany({
-        where: { eat_out_id: existing.data.id },
-      })
+      await this.prisma.eatOutRestaurant.deleteMany({ where: { eat_out_id: eatOut.id } })
     }
 
     let restaurantDbIds: bigint[] = []
@@ -168,9 +257,7 @@ export class EatOutService {
         ...eatOutData,
         ...(imageUrl && { image_url: imageUrl }),
         ...(restaurantDbIds.length && {
-          restaurants: {
-            create: restaurantDbIds.map(id => ({ restaurant_id: id })),
-          },
+          restaurants: { create: restaurantDbIds.map(id => ({ restaurant_id: id })) },
         }),
       },
       include: this.includeRestaurants,
@@ -180,7 +267,9 @@ export class EatOutService {
   }
 
   async remove(uuid: string) {
-    await this.findOne(uuid)
+    const eatOut = await this.prisma.eatOut.findUnique({ where: { eat_out_uuid: uuid } })
+    if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
+
     await this.prisma.eatOut.update({
       where: { eat_out_uuid: uuid },
       data:  { deleted_at: new Date() },
@@ -189,51 +278,37 @@ export class EatOutService {
   }
 
   async addRestaurant(eatOutUuid: string, restaurantUuid: string) {
-    const eatOut = await this.findOne(eatOutUuid)
-    const restaurant = await this.prisma.restaurant.findUnique({
-      where: { restaurant_uuid: restaurantUuid },
-    })
+    const eatOut = await this.prisma.eatOut.findUnique({ where: { eat_out_uuid: eatOutUuid } })
+    if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
+
+    const restaurant = await this.prisma.restaurant.findUnique({ where: { restaurant_uuid: restaurantUuid } })
     if (!restaurant) throw new NotFoundException('Restoran tidak ditemukan')
 
     const data = await this.prisma.eatOutRestaurant.create({
-      data:    { eat_out_id: eatOut.data.id, restaurant_id: restaurant.id },
+      data:    { eat_out_id: eatOut.id, restaurant_id: restaurant.id },
       include: { restaurant: true },
     })
     return { message: 'Restoran berhasil ditambahkan ke eat out', data }
   }
 
   async removeRestaurant(eatOutUuid: string, restaurantUuid: string) {
-    const eatOut = await this.findOne(eatOutUuid)
-    const restaurant = await this.prisma.restaurant.findUnique({
-      where: { restaurant_uuid: restaurantUuid },
-    })
+    const eatOut = await this.prisma.eatOut.findUnique({ where: { eat_out_uuid: eatOutUuid } })
+    if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
+
+    const restaurant = await this.prisma.restaurant.findUnique({ where: { restaurant_uuid: restaurantUuid } })
     if (!restaurant) throw new NotFoundException('Restoran tidak ditemukan')
 
     await this.prisma.eatOutRestaurant.deleteMany({
-      where: { eat_out_id: eatOut.data.id, restaurant_id: restaurant.id },
+      where: { eat_out_id: eatOut.id, restaurant_id: restaurant.id },
     })
     return { message: 'Restoran berhasil dihapus dari eat out', data: null }
   }
 
   // ==================== USER ====================
 
-  async userFindAll(userId: number, query: QueryEatOutDto, userLat?: number, userLong?: number) {
-    const {
-      page  = 1,
-      limit = 10,
-      search,
-      type_mood,
-      category,
-      is_halal,
-      is_near,
-      is_top_rating,
-      min_price,
-      max_price, 
-    } = query
+  async userFindAll(userId: number, query: QueryEatOutUserDto, userLat?: number, userLong?: number) {
+    const { search, type_mood, category, is_halal, is_near, is_top_rating, min_price, max_price } = query
 
-    const skip = (page - 1) * limit
-
-    // Ambil eat_out_id yang sudah di-like/unlike oleh user
     const likedOrUnliked = await this.prisma.eatOutLike.findMany({
       where:  { user_id: userId },
       select: { eat_out_id: true },
@@ -242,9 +317,7 @@ export class EatOutService {
 
     const where: any = {
       deleted_at: null,
-      ...(excludedIds.length > 0 && {
-        id: { notIn: excludedIds },
-      }),
+      ...(excludedIds.length > 0 && { id: { notIn: excludedIds } }),
     }
 
     if (search) {
@@ -268,49 +341,40 @@ export class EatOutService {
       }
     }
 
-    const [data, total] = await Promise.all([
-      this.prisma.eatOut.findMany({
-        where,
-        skip,
-        take:    limit,
-        orderBy: { created_at: 'desc' },
-        include: this.includeRestaurants,
-      }),
-      this.prisma.eatOut.count({ where }),
-    ])
+    const all = await this.prisma.eatOut.findMany({ where, include: this.includeRestaurants })
 
-    const enriched = data.map(eatOut => this.enrichRestaurants(eatOut, userLat, userLong))
+    const pool = [...all]
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+
+    const formatted = pool
+      .slice(0, 10)
+      .map(eatOut => this.formatEatOut(eatOut, userLat, userLong))
 
     return {
       message: 'Data eat out',
-      data:    enriched,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages:   Math.ceil(total / limit),
-        has_location: !!(userLat && userLong),
-      },
+      data:    formatted,
+      meta:    { total: all.length, has_location: !!(userLat && userLong) },
     }
   }
 
   async userFindOne(userId: number, uuid: string, userLat?: number, userLong?: number) {
     const eatOut = await this.prisma.eatOut.findUnique({
-      where:   { eat_out_uuid: uuid, deleted_at: null },
-      include: this.includeRestaurants,
+      where: { eat_out_uuid: uuid, deleted_at: null },
     })
     if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
 
-    const liked = await this.prisma.eatOutLike.findFirst({
-      where: { user_id: userId, eat_out_id: eatOut.id },
-    })
-
-    const enriched = this.enrichRestaurants(eatOut, userLat, userLong)
+    const [liked, nearest] = await Promise.all([
+      this.prisma.eatOutLike.findFirst({ where: { user_id: userId, eat_out_id: eatOut.id } }),
+      this.getNearestRestaurant(eatOut.id, eatOut.title, userLat, userLong),
+    ])
 
     return {
       message: 'Detail eat out',
       data: {
-        ...enriched,
+        ...this.buildEatOutResponse(eatOut, nearest),
         is_liked:     liked ? liked.is_liked : null,
         has_liked:    !!liked,
         has_location: !!(userLat && userLong),
@@ -318,83 +382,19 @@ export class EatOutService {
     }
   }
 
-  async toggleLike(userId: number, eatOutUuid: string) {
-    const eatOut = await this.prisma.eatOut.findUnique({
-      where: { eat_out_uuid: eatOutUuid, deleted_at: null },
-    })
-    if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
-
-    const existing = await this.prisma.eatOutLike.findFirst({
-      where: { user_id: userId, eat_out_id: eatOut.id },
-    })
-
-    if (existing) {
-      const updated = await this.prisma.eatOutLike.update({
-        where: { id: existing.id },
-        data:  { is_liked: !existing.is_liked },
-      })
-
-      await this.prisma.eatOutHistory.create({
-        data: {
-          user_id:    userId,
-          eat_out_id: eatOut.id,
-          action:     updated.is_liked ? 'like' : 'unlike',
-          mode:       'taste_profile',
-        },
-      })
-
-      return {
-        message: updated.is_liked ? 'Eat out berhasil di-like' : 'Eat out berhasil di-unlike',
-        data:    { is_liked: updated.is_liked },
-      }
-    }
-
-    const created = await this.prisma.eatOutLike.create({
-      data: {
-        user_id:    userId,
-        eat_out_id: eatOut.id,
-        is_liked:   true,
-        mode:       'taste_profile',
-      },
-    })
-
-    await this.prisma.eatOutHistory.create({
-      data: {
-        user_id:    userId,
-        eat_out_id: eatOut.id,
-        action:     'like',
-        mode:       'taste_profile',
-      },
-    })
-
-    return {
-      message: 'Eat out berhasil di-like',
-      data:    { is_liked: created.is_liked },
-    }
-  }
-
   async getLikedEatOuts(userId: number, userLat?: number, userLong?: number) {
     const likes = await this.prisma.eatOutLike.findMany({
       where:   { user_id: userId, is_liked: true },
-      include: {
-        eatOut: {
-          include: this.includeRestaurants,
-        },
-      },
+      include: { eatOut: { include: this.includeRestaurants } },
       orderBy: { created_at: 'desc' },
     })
 
-    const data = likes.map((l: any) =>
-      this.enrichRestaurants(l.eatOut, userLat, userLong)
-    )
+    const data = likes.map((l: any) => this.enrichRestaurants(l.eatOut, userLat, userLong))
 
     return {
       message: 'Eat out yang disukai',
       data,
-      meta: {
-        total:        data.length,
-        has_location: !!(userLat && userLong),
-      },
+      meta:    { total: data.length, has_location: !!(userLat && userLong) },
     }
   }
 }

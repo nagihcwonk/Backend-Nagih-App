@@ -14,16 +14,6 @@ export class EatOutLikeService {
     })
     if (!eatOut) throw new NotFoundException('Eat out tidak ditemukan')
 
-    // Resolve eat_out_restaurant_id dari uuid kalau ada
-    let eatOutRestaurantId: bigint | undefined
-    if (dto.eat_out_restaurant_uuid) {
-      const eatOutRestaurant = await this.prisma.eatOutRestaurant.findUnique({
-        where: { eat_out_restaurant_uuid: dto.eat_out_restaurant_uuid },
-      })
-      if (!eatOutRestaurant) throw new NotFoundException('Restaurant tidak ditemukan')
-      eatOutRestaurantId = eatOutRestaurant.id
-    }
-
     await this.prisma.eatOutLike.upsert({
       where: {
         user_id_eat_out_id_mode: {
@@ -32,20 +22,15 @@ export class EatOutLikeService {
           mode,
         },
       },
-      update: {
-        is_liked:              dto.is_liked,
-        eat_out_restaurant_id: eatOutRestaurantId ?? null,
-      },
+      update: { is_liked: dto.is_liked },
       create: {
-        user_id:               userId,
-        eat_out_id:            eatOut.id,
-        eat_out_restaurant_id: eatOutRestaurantId ?? null,
-        is_liked:              dto.is_liked,
+        user_id:    userId,
+        eat_out_id: eatOut.id,
+        is_liked:   dto.is_liked,
         mode,
       },
     })
 
-    // Catat ke history
     await this.prisma.eatOutHistory.create({
       data: {
         user_id:    userId,
@@ -58,9 +43,8 @@ export class EatOutLikeService {
     return {
       message: dto.is_liked ? 'Berhasil like' : 'Berhasil unlike',
       data: {
-        eat_out_uuid:           dto.eat_out_uuid,
-        eat_out_restaurant_uuid: dto.eat_out_restaurant_uuid ?? null,
-        is_liked:               dto.is_liked,
+        eat_out_uuid: dto.eat_out_uuid,
+        is_liked:     dto.is_liked,
         mode,
       },
     }
@@ -99,10 +83,10 @@ export class EatOutLikeService {
     return {
       message: 'Status like',
       data: {
-        eat_out_uuid:    eatOutUuid,
-        is_liked:        like?.is_liked ?? false,
+        eat_out_uuid: eatOutUuid,
+        is_liked:     like?.is_liked ?? false,
         mode,
-        restaurant:      like?.eatOutRestaurant?.restaurant ?? null,
+        restaurant:   like?.eatOutRestaurant?.restaurant ?? null,
       },
     }
   }
@@ -115,21 +99,15 @@ export class EatOutLikeService {
       where,
       orderBy: { created_at: 'desc' },
       include: {
-        eatOut: {
-          include: {
-            restaurants: {
-              include: { restaurant: true }
-            },
-          },
-        },
+        eatOut: true,
         eatOutRestaurant: {
-          select: {
-            eat_out_restaurant_uuid: true,
+          include: {
             restaurant: {
               select: {
                 restaurant_uuid: true,
                 name:            true,
                 address:         true,
+                open_hours:      true,
                 lat:             true,
                 long:            true,
                 google_maps_url: true,
@@ -144,11 +122,33 @@ export class EatOutLikeService {
 
     return {
       message: 'Daftar yang disukai',
-      data: likes.map(l => ({
-        ...l.eatOut,
-        mode:                    l.mode,
-        selected_restaurant:     l.eatOutRestaurant?.restaurant ?? null, // restaurant yang dipilih saat like
-        eat_out_restaurant_uuid: l.eatOutRestaurant?.eat_out_restaurant_uuid ?? null,
+      data: likes.map((l: any) => ({
+        // Data eat out
+        id:                    l.eatOut.id,
+        eat_out_uuid:          l.eatOut.eat_out_uuid,
+        title:                 l.eatOut.title,
+        title_friendly:        l.eatOut.title_friendly,
+        description:           l.eatOut.description ?? null,
+        category:              l.eatOut.category,
+        type_mood:             l.eatOut.type_mood,
+        price:                 l.eatOut.price,
+        rating:                l.eatOut.rating,
+        image_url:             l.eatOut.image_url,
+        is_halal:              l.eatOut.is_halal,
+        is_near:               l.eatOut.is_near,
+        is_top_rating:         l.eatOut.is_top_rating,
+        score_pedas:           l.eatOut.score_pedas,
+        score_gurih:           l.eatOut.score_gurih,
+        score_berkuah:         l.eatOut.score_berkuah,
+        score_manis:           l.eatOut.score_manis,
+        score_toleransi_aroma: l.eatOut.score_toleransi_aroma,
+        created_at:            l.eatOut.created_at,
+        updated_at:            l.eatOut.updated_at,
+        // Restaurant yang dipilih saat like
+        restaurants:           l.eatOutRestaurant?.restaurant ?? null,
+        // Meta like
+        mode:                  l.mode,
+        liked_at:              l.created_at,
       })),
       meta: { total: likes.length },
     }

@@ -15,7 +15,7 @@ export class TasteProfileService {
     private masterTasteProfile: MasterTasteProfileService,
   ) {}
 
-  // ==================== GET REKOMENDASI + NEARBY RESTAURANT ====================
+  // ==================== GET REKOMENDASI ====================
 
   async getRecommendations(userId: number, userLat?: number, userLong?: number) {
     const tastePalette = await this.prisma.tastePalette.findUnique({
@@ -35,29 +35,22 @@ export class TasteProfileService {
     let expiresAt: Date
 
     if (existing && existing.expires_at > now) {
-      rawRecommendations = existing.recommendations as any[]
+      // Baca dari cache yang sudah disimpan (dari generate atau refresh)
+      this.logger.log(`[getRecommendations] hit cache user ${userId}, expires: ${existing.expires_at}`)
+      rawRecommendations = (existing.recommendations as any[]).map(
+        ({ restaurants: _r, nearest_restaurant: _n, nearby_restaurants: _nb, has_nearby: _h, ...rec }) => rec
+      )
       generatedAt = existing.generated_at
       expiresAt   = existing.expires_at
     } else {
+      // Generate dari master sesuai taste palette, sort by score, limit 10
+      this.logger.log(`[getRecommendations] cache miss user ${userId}, existing: ${existing?.expires_at ?? 'none'}, now: ${now}`)
       rawRecommendations = await this.generateForUser(userId, tastePalette)
       generatedAt = new Date()
       expiresAt   = new Date(Date.now() + 24 * 60 * 60 * 1000)
     }
 
-    // Enrich dengan data DB + distance
-    const recommendations = await this.enrichRecommendations(rawRecommendations, userLat, userLong)
-
-    // ✅ Selalu update cache dengan data enrich terbaru (tanpa distance_km)
-    await this.prisma.tasteProfileRecommendation.upsert({
-      where:  { user_id: userId },
-      update: { recommendations: this.stripDistanceForCache(recommendations) },
-      create: {
-        user_id:         userId,
-        recommendations: this.stripDistanceForCache(recommendations),
-        generated_at:    generatedAt,
-        expires_at:      expiresAt,
-      },
-    })
+    const recommendations = await this.enrichOnly(rawRecommendations, userLat, userLong)
 
     return {
       message: 'Rekomendasi taste profile',
@@ -68,88 +61,6 @@ export class TasteProfileService {
         has_location: !!(userLat && userLong),
       },
     }
-  }
-
-  private async enrichWithNearbyRestaurants(
-    recommendations: any[],
-    userLat:  number,
-    userLong: number,
-  ): Promise<any[]> {
-    const results: any[] = []
-
-    for (let i = 0; i < recommendations.length; i += 3) {
-      const batch = recommendations.slice(i, i + 3)
-
-      const enriched = await Promise.all(
-        batch.map(async (rec: any) => {
-          // Ambil data EatOut terbaru dari DB
-          const eatOut = rec.eat_out_uuid
-            ? await this.prisma.eatOut.findUnique({
-                where: { eat_out_uuid: rec.eat_out_uuid, deleted_at: null },
-                select: { eat_out_uuid: true, title_friendly: true, image_url: true, price: true, rating: true },
-              })
-            : await this.prisma.eatOut.findFirst({
-                where: {
-                  deleted_at: null,
-                  OR: [
-                    { title: { contains: rec.name } },
-                    { title: { contains: rec.name.split(' ').slice(0, 2).join(' ') } },
-                  ],
-                },
-                select: { eat_out_uuid: true, title_friendly: true, image_url: true, price: true, rating: true },
-              })
-
-          // Skip kalau lat/long 0
-          if (!userLat || !userLong) {
-            return {
-              ...rec,
-              eat_out_uuid:       eatOut?.eat_out_uuid   ?? rec.eat_out_uuid ?? null,
-              title_friendly:     eatOut?.title_friendly ?? null,
-              image_url:          eatOut?.image_url      ?? null,
-              price:              eatOut?.price          ?? 0,
-              rating:             eatOut?.rating         ?? 0,
-              nearest_restaurant: null,
-              nearby_restaurants: [],
-              has_nearby:         false,
-            }
-          }
-
-          const nearby = await this.googlePlaces.findNearbyRestaurants(
-            rec.name,
-            userLat,
-            userLong,
-            2000,
-          )
-
-          const eatOutUuid = eatOut?.eat_out_uuid ?? rec.eat_out_uuid
-          if (nearby.length > 0 && eatOutUuid) {
-            await this.saveNearbyToDb(eatOutUuid, nearby)
-          } else if (nearby.length > 0 && rec.name) {
-            const found = await this.prisma.eatOut.findFirst({
-              where: { title: rec.name, deleted_at: null },
-            })
-            if (found) await this.saveNearbyToDb(found.eat_out_uuid, nearby)
-          }
-
-          return {
-            ...rec,
-            eat_out_uuid:       eatOut?.eat_out_uuid   ?? rec.eat_out_uuid ?? null,
-            title_friendly:     eatOut?.title_friendly ?? null,
-            image_url:          eatOut?.image_url      ?? null,
-            price:              eatOut?.price          ?? 0,
-            rating:             eatOut?.rating         ?? 0,
-            restaurants:        rec.restaurants        ?? [],
-            nearest_restaurant: nearby[0]              ?? null,
-            nearby_restaurants: nearby.slice(0, 3),
-            has_nearby:         nearby.length > 0,
-          }
-        })
-      )
-
-      results.push(...enriched)
-    }
-
-    return results
   }
 
   async getMyProfile(userId: number) {
@@ -170,14 +81,12 @@ export class TasteProfileService {
       throw new NotFoundException('Taste palette belum ada')
     }
 
-    // ✅ Ambil eat_out_id yang sudah di-like atau unlike oleh user
     const likedOrUnliked = await this.prisma.eatOutLike.findMany({
       where:  { user_id: userId },
       select: { eat_out_id: true },
     })
     const excludedEatOutIds = likedOrUnliked.map((l: any) => l.eat_out_id.toString())
 
-    // ✅ Ambil langsung dari master terbaru
     const matchedMaster = await this.masterTasteProfile.findMatchingMaster({
       spicy:                 tastePalette.spicy,
       savory:                tastePalette.savory,
@@ -200,12 +109,15 @@ export class TasteProfileService {
           eat_out_id:   e.eatOut.id.toString(),
         }))
 
-      const filtered = allEatOuts
-        .filter((rec: any) => !excludedEatOutIds.includes(rec.eat_out_id))
+      const filtered = allEatOuts.filter((rec: any) => !excludedEatOutIds.includes(rec.eat_out_id))
 
-      const shuffled = filtered.sort(() => Math.random() - 0.5)
-
-      baseRecommendations = shuffled
+      // Fisher-Yates shuffle agar setiap refresh datanya berubah
+      const pool = [...filtered]
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]]
+      }
+      baseRecommendations = pool
         .slice(0, 10)
         .map((rec: any, index: number) => {
           const { eat_out_id, ...rest } = rec
@@ -224,88 +136,22 @@ export class TasteProfileService {
         })
       )
 
-      const existing = await this.prisma.tasteProfileRecommendation.findUnique({
-        where: { user_id: userId },
-      })
-
-      const raw = existing
-        ? existing.recommendations as any[]
-        : await this.generateForUser(userId, tastePalette)
-
-      baseRecommendations = raw.filter((rec: any) =>
-        !excludedUuids.includes(rec.eat_out_uuid)
-      )
+      const fresh = await this.generateForUser(userId, tastePalette)
+      baseRecommendations = fresh.filter((rec: any) => !excludedUuids.includes(rec.eat_out_uuid))
     }
 
-    // Re-enrich dari DB relasi EatOut
-    const enriched = await Promise.all(
-      baseRecommendations.map(async (rec: any) => {
-        if (!rec.eat_out_uuid) return rec
+    const enriched = await this.enrichOnly(baseRecommendations, userLat, userLong)
 
-        const eatOut = await this.prisma.eatOut.findUnique({
-          where: { eat_out_uuid: rec.eat_out_uuid, deleted_at: null },
-          select: {
-            eat_out_uuid:   true,
-            title_friendly: true,
-            image_url:      true,
-            price:          true,
-            rating:         true,
-            restaurants: {
-              select: {
-                eat_out_restaurant_uuid: true, // 👈 tambah
-                restaurant: {
-                  select: {
-                    name:            true,
-                    address:         true,
-                    lat:             true,
-                    long:            true,
-                    google_maps_url: true,
-                    rating:          true,
-                    image_url:       true,
-                  }
-                }
-              }
-            }
-          },
-        })
-
-        if (!eatOut) return rec
-
-        const dbRestaurants = eatOut.restaurants?.map((r: any) => ({
-          eat_out_restaurant_uuid: r.eat_out_restaurant_uuid, // 👈 tambah
-          ...r.restaurant,
-          distance_km: (userLat && userLong && r.restaurant.lat && r.restaurant.long)
-            ? this.calculateDistance(userLat, userLong, r.restaurant.lat, r.restaurant.long)
-            : null,
-        })) ?? []
-
-        const sortedRestaurants = userLat && userLong
-          ? [...dbRestaurants].sort((a: any, b: any) => (a.distance_km ?? 999) - (b.distance_km ?? 999))
-          : dbRestaurants
-
-        return {
-          ...rec,
-          title_friendly:     eatOut.title_friendly ?? rec.title_friendly,
-          image_url:          eatOut.image_url      ?? rec.image_url,
-          price:              eatOut.price          ?? rec.price,
-          rating:             eatOut.rating         ?? rec.rating,
-          restaurants:        sortedRestaurants,
-          nearest_restaurant: sortedRestaurants[0]  ?? null,
-          nearby_restaurants: sortedRestaurants.slice(0, 3),
-          has_nearby:         sortedRestaurants.length > 0,
-        }
-      })
-    )
-
+    // Simpan raw (sebelum shuffle) ke cache agar setiap hit selalu re-shuffle
     await this.prisma.tasteProfileRecommendation.upsert({
       where:  { user_id: userId },
       create: {
         user_id:         userId,
-        recommendations: enriched,
+        recommendations: baseRecommendations,
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
       update: {
-        recommendations: enriched,
+        recommendations: baseRecommendations,
         generated_at:    new Date(),
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
@@ -325,7 +171,6 @@ export class TasteProfileService {
   // ==================== GENERATE AI ====================
 
   async generateForUser(userId: number, tastePalette: any) {
-
     const matchedMaster = await this.masterTasteProfile.findMatchingMaster({
       spicy:                 tastePalette.spicy,
       savory:                tastePalette.savory,
@@ -337,25 +182,17 @@ export class TasteProfileService {
     let recommendations: any[]
 
     if (matchedMaster && matchedMaster.eatOuts?.length > 0) {
-      recommendations = matchedMaster.eatOuts
-        .sort((a: any, b: any) => a.rank - b.rank)
-        .map((e: any) => ({
-          rank:         e.rank,
+      // Sort by match_score desc, limit 10
+      recommendations = [...matchedMaster.eatOuts]
+        .sort((a: any, b: any) => b.match_score - a.match_score)
+        .slice(0, 10)
+        .map((e: any, index: number) => ({
+          rank:         index + 1,
           match_score:  e.match_score,
           eat_out_uuid: e.eatOut.eat_out_uuid,
           name:         e.eatOut.title,
           category:     e.eatOut.category,
           type_mood:    e.eatOut.type_mood,
-          restaurants:  e.eatOut.restaurants?.map((r: any) => ({
-            eat_out_restaurant_uuid: r.eat_out_restaurant_uuid, // 👈 tambah
-            name:            r.restaurant.name,
-            address:         r.restaurant.address,
-            lat:             r.restaurant.lat,
-            long:            r.restaurant.long,
-            google_maps_url: r.restaurant.google_maps_url,
-            rating:          r.restaurant.rating,
-            image_url:       r.restaurant.image_url,
-          })) ?? [],
         }))
     } else {
       const prompt = this.buildPrompt(tastePalette)
@@ -364,10 +201,6 @@ export class TasteProfileService {
         const raw    = await this.openai.chat(prompt)
         const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim())
         const aiRecs = parsed.rekomendasi
-
-        const enriched = await this.enrichWithNearbyRestaurants(
-          aiRecs, 0, 0,
-        ).catch(() => aiRecs)
 
         const tasteType = Array.isArray(tastePalette.taste_type)
           ? tastePalette.taste_type.join(', ')
@@ -380,10 +213,10 @@ export class TasteProfileService {
           bear_fruit:      tastePalette.bear_fruit,
           sweet:           tastePalette.sweet,
           strong_odor:     tastePalette.strong_odor_tolerance,
-          recommendations: enriched,
+          recommendations: aiRecs,
         })
 
-        recommendations = result.recommendations ?? enriched
+        recommendations = result.recommendations ?? aiRecs
       } catch (error) {
         recommendations = []
       }
@@ -453,10 +286,6 @@ export class TasteProfileService {
   // ==================== CRONJOB ====================
 
   async generateAllUsers() {
-
-    const defaultLat  = -6.2088
-    const defaultLong = 106.8456
-
     const users = await this.prisma.tastePalette.findMany({
       where:  { deleted_at: null },
       select: { user_id: true },
@@ -473,22 +302,6 @@ export class TasteProfileService {
         if (!tastePalette) continue
 
         await this.generateForUser(Number(user.user_id), tastePalette)
-
-        const existing = await this.prisma.tasteProfileRecommendation.findUnique({
-          where: { user_id: user.user_id },
-        })
-        if (existing) {
-          const enriched = await this.enrichWithNearbyRestaurants(
-            existing.recommendations as any[],
-            defaultLat,
-            defaultLong,
-          )
-          await this.prisma.tasteProfileRecommendation.update({
-            where: { user_id: user.user_id },
-            data:  { recommendations: enriched },
-          })
-        }
-
         success++
         await new Promise(resolve => setTimeout(resolve, 1000))
       } catch (error) {
@@ -497,6 +310,141 @@ export class TasteProfileService {
     }
 
     return { success, failed, total: users.length }
+  }
+
+  // ==================== PRIVATE HELPERS ====================
+
+  // Enrich tanpa shuffle — untuk getRecommendations (urutan tetap)
+  private async enrichOnly(
+    recommendations: any[],
+    userLat?: number,
+    userLong?: number,
+  ): Promise<any[]> {
+    return Promise.all(
+      recommendations.map(async (rec: any) => {
+        return this.enrichSingle(rec, userLat, userLong)
+      })
+    )
+  }
+
+  // Enrich dengan shuffle — untuk forceRefresh (urutan random)
+  private async enrichRecommendations(
+    recommendations: any[],
+    userLat?: number,
+    userLong?: number,
+  ): Promise<any[]> {
+    const pool = [...recommendations]
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+    const shuffled = pool
+      .slice(0, 10)
+      .map((rec, index) => ({ ...rec, rank: index + 1 }))
+
+    return Promise.all(
+      shuffled.map(async (rec: any) => {
+        if (!rec.eat_out_uuid) return rec
+
+        const eatOut = await this.prisma.eatOut.findUnique({
+          where: { eat_out_uuid: rec.eat_out_uuid, deleted_at: null },
+          select: {
+            eat_out_uuid:   true,
+            restaurants: {
+              select: {
+                restaurant: { select: { lat: true, long: true } }
+              }
+            },
+            title_friendly: true,
+            description:    true,
+            image_url:      true,
+            price:          true,
+            rating:         true,
+          },
+        })
+
+        if (!eatOut) return rec
+
+        // Ambil distance dari restaurant terdekat
+        let distance_km: number | null = null
+        if (userLat && userLong && (eatOut as any).restaurants?.length > 0) {
+          const nearest = (eatOut as any).restaurants
+            .map((r: any) => r.restaurant)
+            .filter((r: any) => r.lat && r.long)
+            .map((r: any) => this.calculateDistance(userLat, userLong, r.lat, r.long))
+            .sort((a: number, b: number) => a - b)[0] ?? null
+          distance_km = nearest
+        }
+
+
+
+
+
+
+
+
+
+
+        return {
+          ...rec,
+          title_friendly: eatOut.title_friendly ?? rec.title_friendly,
+          description:    eatOut.description    ?? rec.description    ?? null,
+          image_url:      eatOut.image_url      ?? rec.image_url,
+          price:          eatOut.price          ?? rec.price,
+          rating:         eatOut.rating         ?? rec.rating,
+          distance_km,
+        }
+      })
+    )
+  }
+
+  private async enrichSingle(rec: any, userLat?: number, userLong?: number): Promise<any> {
+    if (!rec.eat_out_uuid) return rec
+
+    const eatOut = await this.prisma.eatOut.findUnique({
+      where: { eat_out_uuid: rec.eat_out_uuid, deleted_at: null },
+      select: {
+        eat_out_uuid:   true,
+        title_friendly: true,
+        description:    true,
+        image_url:      true,
+        price:          true,
+        rating:         true,
+        restaurants: {
+          select: { restaurant: { select: { lat: true, long: true } } }
+        },
+      },
+    })
+
+    if (!eatOut) return rec
+
+    let distance_km: number | null = null
+    if (userLat && userLong && (eatOut as any).restaurants?.length > 0) {
+      const nearest = (eatOut as any).restaurants
+        .map((r: any) => r.restaurant)
+        .filter((r: any) => r.lat && r.long)
+        .map((r: any) => this.calculateDistance(userLat, userLong, r.lat, r.long))
+        .sort((a: number, b: number) => a - b)[0] ?? null
+      distance_km = nearest
+    }
+
+    return {
+      ...rec,
+      title_friendly: eatOut.title_friendly ?? rec.title_friendly,
+      description:    eatOut.description    ?? rec.description    ?? null,
+      image_url:      eatOut.image_url      ?? rec.image_url,
+      price:          eatOut.price          ?? rec.price,
+      rating:         eatOut.rating         ?? rec.rating,
+      distance_km,
+    }
+  }
+
+  /** Simpan ke cache tanpa field yang bisa berubah per-request */
+  private stripForCache(recommendations: any[]): any[] {
+    return recommendations.map((rec: any) => {
+      const { distance_km, ...rest } = rec
+      return rest
+    })
   }
 
   private async saveNearbyToDb(eatOutUuid: string, nearbyRestaurants: any[]) {
@@ -574,26 +522,6 @@ export class TasteProfileService {
     }
   }
 
-  private async downloadMissingPhotos(recommendations: any[]) {
-    for (const rec of recommendations) {
-      if (!rec.eat_out_uuid) continue
-      if (rec.image_url) continue
-
-      try {
-        const savedPath = await this.googlePlaces.searchAndDownloadPhoto(rec.name)
-        if (savedPath) {
-          await this.prisma.eatOut.update({
-            where: { eat_out_uuid: rec.eat_out_uuid },
-            data:  { image_url: savedPath },
-          })
-          rec.image_url = savedPath
-        }
-      } catch (error) {
-        this.logger.error(`Failed to download photo for ${rec.name}:`, error)
-      }
-    }
-  }
-
   private calculateDistance(lat1: number, long1: number, lat2: number, long2: number): number {
     const R    = 6371
     const dLat = (lat2 - lat1) * (Math.PI / 180)
@@ -604,80 +532,5 @@ export class TasteProfileService {
       Math.cos(lat2 * (Math.PI / 180)) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2)
     return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10
-  }
-
-  private async enrichRecommendations(
-    recommendations: any[],
-    userLat?: number,
-    userLong?: number,
-  ): Promise<any[]> {
-    return Promise.all(
-      recommendations.map(async (rec: any) => {
-        if (!rec.eat_out_uuid) return rec
-
-        const eatOut = await this.prisma.eatOut.findUnique({
-          where: { eat_out_uuid: rec.eat_out_uuid, deleted_at: null },
-          select: {
-            eat_out_uuid:   true,
-            title_friendly: true,
-            image_url:      true,
-            price:          true,
-            rating:         true,
-            restaurants: {
-              select: {
-                eat_out_restaurant_uuid: true, // 👈 tambah
-                restaurant: {
-                  select: {
-                    name:            true,
-                    address:         true,
-                    lat:             true,
-                    long:            true,
-                    google_maps_url: true,
-                    rating:          true,
-                    image_url:       true,
-                  }
-                }
-              }
-            }
-          },
-        })
-
-        if (!eatOut) return rec
-
-        const dbRestaurants = eatOut.restaurants?.map((r: any) => ({
-          eat_out_restaurant_uuid: r.eat_out_restaurant_uuid, // 👈 tambah
-          ...r.restaurant,
-          distance_km: (userLat && userLong && r.restaurant.lat && r.restaurant.long)
-            ? this.calculateDistance(userLat, userLong, r.restaurant.lat, r.restaurant.long)
-            : null,
-        })) ?? []
-
-        const sortedRestaurants = userLat && userLong
-          ? [...dbRestaurants].sort((a: any, b: any) => (a.distance_km ?? 999) - (b.distance_km ?? 999))
-          : dbRestaurants
-
-        return {
-          ...rec,
-          title_friendly:     eatOut.title_friendly ?? rec.title_friendly,
-          image_url:          eatOut.image_url      ?? rec.image_url,
-          price:              eatOut.price          ?? rec.price,
-          rating:             eatOut.rating         ?? rec.rating,
-          restaurants:        sortedRestaurants,
-          nearest_restaurant: sortedRestaurants[0]  ?? null,
-          nearby_restaurants: sortedRestaurants.slice(0, 3),
-          has_nearby:         sortedRestaurants.length > 0,
-        }
-      })
-    )
-  }
-
-  private stripDistanceForCache(recommendations: any[]): any[] {
-    return recommendations.map((rec: any) => {
-      const { nearest_restaurant, nearby_restaurants, has_nearby, ...rest } = rec
-      return {
-        ...rest,
-        restaurants: rec.restaurants?.map(({ distance_km: _, ...r }: any) => r) ?? [],
-      }
-    })
   }
 }

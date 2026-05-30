@@ -279,24 +279,44 @@ export class MasterTasteProfileService {
         }
       }
     })
-
+   
     if (masters.length === 0) return null
-
-    const scored = masters.map(master => ({
-      master,
-      score: this.calculateSimilarity(tastePalette, master),
-    }))
-
-    scored.sort((a, b) => b.score - a.score)
-    const best = scored[0]
-
-    if (best.score >= 70) {
-      this.logger.log(`Matched master: ${best.master.name} (${best.score.toFixed(1)}%)`)
-      return best.master
+   
+    const scored = masters
+      .map(master => ({
+        master,
+        score: this.calculateSimilarity(tastePalette, master),
+      }))
+      .filter(s => s.score >= 70)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3) // Ambil top 3 master yang mirip
+   
+    if (scored.length === 0) return null
+   
+    this.logger.log(
+      `Matched ${scored.length} masters: ${scored.map(s => `${s.master.name} (${s.score.toFixed(1)}%)`).join(', ')}`
+    )
+   
+    if (scored.length === 1) return scored[0].master
+   
+    // Gabungkan eatOuts dari semua master yang cocok, dedupe by eat_out_uuid
+    const seen    = new Set<string>()
+    const merged  = { ...scored[0].master, eatOuts: [] as any[] }
+   
+    for (const { master } of scored) {
+      for (const eatOutRel of master.eatOuts) {
+        const uuid = eatOutRel.eatOut?.eat_out_uuid
+        if (uuid && !seen.has(uuid)) {
+          seen.add(uuid)
+          merged.eatOuts.push(eatOutRel)
+        }
+      }
     }
-
-    return null
+   
+    this.logger.log(`Merged pool size: ${merged.eatOuts.length} eat outs`)
+    return merged
   }
+  
 
   private calculateSimilarity(palette: any, master: any): number {
     const tolerance = master.tolerance ?? 2.0
