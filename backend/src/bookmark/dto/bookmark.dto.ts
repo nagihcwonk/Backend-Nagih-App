@@ -7,10 +7,15 @@ export class CreateBookmarkDto {
   @IsIn(['eat_out_restaurant', 'recipe', 'food_drink'])
   type: string
 
-  @ApiPropertyOptional({ description: 'UUID eat_out_restaurant (untuk type eat_out_restaurant)' })
+  @ApiPropertyOptional({ description: 'UUID eat out (untuk type eat_out_restaurant)' })
   @IsOptional()
   @IsUUID()
-  eat_out_restaurant_uuid?: string
+  eat_out_uuid?: string
+
+  @ApiPropertyOptional({ description: 'UUID restaurant (untuk type eat_out_restaurant)' })
+  @IsOptional()
+  @IsUUID()
+  restaurant_uuid?: string
 
   @ApiPropertyOptional({ description: 'UUID reference (untuk recipe / food_drink)' })
   @IsOptional()

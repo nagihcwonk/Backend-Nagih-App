@@ -18,6 +18,7 @@ export class TasteProfileService {
   // ==================== GET REKOMENDASI ====================
 
   async getRecommendations(userId: number, userLat?: number, userLong?: number) {
+    try {
     const tastePalette = await this.prisma.tastePalette.findUnique({
       where: { user_id: userId },
     })
@@ -29,6 +30,20 @@ export class TasteProfileService {
       where: { user_id: userId },
     })
 
+    // Hanya exclude yang is_liked: true, yang unlike boleh muncul lagi
+    const likedOrUnliked = await this.prisma.eatOutLike.findMany({
+      where:  { user_id: userId, is_liked: true },
+      select: { eat_out_id: true },
+    })
+    const excludedEatOutIds   = likedOrUnliked.map((l: any) => l.eat_out_id)
+    const excludedEatOutUuids = new Set(
+      await Promise.all(excludedEatOutIds.map(async (id: any) => {
+        const e = await this.prisma.eatOut.findFirst({ where: { id: BigInt(id) }, select: { eat_out_uuid: true } })
+        return e?.eat_out_uuid ?? ''
+      }))
+    )
+    this.logger.log(`[exclude] liked ids: ${excludedEatOutIds.join(',')} | uuids: ${[...excludedEatOutUuids].join(',')}`)
+
     const now = new Date()
     let rawRecommendations: any[]
     let generatedAt: Date
@@ -37,20 +52,40 @@ export class TasteProfileService {
     if (existing && existing.expires_at > now) {
       // Baca dari cache yang sudah disimpan (dari generate atau refresh)
       this.logger.log(`[getRecommendations] hit cache user ${userId}, expires: ${existing.expires_at}`)
-      rawRecommendations = (existing.recommendations as any[]).map(
-        ({ restaurants: _r, nearest_restaurant: _n, nearby_restaurants: _nb, has_nearby: _h, ...rec }) => rec
-      )
+      // Parse cache — kalau gagal (data lama tidak valid), generate ulang
+      try {
+        const cached = existing.recommendations
+        const parsed = Array.isArray(cached)
+          ? cached
+          : JSON.parse(cached as string)
+        rawRecommendations = parsed
+          .map(({ restaurants: _r, nearest_restaurant: _n, nearby_restaurants: _nb, has_nearby: _h, ...rec }: any) => rec)
+          .filter((rec: any) => !excludedEatOutUuids.has(rec.eat_out_uuid))
+      } catch {
+        this.logger.warn(`[getRecommendations] cache corrupt user ${userId}, regenerating...`)
+        rawRecommendations = await this.generateForUser(userId, tastePalette)
+        generatedAt = new Date()
+        expiresAt   = new Date(Date.now() + 24 * 60 * 60 * 1000)
+      }
       generatedAt = existing.generated_at
       expiresAt   = existing.expires_at
     } else {
       // Generate dari master sesuai taste palette, sort by score, limit 10
       this.logger.log(`[getRecommendations] cache miss user ${userId}, existing: ${existing?.expires_at ?? 'none'}, now: ${now}`)
-      rawRecommendations = await this.generateForUser(userId, tastePalette)
+      rawRecommendations = await this.generateForUser(userId, tastePalette, excludedEatOutUuids)
       generatedAt = new Date()
       expiresAt   = new Date(Date.now() + 24 * 60 * 60 * 1000)
     }
 
+    // Kalau setelah filter kosong, generate ulang dari master
+    if (rawRecommendations.length === 0) {
+      this.logger.log(`[getRecommendations] all filtered out, regenerating for user ${userId}`)
+      rawRecommendations = await this.generateForUser(userId, tastePalette, new Set())
+    }
+
+    console.log('[DEBUG] rawRecommendations count:', rawRecommendations.length)
     const recommendations = await this.enrichOnly(rawRecommendations, userLat, userLong)
+    console.log('[DEBUG] enriched count:', recommendations.length)
 
     return {
       message: 'Rekomendasi taste profile',
@@ -60,6 +95,10 @@ export class TasteProfileService {
         expires_at:   expiresAt,
         has_location: !!(userLat && userLong),
       },
+    }
+    } catch (err: any) {
+      console.error('[ERROR] getRecommendations:', err?.message, err?.stack)
+      throw err
     }
   }
 
@@ -81,8 +120,9 @@ export class TasteProfileService {
       throw new NotFoundException('Taste palette belum ada')
     }
 
+    // Hanya exclude yang is_liked: true, yang unlike boleh muncul lagi
     const likedOrUnliked = await this.prisma.eatOutLike.findMany({
-      where:  { user_id: userId },
+      where:  { user_id: userId, is_liked: true },
       select: { eat_out_id: true },
     })
     const excludedEatOutIds = likedOrUnliked.map((l: any) => l.eat_out_id.toString())
@@ -111,8 +151,30 @@ export class TasteProfileService {
 
       const filtered = allEatOuts.filter((rec: any) => !excludedEatOutIds.includes(rec.eat_out_id))
 
-      // Fisher-Yates shuffle agar setiap refresh datanya berubah
-      const pool = [...filtered]
+      // Kalau semua sudah di-like, ambil eat out lain dari DB yang belum di-like
+      let pool: any[]
+      if (filtered.length > 0) {
+        pool = [...filtered]
+      } else {
+        this.logger.log(`[forceRefresh] semua eat out di master sudah di-like, ambil dari DB`)
+        const likedIds = likedOrUnliked.map((l: any) => l.eat_out_id)
+        const freshEatOuts = await this.prisma.eatOut.findMany({
+          where: {
+            deleted_at: null,
+            id: { notIn: likedIds },
+          },
+          select: { id: true, eat_out_uuid: true, title: true, category: true, type_mood: true },
+          take: 30,
+        })
+        pool = freshEatOuts.map((e: any, index: number) => ({
+          rank:         index + 1,
+          match_score:  50,
+          eat_out_uuid: e.eat_out_uuid,
+          name:         e.title,
+          category:     e.category,
+          type_mood:    e.type_mood,
+        }))
+      }
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]]
@@ -124,7 +186,7 @@ export class TasteProfileService {
           return { ...rest, rank: index + 1 }
         })
 
-      this.logger.log(`Total: ${allEatOuts.length}, After filter: ${filtered.length}, Taken: ${baseRecommendations.length}`)
+      this.logger.log(`Total: ${allEatOuts.length}, After filter: ${filtered.length}, Taken: ${baseRecommendations.length}${filtered.length === 0 ? ' (pool reset)' : ''}`)
     } else {
       const excludedUuids = await Promise.all(
         excludedEatOutIds.map(async (id: any) => {
@@ -147,11 +209,11 @@ export class TasteProfileService {
       where:  { user_id: userId },
       create: {
         user_id:         userId,
-        recommendations: baseRecommendations,
+        recommendations: JSON.stringify(baseRecommendations),
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
       update: {
-        recommendations: baseRecommendations,
+        recommendations: JSON.stringify(baseRecommendations),
         generated_at:    new Date(),
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
@@ -170,7 +232,7 @@ export class TasteProfileService {
 
   // ==================== GENERATE AI ====================
 
-  async generateForUser(userId: number, tastePalette: any) {
+  async generateForUser(userId: number, tastePalette: any, excludedUuids: Set<string> = new Set()) {
     const matchedMaster = await this.masterTasteProfile.findMatchingMaster({
       spicy:                 tastePalette.spicy,
       savory:                tastePalette.savory,
@@ -182,8 +244,9 @@ export class TasteProfileService {
     let recommendations: any[]
 
     if (matchedMaster && matchedMaster.eatOuts?.length > 0) {
-      // Sort by match_score desc, limit 10
+      // Sort by match_score desc, exclude liked/unliked, limit 10
       recommendations = [...matchedMaster.eatOuts]
+        .filter((e: any) => !excludedUuids.has(e.eatOut.eat_out_uuid))
         .sort((a: any, b: any) => b.match_score - a.match_score)
         .slice(0, 10)
         .map((e: any, index: number) => ({
@@ -226,11 +289,11 @@ export class TasteProfileService {
       where:  { user_id: userId },
       create: {
         user_id:         userId,
-        recommendations,
+        recommendations: JSON.stringify(recommendations),
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
       update: {
-        recommendations,
+        recommendations: JSON.stringify(recommendations),
         generated_at: new Date(),
         expires_at:   new Date(Date.now() + 24 * 60 * 60 * 1000),
       },

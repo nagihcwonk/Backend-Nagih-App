@@ -84,7 +84,7 @@ export class CookSelfService {
             category:    recipe.category    ?? {},
             description: recipe.description ?? '',
             image_url:   recipe.image?.thumbnail ?? null,
-            image_type:  recipe.image?.thumbnail ? 'system' : 'ai',  // ← simpan ke DB
+            image_type:  recipe.image?.thumbnail ? 'system' : 'ai',
             meta:        recipe.meta        ?? {},
             ingredients: this.stripIngredients(recipe.ingredients ?? []),
             steps:       this.stripSteps(recipe.steps ?? []),
@@ -115,7 +115,7 @@ export class CookSelfService {
         recipe_uuid:     m.recipe_uuid,
         cook_percentage: tastePalette ? this.calcMatchScore({ flavour: m.flavour }, tastePalette) : 80,
         type:            'master',
-        image_type:      m.image_url ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
+        image_type:      m.image_url ? 'system' : 'ai',
         recipe:          m,
       })),
     }
@@ -157,7 +157,7 @@ export class CookSelfService {
             session_id:      sessionId,
             request_message: message,
             recipes:         [enriched],
-            image_type:      imageType,  // ← simpan ke DB
+            image_type:      imageType,
           },
         })
       })
@@ -168,11 +168,11 @@ export class CookSelfService {
       type:       'user',
       session_id: sessionId,
       data: saved.map(s => {
-        const recipe = (s.recipes as any[])[0]
+        const recipe = (JSON.parse(s.recipes as unknown as string) as any[])[0]
         return {
           recipe_uuid: s.recipe_uuid,
           type:        'user',
-          image_type:  recipe?.image?.thumbnail ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
+          image_type:  recipe?.image?.thumbnail ? 'system' : 'ai',
           recipe,
         }
       }),
@@ -191,20 +191,20 @@ export class CookSelfService {
         where: { user_id_master_recipe_id: { user_id: userId, master_recipe_id: master.id } },
       })
 
-      const checkedIngredients = (progress?.checked_ingredients as string[]) ?? []
-      const doneSteps          = (progress?.done_steps as number[])          ?? []
+      const checkedIngredients = (JSON.parse((progress?.checked_ingredients ?? '[]') as unknown as string) as string[])
+      const doneSteps          = (JSON.parse((progress?.done_steps ?? '[]') as unknown as string) as number[])
 
       return {
         message: 'Detail resep',
         type:    'master',
         data: {
           ...master,
-          image_type: master.image_url ? 'system' : 'ai',  // ← tambah di detail juga
-          ingredients: (master.ingredients as any[]).map(ing => ({
+          image_type: master.image_url ? 'system' : 'ai',
+          ingredients: (JSON.parse(master.ingredients as unknown as string) as any[]).map(ing => ({
             ...ing,
             checked: checkedIngredients.includes(ing.id),
           })),
-          steps: (master.steps as any[]).map(step => ({
+          steps: (JSON.parse(master.steps as unknown as string) as any[]).map(step => ({
             ...step,
             status: doneSteps.includes(step.step) ? 'done' : 'pending',
           })),
@@ -218,13 +218,13 @@ export class CookSelfService {
     })
     if (!userRecipe) throw new NotFoundException('Resep tidak ditemukan')
 
-    const recipe = (userRecipe.recipes as any[])[0]
+    const recipe = (JSON.parse(userRecipe.recipes as unknown as string) as any[])[0]
     return {
       message: 'Detail resep',
       type:    'user',
       data: {
         ...userRecipe,
-        image_type: recipe?.image?.thumbnail ? 'system' : 'ai',  // ← tambah di detail juga
+        image_type: recipe?.image?.thumbnail ? 'system' : 'ai',
       },
     }
   }
@@ -255,25 +255,25 @@ export class CookSelfService {
       update: {},
     })
 
-    let list = (progress.checked_ingredients as string[]) ?? []
+    let list = JSON.parse((progress.checked_ingredients ?? '[]') as unknown as string) as string[]
     list     = checked ? [...new Set([...list, ingredientId])] : list.filter(id => id !== ingredientId)
 
     await this.prisma.userCookSelfProgress.update({
       where: { id: progress.id },
-      data:  { checked_ingredients: list },
+      data:  { checked_ingredients: JSON.stringify(list) },
     })
 
     return { message: 'Status bahan diupdate', data: { ingredient_id: ingredientId, checked } }
   }
 
   private async updateUserIngredient(userRecipe: any, ingredientId: string, checked: boolean) {
-    const recipes    = userRecipe.recipes as any[]
+    const recipes    = JSON.parse(userRecipe.recipes as unknown as string) as any[]
     const ingredient = recipes[0]?.ingredients?.find((i: any) => i.id === ingredientId)
     if (ingredient) ingredient.checked = checked
 
     await this.prisma.cookSelfRecipe.update({
       where: { id: userRecipe.id },
-      data:  { recipes },
+      data:  { recipes: JSON.stringify(recipes) },
     })
 
     return { message: 'Status bahan diupdate', data: { ingredient_id: ingredientId, checked } }
@@ -305,17 +305,17 @@ export class CookSelfService {
       update: {},
     })
 
-    let doneSteps = (progress.done_steps as number[]) ?? []
+    let doneSteps = JSON.parse((progress.done_steps ?? '[]') as unknown as string) as number[]
     doneSteps     = status === 'done'
       ? [...new Set([...doneSteps, stepNumber])]
       : doneSteps.filter(n => n !== stepNumber)
 
-    const totalSteps = (master.steps as any[]).length
+    const totalSteps = (JSON.parse(master.steps as unknown as string) as any[]).length
     const newStatus  = doneSteps.length === totalSteps ? 'completed' : 'in_progress'
 
     await this.prisma.userCookSelfProgress.update({
       where: { id: progress.id },
-      data:  { done_steps: doneSteps, status: newStatus },
+      data:  { done_steps: JSON.stringify(doneSteps), status: newStatus },
     })
 
     return {
@@ -325,95 +325,98 @@ export class CookSelfService {
   }
 
   private async updateUserStep(userRecipe: any, stepNumber: number, status: 'pending' | 'done') {
-    const recipes = userRecipe.recipes as any[]
+    const recipes = JSON.parse(userRecipe.recipes as unknown as string) as any[]
     const step    = recipes[0]?.steps?.find((s: any) => s.step === stepNumber)
     if (step) step.status = status
 
     await this.prisma.cookSelfRecipe.update({
       where: { id: userRecipe.id },
-      data:  { recipes },
+      data:  { recipes: JSON.stringify(recipes) },
     })
 
     return { message: 'Status step diupdate', data: { step_number: stepNumber, status } }
   }
 
-  // ==================== LIST CAMPUR (MASTER + USER) ====================
+  // ==================== LIST CAMPUR (MASTER + USER) - RANDOM, TANPA PAGINATION ====================
 
-  async getList(userId: number, query: QueryCookSelfDto) {
-    const { page = 1, limit = 10 } = query
-    const skip = (page - 1) * limit
-
+  async getList(userId: number) {
     const tastePalette = await this.prisma.tastePalette.findUnique({
       where: { user_id: userId },
     })
 
-    const [totalUser, totalMaster] = await Promise.all([
-      this.prisma.cookSelfRecipe.count({
-        where: { user_id: userId },
+    // Ambil recipe_id yang sudah di-like
+    const likedMasterIds = await this.prisma.cookSelfLike.findMany({
+      where:   { user_id: userId, is_liked: true, master_recipe_id: { not: null } },
+      select:  { master_recipe_id: true },
+    })
+    const likedUserIds = await this.prisma.cookSelfLike.findMany({
+      where:   { user_id: userId, is_liked: true, user_recipe_id: { not: null } },
+      select:  { user_recipe_id: true },
+    })
+
+    const excludedMasterIds = likedMasterIds.map((l: any) => l.master_recipe_id)
+    const excludedUserIds   = likedUserIds.map((l: any) => l.user_recipe_id)
+
+    // Ambil semua master & user recipe yang belum di-like
+    const [masterRecipes, userRecipes] = await Promise.all([
+      this.prisma.masterCookSelfRecipe.findMany({
+        where: {
+          deleted_at: null,
+          ...(excludedMasterIds.length > 0 && { id: { notIn: excludedMasterIds } }),
+        },
       }),
-      this.prisma.masterCookSelfRecipe.count({
-        where: { deleted_at: null },
+      this.prisma.cookSelfRecipe.findMany({
+        where: {
+          user_id: userId,
+          ...(excludedUserIds.length > 0 && { id: { notIn: excludedUserIds } }),
+        },
       }),
     ])
 
-    const total      = totalUser + totalMaster
-    const userSkip   = Math.min(skip, totalUser)
-    const userTake   = Math.max(0, Math.min(limit, totalUser - userSkip))
-    const masterSkip = Math.max(0, skip - totalUser)
-    const masterTake = Math.max(0, limit - userTake)
 
-    const [userRecipes, masterRecipes] = await Promise.all([
-      userTake > 0
-        ? this.prisma.cookSelfRecipe.findMany({
-            where:   { user_id: userId },
-            skip:    userSkip,
-            take:    userTake,
-            orderBy: { created_at: 'desc' },
-          })
-        : [],
-      masterTake > 0
-        ? this.prisma.masterCookSelfRecipe.findMany({
-            where:   { deleted_at: null },
-            skip:    masterSkip,
-            take:    masterTake,
-            orderBy: { created_at: 'desc' },
-          })
-        : [],
-    ])
 
-    const formattedUser = (userRecipes as any[]).map(r => {
-      const recipe = (r.recipes as any[])[0]
+    // Format — sama seperti sebelumnya, exclude ingredients/steps/flavour dari recipe
+    const formattedMaster = masterRecipes.map((m: any) => {
+      const { ingredients, steps, flavour, image_type: _it, ...recipeClean } = m
+      return {
+        recipe_uuid:     m.recipe_uuid,
+        type:            'master',
+        image_type:      m.image_url ? 'system' : 'ai',
+        cook_percentage: tastePalette ? this.calcMatchScore({ flavour: m.flavour }, tastePalette) : 80,
+        recipe:          recipeClean,
+        created_at:      m.created_at,
+      }
+    })
+
+    const formattedUser = userRecipes.map((r: any) => {
+      const recipe = (JSON.parse(r.recipes as unknown as string) as any[])[0]
+      const { ingredients, steps, flavour, image_type: _it2, ...recipeClean } = recipe ?? {}
       return {
         recipe_uuid:     r.recipe_uuid,
         type:            'user',
-        image_type:      recipe?.image?.thumbnail ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
+        image_type:      recipe?.image?.thumbnail ? 'system' : 'ai',
         cook_percentage: tastePalette ? this.calcMatchScore(recipe, tastePalette) : null,
-        recipe,
+        recipe:          recipeClean,
         created_at:      r.created_at,
       }
     })
 
-    const formattedMaster = (masterRecipes as any[]).map(m => ({
-      recipe_uuid:     m.recipe_uuid,
-      type:            'master',
-      image_type:      m.image_url ? 'system' : 'ai',  // ← system = ada gambar, ai = perlu generate
-      cook_percentage: tastePalette ? this.calcMatchScore({ flavour: m.flavour }, tastePalette) : 80,
-      recipe:          m,
-      created_at:      m.created_at,
-    }))
+    // Gabung lalu Fisher-Yates shuffle, limit 10
+    const pool = [...formattedMaster, ...formattedUser]
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]]
+    }
 
-    const data = [...formattedUser, ...formattedMaster]
+    const data = pool.slice(0, 10)
 
     return {
       message: 'List resep',
       data,
       meta: {
-        total,
-        total_user:   totalUser,
-        total_master: totalMaster,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+        total:        pool.length,
+        total_master: formattedMaster.length,
+        total_user:   formattedUser.length,
       },
     }
   }
@@ -443,6 +446,18 @@ export class CookSelfService {
 
   // ==================== HELPERS ====================
 
+  private buildSubtitle(category: any): string | null {
+    if (!category) return null
+    if (typeof category === 'string') return category
+    // Support berbagai format category object
+    const parts = [
+      category.main ?? category.type ?? category.cuisine,
+      category.sub  ?? category.style,
+      category.author,
+    ].filter(Boolean)
+    return parts.length > 0 ? parts.join(' • ') : null
+  }
+
   private cleanTitle(raw: string): string {
     let title = raw.replace(/\s*[\(\-\u2013:,].*$/, '').trim()
 
@@ -471,7 +486,7 @@ export class CookSelfService {
     const tasteType = tastePalette
       ? (Array.isArray(tastePalette.taste_type)
           ? (tastePalette.taste_type as string[]).join(', ')
-          : tastePalette.taste_type)
+          : JSON.parse(tastePalette.taste_type as unknown as string) as string)
       : 'rumahan'
 
     const allVariations = [

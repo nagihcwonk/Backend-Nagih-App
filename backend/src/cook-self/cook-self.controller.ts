@@ -28,13 +28,11 @@ export class CookSelfController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'List resep campuran',
-    description: 'Menampilkan user recipe (milik sendiri) dulu, lalu dilanjut master recipe. Kalau belum pernah generate, hanya tampil master.',
+    summary: 'List resep campuran (random 10, tanpa pagination)',
+    description: 'Menampilkan campuran user recipe dan master recipe secara random. Yang sudah di-like tidak ditampilkan.',
   })
-  @ApiQuery({ name: 'page',  required: false, type: Number, example: 1  })
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  getList(@Request() req: any, @Query() query: QueryCookSelfDto) {
-    return this.service.getList(req.user.id, query)
+  getList(@Request() req: any) {
+    return this.service.getList(req.user.id)
   }
  
 

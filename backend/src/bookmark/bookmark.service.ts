@@ -21,6 +21,7 @@ export class BookmarkService {
                   eat_out_uuid:   true,
                   title:          true,
                   title_friendly: true,
+                  description:    true,
                   price:          true,
                   rating:         true,
                   category:       true,
@@ -33,6 +34,7 @@ export class BookmarkService {
                   restaurant_uuid: true,
                   name:            true,
                   address:         true,
+                  open_hours:      true,
                   lat:             true,
                   long:            true,
                   google_maps_url: true,
@@ -49,18 +51,10 @@ export class BookmarkService {
       this.prisma.bookmark.count({ where: { user_id: userId, type: 'recipe' } }),
     ])
 
-    // Populate reference untuk recipe & food_drink
+    // Populate reference untuk recipe
     const populated = await Promise.all(
       bookmarks.map(async (bookmark) => {
-        if (bookmark.type === 'food_drink' && bookmark.reference_id) {
-          const reference = await this.prisma.foodDrink.findFirst({
-            where: { id: bookmark.reference_id, deleted_at: null },
-          })
-          return { ...bookmark, reference }
-        }
-
         if (bookmark.type === 'recipe' && bookmark.reference_id) {
-          // Gunakan recipe_source yang sudah tersimpan — presisi, tidak perlu cek 2 tabel
           let reference = null
 
           if (bookmark.recipe_source === 'master') {
@@ -82,7 +76,7 @@ export class BookmarkService {
 
     return {
       message: 'Data bookmark',
-      data: populated,
+      data:    populated,
       summary: {
         total_eat_out_restaurant: totalEatOutRestaurant,
         total_recipe:             totalRecipe,
@@ -98,50 +92,56 @@ export class BookmarkService {
   }
 
   private async createEatOutRestaurantBookmark(userId: bigint, dto: CreateBookmarkDto) {
-    if (!dto.eat_out_restaurant_uuid) {
-      throw new BadRequestException('eat_out_restaurant_uuid wajib diisi')
+    if (!dto.eat_out_uuid) {
+      throw new BadRequestException('eat_out_uuid wajib diisi')
     }
 
-    const eatOutRestaurant = await this.prisma.eatOutRestaurant.findUnique({
-      where: { eat_out_restaurant_uuid: dto.eat_out_restaurant_uuid },
-      include: {
-        eatOut: {
-          select: {
-            eat_out_uuid:   true,
-            title:          true,
-            title_friendly: true,
-            price:          true,
-            rating:         true,
-            category:       true,
-            type_mood:      true,
-            image_url:      true,
-          }
-        },
-        restaurant: {
-          select: {
-            restaurant_uuid: true,
-            name:            true,
-            address:         true,
-            lat:             true,
-            long:            true,
-            google_maps_url: true,
-            rating:          true,
-            image_url:       true,
-          }
-        },
-      }
+    // Cari eat out
+    const eatOut = await this.prisma.eatOut.findUnique({
+      where: { eat_out_uuid: dto.eat_out_uuid, deleted_at: null },
     })
-    if (!eatOutRestaurant) throw new NotFoundException('Data tidak ditemukan')
+    console.log('[bookmark] eatOut:', eatOut?.id ?? 'NOT FOUND')
+    if (!eatOut) throw new NotFoundException('Eat out tidak ditemukan')
 
-    const existing = await this.prisma.bookmark.findFirst({
+    // Cari restaurant (optional — kalau tidak dikirim, cari yang terhubung dengan eat out)
+    let restaurant: any = null
+    if (dto.restaurant_uuid) {
+      restaurant = await this.prisma.restaurant.findUnique({
+        where: { restaurant_uuid: dto.restaurant_uuid },
+      })
+      console.log('[bookmark] restaurant:', restaurant?.id ?? 'NOT FOUND')
+      if (!restaurant) throw new NotFoundException('Restaurant tidak ditemukan')
+    }
+
+    // Cari relasi eat_out_restaurant
+    const eatOutRestaurant = await this.prisma.eatOutRestaurant.findFirst({
       where: {
-        user_id:               userId,
-        type:                  'eat_out_restaurant',
-        eat_out_restaurant_id: eatOutRestaurant.id,
+        eat_out_id: eatOut.id,
+        ...(restaurant && { restaurant_id: restaurant.id }),
       },
     })
-    if (existing) throw new ConflictException('Restaurant ini sudah dibookmark')
+    console.log('[bookmark] eatOutRestaurant:', eatOutRestaurant?.id ?? 'NOT FOUND')
+    if (!eatOutRestaurant) throw new NotFoundException('Relasi eat out & restaurant tidak ditemukan')
 
+    // Cek duplikat
+    console.log('[bookmark] checking duplicate...')
+    let existing: any = null
+    try {
+      existing = await this.prisma.bookmark.findFirst({
+        where: {
+          user_id:               BigInt(userId.toString()),
+          type:                  'eat_out_restaurant',
+          eat_out_restaurant_id: eatOutRestaurant.id,
+        },
+      })
+      console.log('[bookmark] existing:', existing?.id ?? 'none')
+    } catch (err: any) {
+      console.error('[bookmark] duplicate check error:', err.message, err.code)
+      throw err
+    }
+    if (existing) throw new ConflictException('Sudah dibookmark')
+
+    console.log('[bookmark] creating...')
     const data = await this.prisma.bookmark.create({
       data: {
         user_id:               userId,
@@ -156,6 +156,7 @@ export class BookmarkService {
                 eat_out_uuid:   true,
                 title:          true,
                 title_friendly: true,
+                description:    true,
                 price:          true,
                 rating:         true,
                 category:       true,
@@ -168,6 +169,7 @@ export class BookmarkService {
                 restaurant_uuid: true,
                 name:            true,
                 address:         true,
+                open_hours:      true,
                 lat:             true,
                 long:            true,
                 google_maps_url: true,
@@ -191,15 +193,7 @@ export class BookmarkService {
     let referenceId: bigint
     let recipeSource: string | undefined
 
-    if (dto.type === 'food_drink') {
-      const item = await this.prisma.foodDrink.findFirst({
-        where: { food_drink_uuid: dto.reference_uuid, deleted_at: null },
-      })
-      if (!item) throw new NotFoundException('Food & drink tidak ditemukan')
-      referenceId = item.id
-
-    } else if (dto.type === 'recipe') {
-      // Cek master dan user recipe sekaligus
+    if (dto.type === 'recipe') {
       const [masterRecipe, userRecipe] = await Promise.all([
         this.prisma.masterCookSelfRecipe.findFirst({
           where: { recipe_uuid: dto.reference_uuid, deleted_at: null },
@@ -218,7 +212,6 @@ export class BookmarkService {
       } else {
         throw new NotFoundException('Recipe tidak ditemukan')
       }
-
     } else {
       throw new BadRequestException('Type tidak valid')
     }
