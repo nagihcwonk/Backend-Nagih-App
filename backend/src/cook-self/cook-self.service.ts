@@ -168,7 +168,7 @@ export class CookSelfService {
       type:       'user',
       session_id: sessionId,
       data: saved.map(s => {
-        const recipe = (JSON.parse(s.recipes as unknown as string) as any[])[0]
+        const recipe = (this.safeJsonParse(s.recipes, []) as any[])[0]
         return {
           recipe_uuid: s.recipe_uuid,
           type:        'user',
@@ -182,6 +182,7 @@ export class CookSelfService {
   // ==================== GET DETAIL (AUTO DETECT) ====================
 
   async getDetail(userId: number, recipeUuid: string) {
+    try {
     const master = await this.prisma.masterCookSelfRecipe.findUnique({
       where: { recipe_uuid: recipeUuid },
     })
@@ -191,8 +192,8 @@ export class CookSelfService {
         where: { user_id_master_recipe_id: { user_id: userId, master_recipe_id: master.id } },
       })
 
-      const checkedIngredients = (JSON.parse((progress?.checked_ingredients ?? '[]') as unknown as string) as string[])
-      const doneSteps          = (JSON.parse((progress?.done_steps ?? '[]') as unknown as string) as number[])
+      const checkedIngredients = this.safeJsonParse(progress?.checked_ingredients, []) as string[]
+      const doneSteps          = this.safeJsonParse(progress?.done_steps, []) as number[]
 
       return {
         message: 'Detail resep',
@@ -200,11 +201,11 @@ export class CookSelfService {
         data: {
           ...master,
           image_type: master.image_url ? 'system' : 'ai',
-          ingredients: (JSON.parse(master.ingredients as unknown as string) as any[]).map(ing => ({
+          ingredients: (this.safeJsonParse(master.ingredients, []) as any[]).map((ing: any) => ({
             ...ing,
             checked: checkedIngredients.includes(ing.id),
           })),
-          steps: (JSON.parse(master.steps as unknown as string) as any[]).map(step => ({
+          steps: (this.safeJsonParse(master.steps, []) as any[]).map(step => ({
             ...step,
             status: doneSteps.includes(step.step) ? 'done' : 'pending',
           })),
@@ -218,7 +219,7 @@ export class CookSelfService {
     })
     if (!userRecipe) throw new NotFoundException('Resep tidak ditemukan')
 
-    const recipe = (JSON.parse(userRecipe.recipes as unknown as string) as any[])[0]
+    const recipe = (this.safeJsonParse(userRecipe.recipes, []) as any[])[0]
     return {
       message: 'Detail resep',
       type:    'user',
@@ -226,6 +227,10 @@ export class CookSelfService {
         ...userRecipe,
         image_type: recipe?.image?.thumbnail ? 'system' : 'ai',
       },
+    }
+    } catch (err: any) {
+      console.error('[getDetail] error:', err.message, err.stack)
+      throw err
     }
   }
 
@@ -255,7 +260,7 @@ export class CookSelfService {
       update: {},
     })
 
-    let list = JSON.parse((progress.checked_ingredients ?? '[]') as unknown as string) as string[]
+    let list = this.safeJsonParse(progress.checked_ingredients, []) as string[]
     list     = checked ? [...new Set([...list, ingredientId])] : list.filter(id => id !== ingredientId)
 
     await this.prisma.userCookSelfProgress.update({
@@ -267,7 +272,7 @@ export class CookSelfService {
   }
 
   private async updateUserIngredient(userRecipe: any, ingredientId: string, checked: boolean) {
-    const recipes    = JSON.parse(userRecipe.recipes as unknown as string) as any[]
+    const recipes    = this.safeJsonParse(userRecipe.recipes, []) as any[]
     const ingredient = recipes[0]?.ingredients?.find((i: any) => i.id === ingredientId)
     if (ingredient) ingredient.checked = checked
 
@@ -305,12 +310,12 @@ export class CookSelfService {
       update: {},
     })
 
-    let doneSteps = JSON.parse((progress.done_steps ?? '[]') as unknown as string) as number[]
+    let doneSteps = this.safeJsonParse(progress.done_steps, []) as number[]
     doneSteps     = status === 'done'
       ? [...new Set([...doneSteps, stepNumber])]
       : doneSteps.filter(n => n !== stepNumber)
 
-    const totalSteps = (JSON.parse(master.steps as unknown as string) as any[]).length
+    const totalSteps = (this.safeJsonParse(master.steps, []) as any[]).length
     const newStatus  = doneSteps.length === totalSteps ? 'completed' : 'in_progress'
 
     await this.prisma.userCookSelfProgress.update({
@@ -325,7 +330,7 @@ export class CookSelfService {
   }
 
   private async updateUserStep(userRecipe: any, stepNumber: number, status: 'pending' | 'done') {
-    const recipes = JSON.parse(userRecipe.recipes as unknown as string) as any[]
+    const recipes = this.safeJsonParse(userRecipe.recipes, []) as any[]
     const step    = recipes[0]?.steps?.find((s: any) => s.step === stepNumber)
     if (step) step.status = status
 
@@ -389,7 +394,7 @@ export class CookSelfService {
     })
 
     const formattedUser = userRecipes.map((r: any) => {
-      const recipe = (JSON.parse(r.recipes as unknown as string) as any[])[0]
+      const recipe = (this.safeJsonParse(r.recipes, []) as any[])[0]
       const { ingredients, steps, flavour, image_type: _it2, ...recipeClean } = recipe ?? {}
       return {
         recipe_uuid:     r.recipe_uuid,
@@ -446,6 +451,16 @@ export class CookSelfService {
 
   // ==================== HELPERS ====================
 
+  private safeJsonParse(value: any, fallback: any = []): any {
+    if (!value) return fallback
+    if (typeof value !== 'string') return value // sudah object/array
+    try {
+      return JSON.parse(value)
+    } catch {
+      return fallback
+    }
+  }
+
   private buildSubtitle(category: any): string | null {
     if (!category) return null
     if (typeof category === 'string') return category
@@ -486,7 +501,7 @@ export class CookSelfService {
     const tasteType = tastePalette
       ? (Array.isArray(tastePalette.taste_type)
           ? (tastePalette.taste_type as string[]).join(', ')
-          : JSON.parse(tastePalette.taste_type as unknown as string) as string)
+          : this.safeJsonParse(tastePalette.taste_type, 'rumahan') as string)
       : 'rumahan'
 
     const allVariations = [
