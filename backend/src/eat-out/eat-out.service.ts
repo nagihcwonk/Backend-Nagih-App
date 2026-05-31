@@ -216,7 +216,8 @@ export class EatOutService {
       message: 'Detail eat out',
       data: {
         ...this.buildEatOutResponse(eatOut, nearest),
-        is_bookmarked: !!bookmark,
+        is_bookmarked:  !!bookmark,
+        bookmark_uuid:  bookmark?.bookmark_uuid ?? null,
       },
     }
   }
@@ -402,7 +403,8 @@ export class EatOutService {
         is_liked:     liked ? liked.is_liked : null,
         has_liked:    !!liked,
         has_location: !!(userLat && userLong),
-        is_bookmarked: !!bookmark,
+        is_bookmarked:  !!bookmark,
+        bookmark_uuid:  bookmark?.bookmark_uuid ?? null,
       },
     }
   }

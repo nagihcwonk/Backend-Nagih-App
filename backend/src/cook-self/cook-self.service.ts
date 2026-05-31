@@ -215,6 +215,7 @@ export class CookSelfService {
           })),
           progress_status: progress?.status ?? 'in_progress',
           is_bookmarked:   !!masterBookmark,
+          bookmark_uuid:   masterBookmark?.bookmark_uuid ?? null,
         },
       }
     }
@@ -236,6 +237,7 @@ export class CookSelfService {
         ...userRecipe,
         image_type:    recipe?.image?.thumbnail ? 'system' : 'ai',
         is_bookmarked: !!userBookmark,
+        bookmark_uuid: userBookmark?.bookmark_uuid ?? null,
       },
     }
     } catch (err: any) {
