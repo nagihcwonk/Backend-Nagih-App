@@ -29,8 +29,8 @@ export class FoodInsightService {
     const cookSelfWeekHistory = await this.prisma.cookSelfHistory.findMany({
       where:   { user_id: userId, created_at: { gte: weekStart } },
       include: {
-        masterRecipe: true, // 👈 ganti dari recipe
-        userRecipe:   true, // 👈 tambah ini
+        masterRecipe: true,
+        userRecipe:   true,
       },
       orderBy: { created_at: 'desc' },
     })
@@ -39,7 +39,6 @@ export class FoodInsightService {
 
     const foodCount: Record<string, any> = {}
 
-    // Dari eat out
     for (const h of eatOutWeekHistory) {
       const uuid = h.eatOut.eat_out_uuid
       if (!foodCount[uuid]) {
@@ -54,18 +53,17 @@ export class FoodInsightService {
       foodCount[uuid].count++
     }
 
-    // Dari cook self
     for (const h of cookSelfWeekHistory) {
-      const rec     = h.masterRecipe ?? h.userRecipe
+      const rec   = h.masterRecipe ?? h.userRecipe
       if (!rec) continue
 
-      const uuid    = rec.recipe_uuid
-      const title   = h.masterRecipe
+      const uuid  = rec.recipe_uuid
+      const title = h.masterRecipe
         ? h.masterRecipe.title
-        : ((h.userRecipe?.recipes as any[])?.[0]?.title ?? 'Resep')
-      const image   = h.masterRecipe
+        : ((h.userRecipe?.recipes as unknown as any[])?.[0]?.title ?? 'Resep')
+      const image = h.masterRecipe
         ? h.masterRecipe.image_url
-        : ((h.userRecipe?.recipes as any[])?.[0]?.image?.thumbnail ?? null)
+        : ((h.userRecipe?.recipes as unknown as any[])?.[0]?.image?.thumbnail ?? null)
 
       if (!foodCount[uuid]) {
         foodCount[uuid] = { title, count: 0, uuid, image_url: image, source: 'cook_self' }
@@ -73,9 +71,17 @@ export class FoodInsightService {
       foodCount[uuid].count++
     }
 
-    const topFoods = Object.values(foodCount)
+    const topFoodsSorted = Object.values(foodCount)
       .sort((a, b) => b.count - a.count)
       .slice(0, 5)
+
+    const maxCount = topFoodsSorted.length > 0 ? topFoodsSorted[0].count : 1
+
+    // Tambah bar_percent untuk UI chart
+    const topFoods = topFoodsSorted.map(f => ({
+      ...f,
+      bar_percent: Math.round((f.count / maxCount) * 100),
+    }))
 
     // ==================== FLAVOR PROFILE DARI LIKES ====================
 
@@ -87,7 +93,7 @@ export class FoodInsightService {
     const cookSelfLikes = await this.prisma.cookSelfLike.findMany({
       where:   { user_id: userId, is_liked: true },
       include: {
-        masterRecipe: true, // 👈 ganti dari recipe
+        masterRecipe: true,
         userRecipe:   true,
       },
     })
@@ -107,7 +113,7 @@ export class FoodInsightService {
     for (const l of cookSelfLikes) {
       const flavour = l.masterRecipe
         ? l.masterRecipe.flavour as any
-        : ((l.userRecipe?.recipes as any[])?.[0]?.flavour ?? null)
+        : ((l.userRecipe?.recipes as unknown as any[])?.[0]?.flavour ?? null)
       if (flavour) {
         avgScores.pedas           += flavour.pedas                ?? 0
         avgScores.gurih           += flavour.gurih                ?? 0
@@ -126,17 +132,72 @@ export class FoodInsightService {
       avgScores.toleransi_aroma /= totalForAvg
     }
 
-    // ==================== AKTIVITAS PER HARI ====================
+    // Flavor profile dengan label dan persentase untuk UI
+    const flavorProfile = [
+      {
+        key:         'pedas',
+        label:       'Pecinta Pedas',
+        description: 'Kamu suka makanan pedas dan berbumbu kuat',
+        icon:        '🌶️',
+        percent:     Math.round(avgScores.pedas * 10),
+      },
+      {
+        key:         'gurih',
+        label:       'Suka Gurih',
+        description: 'Dominan memilih hidangan berkuah dengan rasa gurih kuat',
+        icon:        '🧂',
+        percent:     Math.round(avgScores.gurih * 10),
+      },
+      {
+        key:         'berkuah',
+        label:       'Soup Lover',
+        description: 'Kamu suka makanan berkuah dan hangat',
+        icon:        '🍲',
+        percent:     Math.round(avgScores.berkuah * 10),
+      },
+      {
+        key:         'manis',
+        label:       'Sweet Tooth',
+        description: 'Kamu punya selera manis yang tinggi',
+        icon:        '🍮',
+        percent:     Math.round(avgScores.manis * 10),
+      },
+      {
+        key:         'toleransi_aroma',
+        label:       'Aroma Toleran',
+        description: 'Kamu cukup toleran dengan makanan beraroma kuat',
+        icon:        '👃',
+        percent:     Math.round(avgScores.toleransi_aroma * 10),
+      },
+    ].filter(f => f.percent > 0)
+     .sort((a, b) => b.percent - a.percent)
 
-    const dayActivity = { sun: 0, mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, sat: 0 }
-    const dayKeys     = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
+    // ==================== AKTIVITAS PER HARI (label Sen-Min) ====================
+
+    const dayActivity = [
+      { day: 'Sen', key: 'mon', count: 0 },
+      { day: 'Sel', key: 'tue', count: 0 },
+      { day: 'Rab', key: 'wed', count: 0 },
+      { day: 'Kam', key: 'thu', count: 0 },
+      { day: 'Jum', key: 'fri', count: 0 },
+      { day: 'Sab', key: 'sat', count: 0 },
+      { day: 'Min', key: 'sun', count: 0 },
+    ]
+
+    const dayMap: Record<number, number> = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 }
 
     for (const h of eatOutWeekHistory) {
-      dayActivity[dayKeys[new Date(h.created_at).getDay()]]++
+      dayActivity[dayMap[new Date(h.created_at).getDay()]].count++
     }
     for (const h of cookSelfWeekHistory) {
-      dayActivity[dayKeys[new Date(h.created_at).getDay()]]++
+      dayActivity[dayMap[new Date(h.created_at).getDay()]].count++
     }
+
+    const maxDayCount = Math.max(...dayActivity.map(d => d.count), 1)
+    const dayActivityWithPercent = dayActivity.map(d => ({
+      ...d,
+      bar_percent: Math.round((d.count / maxDayCount) * 100),
+    }))
 
     // ==================== STATS PER MODE ====================
 
@@ -148,24 +209,23 @@ export class FoodInsightService {
       totalLikeAll,
       totalUniqueAll,
     ] = await Promise.all([
+      // Total berapa kali user hit API rekomendasi (dari history taste_profile)
       this.prisma.eatOutHistory.count({
-        where: { user_id: userId, action: { in: ['view', 'recommend'] } },
+        where: { user_id: userId, mode: 'taste_profile' },
       }),
-      this.prisma.eatOutHistory.count({
-        where: { user_id: userId, created_at: { gte: weekStart }, mode: 'eat_out' },
+      this.prisma.eatOutLike.count({
+        where: { user_id: userId, is_liked: true, mode: 'eat_out' },
       }),
-      this.prisma.eatOutHistory.count({
-        where: { user_id: userId, created_at: { gte: weekStart }, mode: 'taste_profile' },
+      this.prisma.eatOutLike.count({
+        where: { user_id: userId, is_liked: true, mode: 'taste_profile' },
       }),
-      this.prisma.cookSelfHistory.count({
-        where: { user_id: userId, created_at: { gte: weekStart } },
+      this.prisma.cookSelfLike.count({
+        where: { user_id: userId, is_liked: true },
       }),
-      // Total like semua mode
       Promise.all([
         this.prisma.eatOutLike.count({ where: { user_id: userId, is_liked: true } }),
         this.prisma.cookSelfLike.count({ where: { user_id: userId, is_liked: true } }),
       ]).then(([a, b]) => a + b),
-      // Total unique food semua mode
       Promise.all([
         this.prisma.eatOutHistory.groupBy({ by: ['eat_out_id'], where: { user_id: userId } }),
         this.prisma.cookSelfHistory
@@ -177,8 +237,6 @@ export class FoodInsightService {
       ]).then(([eatOut, master, user]) => eatOut.length + master + user),
     ])
 
-    const totalWeekInteractions = eatOutWeekHistory.length + cookSelfWeekHistory.length
-
     return {
       message: 'Insight AI pola makan',
       data: {
@@ -188,18 +246,13 @@ export class FoodInsightService {
           total_unique_food: totalUniqueAll,
         },
         week: {
-          total_interactions: totalWeekInteractions,
+          total_interactions: totalLikeAll,
+          subtitle:           `Berdasarkan ${totalRecommend} rekomendasi • 7 hari terakhir`,
           top_foods:          topFoods,
-          day_activity:       dayActivity,
+          day_activity:       dayActivityWithPercent,
         },
-        flavor_profile: {
-          pedas:           Math.round(avgScores.pedas * 10),
-          gurih:           Math.round(avgScores.gurih * 10),
-          berkuah:         Math.round(avgScores.berkuah * 10),
-          manis:           Math.round(avgScores.manis * 10),
-          toleransi_aroma: Math.round(avgScores.toleransi_aroma * 10),
-        },
-        insights: this.generateInsights(avgScores),
+        flavor_profile: flavorProfile,
+        insights:       this.generateInsights(avgScores),
         modes: {
           eat_out:       { active: eatOutCount > 0,       total_interactions: eatOutCount },
           taste_profile: { active: tasteProfileCount > 0, total_interactions: tasteProfileCount },
@@ -215,7 +268,7 @@ export class FoodInsightService {
     if (scores.pedas >= 7) {
       insights.push({
         type:        'Social Risk Taker',
-        description: 'Kamu berani coba makanan pedas baru. NAGIH akan kasih pilihan eksplosif buat kamu!',
+        description: 'Kamu berani coba menu baru, terutama kalau bareng teman. NAGIH akan kasih pilihan eksplorasi saat kamu tidak sendirian.',
         color:       'red',
         icon:        '🌶️',
       })
@@ -223,9 +276,9 @@ export class FoodInsightService {
     if (scores.gurih >= 7) {
       insights.push({
         type:        'Comfort Seeker',
-        description: 'Makanan nagih kamu cenderung gurih dan bikin kenyang. Cocok banget saat kamu lagi stress.',
+        description: 'Makanan nagih kamu adalah bakso dan mie ayam. Makanan berkuah yang hangat. Cocok banget saat kamu lelah atau stress.',
         color:       'yellow',
-        icon:        '🍜',
+        icon:        '🌿',
       })
     }
     if (scores.berkuah >= 7) {
@@ -247,7 +300,7 @@ export class FoodInsightService {
     if (scores.pedas < 4 && scores.manis < 4 && scores.gurih < 4) {
       insights.push({
         type:        'Precision Eater',
-        description: 'Kamu punya pola makan yang konsisten. NAGIH akan prioritaskan tempat yang sudah terbukti cocok.',
+        description: 'Kamu punya bakso dan kopi langganan yang nggak bisa digantikan. Ini tanda selera yang tajam. NAGIH akan prioritaskan tempat yang "khas".',
         color:       'green',
         icon:        '🎯',
       })

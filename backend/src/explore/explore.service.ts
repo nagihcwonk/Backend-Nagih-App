@@ -62,32 +62,34 @@ export class ExploreService {
   ) {
     const { search, recipe_limit } = opts
 
-    // Ambil master recipes
     const masters = await this.prisma.masterCookSelfRecipe.findMany({
       where: {
         deleted_at: null,
         ...(search ? { title: { contains: search } } : {}),
       },
       orderBy: { created_at: 'desc' },
-      take: recipe_limit * 3, // ambil lebih banyak untuk di-sort by score
+      take: recipe_limit * 3,
     })
 
-    // Score & sort by taste match
     const scored = masters
-      .map(m => ({
-        recipe_uuid:     m.recipe_uuid,
-        type:            'master',
-        cook_percentage: tastePalette
-          ? this.calcEatMatchScore({
-              pedas:                m.flavour ? (m.flavour as any).pedas                ?? 0 : 0,
-              gurih:                m.flavour ? (m.flavour as any).gurih                ?? 0 : 0,
-              berkuah:              m.flavour ? (m.flavour as any).berkuah              ?? 0 : 0,
-              manis:                m.flavour ? (m.flavour as any).manis                ?? 0 : 0,
-              toleransi_aroma_kuat: m.flavour ? (m.flavour as any).toleransi_aroma_kuat ?? 0 : 0,
-            }, tastePalette)
-          : 80,
-        recipe: m,
-      }))
+      .map(m => {
+        const flavour = m.flavour as any
+        const { ingredients, steps, flavour: _f, ...recipeClean } = m as any
+        return {
+          recipe_uuid:     m.recipe_uuid,
+          type:            'master',
+          cook_percentage: tastePalette
+            ? this.calcEatMatchScore({
+                pedas:                flavour?.pedas                ?? 0,
+                gurih:                flavour?.gurih                ?? 0,
+                berkuah:              flavour?.berkuah              ?? 0,
+                manis:                flavour?.manis                ?? 0,
+                toleransi_aroma_kuat: flavour?.toleransi_aroma_kuat ?? 0,
+              }, tastePalette)
+            : 80,
+          recipe: recipeClean,
+        }
+      })
       .sort((a, b) => b.cook_percentage - a.cook_percentage)
       .slice(0, recipe_limit)
 
@@ -113,7 +115,6 @@ export class ExploreService {
   ) {
     const { lat, long, search, mood, price_min, price_max, nearest, halal, top_rating, eat_out_limit } = opts
 
-    // Build where clause
     const where: any = {
       deleted_at: null,
       restaurants: { some: { deleted_at: null } },
@@ -124,10 +125,10 @@ export class ExploreService {
       { title_friendly: { contains: search } },
       { category:       { contains: search } },
     ]
-    if (mood)       where.type_mood  = mood
-    if (halal)      where.is_halal   = true
+    if (mood)       where.type_mood     = mood
+    if (halal)      where.is_halal      = true
     if (top_rating) where.is_top_rating = true
-    if (nearest)    where.is_near    = true
+    if (nearest)    where.is_near       = true
     if (price_min !== undefined) where.price = { ...where.price, gte: price_min }
     if (price_max !== undefined) where.price = { ...where.price, lte: price_max }
 
@@ -150,20 +151,19 @@ export class ExploreService {
               },
             },
           },
-          take: 1, // ambil 1 restaurant terdekat per eat_out
+          take: 1,
         },
       },
-      take: eat_out_limit * 3, // ambil lebih untuk di-sort
+      take: eat_out_limit * 3,
     })
 
-    // Score, hitung distance, sort
     const scored = eatOuts
       .map(e => {
-        const restaurant     = e.restaurants[0]?.restaurant ?? null
-        const distance_km    = (restaurant?.lat && restaurant?.long)
+        const restaurant  = e.restaurants[0]?.restaurant ?? null
+        const distance_km = (restaurant?.lat && restaurant?.long)
           ? this.calculateDistance(lat, long, restaurant.lat, restaurant.long)
           : null
-        const match_score    = tastePalette
+        const match_score = tastePalette
           ? this.calcEatMatchScore({
               pedas:                e.score_pedas,
               gurih:                e.score_gurih,
@@ -174,27 +174,25 @@ export class ExploreService {
           : 80
 
         return {
-          eat_out_uuid:        e.eat_out_uuid,
-          title:               e.title,
-          title_friendly:      e.title_friendly,
-          category:            e.category,
-          type_mood:           e.type_mood,
-          price:               e.price,
-          rating:              e.rating,
-          image_url:           e.image_url,
-          is_halal:            e.is_halal,
-          is_top_rating:       e.is_top_rating,
+          eat_out_uuid:            e.eat_out_uuid,
+          title:                   e.title,
+          title_friendly:          e.title_friendly,
+          category:                e.category,
+          type_mood:               e.type_mood,
+          price:                   e.price,
+          rating:                  e.rating,
+          image_url:               e.image_url,
+          is_halal:                e.is_halal,
+          is_top_rating:           e.is_top_rating,
           match_score,
           eat_out_restaurant_uuid: e.restaurants[0]?.eat_out_restaurant_uuid ?? null,
-          restaurant:          restaurant ? { ...restaurant, distance_km } : null,
+          restaurant:              restaurant ? { ...restaurant, distance_km } : null,
         }
       })
       .sort((a, b) => {
-        // Kalau filter nearest aktif, sort by distance dulu
         if (nearest && a.restaurant?.distance_km != null && b.restaurant?.distance_km != null) {
           return a.restaurant.distance_km - b.restaurant.distance_km
         }
-        // Default sort by match_score
         return b.match_score - a.match_score
       })
       .slice(0, eat_out_limit)

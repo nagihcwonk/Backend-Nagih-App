@@ -192,17 +192,32 @@ export class EatOutService {
     }
   }
 
-  async findOne(uuid: string, userLat?: number, userLong?: number) {
+  async findOne(uuid: string, userLat?: number, userLong?: number, userId?: number) {
     const eatOut = await this.prisma.eatOut.findUnique({
       where: { eat_out_uuid: uuid },
     })
     if (!eatOut) throw new NotFoundException('Data eat out tidak ditemukan')
 
-    const nearest = await this.getNearestRestaurant(eatOut.id, eatOut.title, userLat, userLong)
+    const [nearest, bookmark] = await Promise.all([
+      this.getNearestRestaurant(eatOut.id, eatOut.title, userLat, userLong),
+      userId ? this.prisma.eatOutRestaurant.findMany({
+        where:  { eat_out_id: eatOut.id },
+        select: { id: true },
+      }).then(async (rels) => {
+        if (!rels.length) return null
+        const relIds = rels.map(r => r.id)
+        return this.prisma.bookmark.findFirst({
+          where: { user_id: userId, type: 'eat_out_restaurant', eat_out_restaurant_id: { in: relIds } },
+        })
+      }) : null,
+    ])
 
     return {
       message: 'Detail eat out',
-      data:    this.buildEatOutResponse(eatOut, nearest),
+      data: {
+        ...this.buildEatOutResponse(eatOut, nearest),
+        is_bookmarked: !!bookmark,
+      },
     }
   }
 
@@ -371,6 +386,15 @@ export class EatOutService {
       this.getNearestRestaurant(eatOut.id, eatOut.title, userLat, userLong),
     ])
 
+    const eatOutRels = await this.prisma.eatOutRestaurant.findMany({
+      where:  { eat_out_id: eatOut.id },
+      select: { id: true },
+    })
+    const relIds  = eatOutRels.map(r => r.id)
+    const bookmark = relIds.length ? await this.prisma.bookmark.findFirst({
+      where: { user_id: userId, type: 'eat_out_restaurant', eat_out_restaurant_id: { in: relIds } },
+    }) : null
+
     return {
       message: 'Detail eat out',
       data: {
@@ -378,6 +402,7 @@ export class EatOutService {
         is_liked:     liked ? liked.is_liked : null,
         has_liked:    !!liked,
         has_location: !!(userLat && userLong),
+        is_bookmarked: !!bookmark,
       },
     }
   }

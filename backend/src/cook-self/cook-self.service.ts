@@ -195,6 +195,10 @@ export class CookSelfService {
       const checkedIngredients = this.safeJsonParse(progress?.checked_ingredients, []) as string[]
       const doneSteps          = this.safeJsonParse(progress?.done_steps, []) as number[]
 
+      const masterBookmark = await this.prisma.bookmark.findFirst({
+        where: { user_id: userId, type: 'recipe', reference_id: master.id, recipe_source: 'master' },
+      })
+
       return {
         message: 'Detail resep',
         type:    'master',
@@ -210,6 +214,7 @@ export class CookSelfService {
             status: doneSteps.includes(step.step) ? 'done' : 'pending',
           })),
           progress_status: progress?.status ?? 'in_progress',
+          is_bookmarked:   !!masterBookmark,
         },
       }
     }
@@ -220,12 +225,17 @@ export class CookSelfService {
     if (!userRecipe) throw new NotFoundException('Resep tidak ditemukan')
 
     const recipe = (this.safeJsonParse(userRecipe.recipes, []) as any[])[0]
+    const userBookmark = await this.prisma.bookmark.findFirst({
+      where: { user_id: userId, type: 'recipe', reference_id: userRecipe.id, recipe_source: 'user' },
+    })
+
     return {
       message: 'Detail resep',
       type:    'user',
       data: {
         ...userRecipe,
-        image_type: recipe?.image?.thumbnail ? 'system' : 'ai',
+        image_type:    recipe?.image?.thumbnail ? 'system' : 'ai',
+        is_bookmarked: !!userBookmark,
       },
     }
     } catch (err: any) {

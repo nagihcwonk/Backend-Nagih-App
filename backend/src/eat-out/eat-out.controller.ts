@@ -134,16 +134,19 @@ export class EatOutController {
 
   // Taruh paling bawah agar tidak menangkap route user/*
   @Get(':uuid')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Get detail eat out by UUID' })
   @ApiQuery({ name: 'lat',  required: false, example: -6.2146  })
   @ApiQuery({ name: 'long', required: false, example: 106.8451 })
   findOne(
+    @CurrentUser('id') userId: number,
     @Param('uuid') uuid: string,
     @Query('lat')  lat?:  string,
     @Query('long') long?: string,
   ) {
     const userLat  = lat  ? parseFloat(lat)  : undefined
     const userLong = long ? parseFloat(long) : undefined
-    return this.eatOutService.findOne(uuid, userLat, userLong)
+    return this.eatOutService.findOne(uuid, userLat, userLong, userId)
   }
 }

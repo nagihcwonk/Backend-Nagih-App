@@ -30,20 +30,6 @@ export class TasteProfileService {
       where: { user_id: userId },
     })
 
-    // Hanya exclude yang is_liked: true, yang unlike boleh muncul lagi
-    const likedOrUnliked = await this.prisma.eatOutLike.findMany({
-      where:  { user_id: userId, is_liked: true },
-      select: { eat_out_id: true },
-    })
-    const excludedEatOutIds   = likedOrUnliked.map((l: any) => l.eat_out_id)
-    const excludedEatOutUuids = new Set(
-      await Promise.all(excludedEatOutIds.map(async (id: any) => {
-        const e = await this.prisma.eatOut.findFirst({ where: { id: BigInt(id) }, select: { eat_out_uuid: true } })
-        return e?.eat_out_uuid ?? ''
-      }))
-    )
-    this.logger.log(`[exclude] liked ids: ${excludedEatOutIds.join(',')} | uuids: ${[...excludedEatOutUuids].join(',')}`)
-
     const now = new Date()
     let rawRecommendations: any[]
     let generatedAt: Date
@@ -60,7 +46,6 @@ export class TasteProfileService {
           : JSON.parse(cached as string)
         rawRecommendations = parsed
           .map(({ restaurants: _r, nearest_restaurant: _n, nearby_restaurants: _nb, has_nearby: _h, ...rec }: any) => rec)
-          .filter((rec: any) => !excludedEatOutUuids.has(rec.eat_out_uuid))
       } catch {
         this.logger.warn(`[getRecommendations] cache corrupt user ${userId}, regenerating...`)
         rawRecommendations = await this.generateForUser(userId, tastePalette)
@@ -72,20 +57,35 @@ export class TasteProfileService {
     } else {
       // Generate dari master sesuai taste palette, sort by score, limit 10
       this.logger.log(`[getRecommendations] cache miss user ${userId}, existing: ${existing?.expires_at ?? 'none'}, now: ${now}`)
-      rawRecommendations = await this.generateForUser(userId, tastePalette, excludedEatOutUuids)
+      rawRecommendations = await this.generateForUser(userId, tastePalette)
       generatedAt = new Date()
       expiresAt   = new Date(Date.now() + 24 * 60 * 60 * 1000)
     }
 
-    // Kalau setelah filter kosong, generate ulang dari master
-    if (rawRecommendations.length === 0) {
-      this.logger.log(`[getRecommendations] all filtered out, regenerating for user ${userId}`)
-      rawRecommendations = await this.generateForUser(userId, tastePalette, new Set())
-    }
-
-    console.log('[DEBUG] rawRecommendations count:', rawRecommendations.length)
     const recommendations = await this.enrichOnly(rawRecommendations, userLat, userLong)
-    console.log('[DEBUG] enriched count:', recommendations.length)
+
+    // Catat ke history dengan action 'recommend' untuk tracking total rekomendasi
+    const eatOutIds = await Promise.all(
+      recommendations
+        .filter((r: any) => r.eat_out_uuid)
+        .map(async (r: any) => {
+          const eatOut = await this.prisma.eatOut.findUnique({
+            where:  { eat_out_uuid: r.eat_out_uuid },
+            select: { id: true },
+          })
+          return eatOut?.id
+        })
+    )
+
+    await Promise.allSettled(
+      eatOutIds
+        .filter(Boolean)
+        .map((id: any) =>
+          this.prisma.eatOutHistory.create({
+            data: { user_id: userId, eat_out_id: id, action: 'recommend', mode: 'taste_profile' },
+          })
+        )
+    )
 
     return {
       message: 'Rekomendasi taste profile',
@@ -120,13 +120,6 @@ export class TasteProfileService {
       throw new NotFoundException('Taste palette belum ada')
     }
 
-    // Hanya exclude yang is_liked: true, yang unlike boleh muncul lagi
-    const likedOrUnliked = await this.prisma.eatOutLike.findMany({
-      where:  { user_id: userId, is_liked: true },
-      select: { eat_out_id: true },
-    })
-    const excludedEatOutIds = likedOrUnliked.map((l: any) => l.eat_out_id.toString())
-
     const matchedMaster = await this.masterTasteProfile.findMatchingMaster({
       spicy:                 tastePalette.spicy,
       savory:                tastePalette.savory,
@@ -149,32 +142,30 @@ export class TasteProfileService {
           eat_out_id:   e.eatOut.id.toString(),
         }))
 
-      const filtered = allEatOuts.filter((rec: any) => !excludedEatOutIds.includes(rec.eat_out_id))
+      // Ambil juga eat out dari DB berdasarkan category yang relevan untuk variasi lebih luas
+      const categories    = [...new Set(allEatOuts.map((e: any) => e.category).filter(Boolean))] as string[]
+      const existingUuids = [...new Set(allEatOuts.map((e: any) => e.eat_out_uuid))] as string[]
 
-      // Kalau semua sudah di-like, ambil eat out lain dari DB yang belum di-like
-      let pool: any[]
-      if (filtered.length > 0) {
-        pool = [...filtered]
-      } else {
-        this.logger.log(`[forceRefresh] semua eat out di master sudah di-like, ambil dari DB`)
-        const likedIds = likedOrUnliked.map((l: any) => l.eat_out_id)
-        const freshEatOuts = await this.prisma.eatOut.findMany({
-          where: {
-            deleted_at: null,
-            id: { notIn: likedIds },
-          },
-          select: { id: true, eat_out_uuid: true, title: true, category: true, type_mood: true },
-          take: 30,
-        })
-        pool = freshEatOuts.map((e: any, index: number) => ({
-          rank:         index + 1,
-          match_score:  50,
-          eat_out_uuid: e.eat_out_uuid,
-          name:         e.title,
-          category:     e.category,
-          type_mood:    e.type_mood,
-        }))
-      }
+      const extraEatOuts = await this.prisma.eatOut.findMany({
+        where: {
+          deleted_at:   null,
+          category:     { in: categories },
+          eat_out_uuid: { notIn: existingUuids },
+        },
+        select: { id: true, eat_out_uuid: true, title: true, category: true, type_mood: true },
+        take: 20,
+      })
+
+      const extraMapped = extraEatOuts.map((e: any) => ({
+        rank:         0,
+        match_score:  60,
+        eat_out_uuid: e.eat_out_uuid,
+        name:         e.title,
+        category:     e.category,
+        type_mood:    e.type_mood,
+      }))
+
+      const pool = [...allEatOuts, ...extraMapped]
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]]
@@ -186,20 +177,9 @@ export class TasteProfileService {
           return { ...rest, rank: index + 1 }
         })
 
-      this.logger.log(`Total: ${allEatOuts.length}, After filter: ${filtered.length}, Taken: ${baseRecommendations.length}${filtered.length === 0 ? ' (pool reset)' : ''}`)
+      this.logger.log(`Total master: ${allEatOuts.length}, Extra: ${extraMapped.length}, Taken: ${baseRecommendations.length}`)
     } else {
-      const excludedUuids = await Promise.all(
-        excludedEatOutIds.map(async (id: any) => {
-          const eatOut = await this.prisma.eatOut.findFirst({
-            where:  { id },
-            select: { eat_out_uuid: true },
-          })
-          return eatOut?.eat_out_uuid
-        })
-      )
-
-      const fresh = await this.generateForUser(userId, tastePalette)
-      baseRecommendations = fresh.filter((rec: any) => !excludedUuids.includes(rec.eat_out_uuid))
+      baseRecommendations = await this.generateForUser(userId, tastePalette)
     }
 
     const enriched = await this.enrichOnly(baseRecommendations, userLat, userLong)
