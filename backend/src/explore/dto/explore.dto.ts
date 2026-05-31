@@ -66,3 +66,91 @@ export class QueryExploreDto {
   @IsNumber()
   eat_out_limit?: number
 }
+
+// DTO untuk getAllRecipes — hanya search + pagination
+export class QueryExploreRecipesDto {
+  @ApiPropertyOptional({ description: 'Cari masakan', example: 'ayam' })
+  @IsOptional()
+  @IsString()
+  search?: string
+
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  page?: number
+
+  @ApiPropertyOptional({ example: 10 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  limit?: number
+}
+
+// DTO untuk getAllRestaurants — semua filter kecuali limit recipe
+export class QueryExploreRestaurantsDto {
+  @ApiPropertyOptional({ description: 'Latitude user', example: -6.2088 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  lat?: number
+
+  @ApiPropertyOptional({ description: 'Longitude user', example: 106.8456 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  long?: number
+
+  @ApiPropertyOptional({ description: 'Cari hidangan atau restoran', example: 'soto' })
+  @IsOptional()
+  @IsString()
+  search?: string
+
+  @ApiPropertyOptional({ description: 'Filter mood', example: 'lapar_banget', enum: ['lelah', 'santai', 'semangat', 'stress', 'lapar_banget', 'senang'] })
+  @IsOptional()
+  @IsString()
+  mood?: string
+
+  @ApiPropertyOptional({ example: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  price_min?: number
+
+  @ApiPropertyOptional({ example: 50000 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  price_max?: number
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  nearest?: boolean
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  halal?: boolean
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  top_rating?: boolean
+
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  page?: number
+
+  @ApiPropertyOptional({ example: 10 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  limit?: number
+}
