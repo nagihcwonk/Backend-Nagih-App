@@ -151,12 +151,20 @@ export class CookSelfService {
           : recipe
 
         const imageType = recipe?.image?.thumbnail ? 'system' : 'ai'
+
+        // Normalize ingredients dan steps dengan default checked/status
+        const cleanedRecipe = {
+          ...enriched,
+          ingredients: (enriched.ingredients ?? []).map((ing: any) => ({ ...ing, checked: ing.checked ?? false })),
+          steps:       (enriched.steps ?? []).map((step: any) => ({ ...step, status: step.status ?? 'pending' })),
+        }
+
         return this.prisma.cookSelfRecipe.create({
           data: {
             user_id:         userId,
             session_id:      sessionId,
             request_message: message,
-            recipes:         [enriched],
+            recipes:         JSON.stringify([cleanedRecipe]),
             image_type:      imageType,
           },
         })
@@ -234,8 +242,22 @@ export class CookSelfService {
       message: 'Detail resep',
       type:    'user',
       data: {
-        ...userRecipe,
+        id:            userRecipe.id,
+        recipe_uuid:   userRecipe.recipe_uuid,
+        // Flatten semua field dari recipe object
+        title:         recipe?.title         ?? null,
+        category:      recipe?.category      ?? null,
+        description:   recipe?.description   ?? null,
+        image_url:     recipe?.image?.thumbnail ?? null,
+        meta:          recipe?.meta          ?? null,
+        ingredients:   (recipe?.ingredients ?? []).map((ing: any) => ({ ...ing, checked: ing.checked ?? false })),
+        steps:         (recipe?.steps ?? []).map((step: any) => ({ ...step, status: step.status ?? 'pending' })),
+        flavour:       recipe?.flavour       ?? null,
+        rating:        recipe?.rating        ?? null,
+        cook_percentage: recipe?.cook_percentage ?? null,
         image_type:    recipe?.image?.thumbnail ? 'system' : 'ai',
+        created_at:    userRecipe.created_at,
+        progress_status: 'in_progress',
         is_bookmarked: !!userBookmark,
         bookmark_uuid: userBookmark?.bookmark_uuid ?? null,
       },
