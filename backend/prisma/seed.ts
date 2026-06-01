@@ -15,6 +15,7 @@ import { seedFoodDrink } from './seeders/Foodrinkseeder'
 import { seedOpenHours } from './seeders/patch-open-hourse'
 import { seedEatOutDescriptions } from './seeders/eat-out-description.seeder'
 import { patchEatOutCategoryAndRestaurant } from './seeders/patch-eat-out-restaurant.seeder'
+import { patchCookSelfImageUrl } from './seeders/cook-self-image-url.seeder'
 dotenv.config()
 
 const adapter = new PrismaMariaDb({
@@ -59,8 +60,8 @@ async function main() {
   // console.log('Seeding title friendly');
   // await seedTitleFriendly(prisma)
   
-  // console.log('Seeding food drink');
-  // await seedFoodDrink(prisma);  
+  console.log('Seeding food drink');
+  await seedFoodDrink(prisma);  
 
   // console.log('Patch open hourse');
   // await seedOpenHours(prisma);
@@ -68,8 +69,12 @@ async function main() {
   // console.log('patch eat out description')
   // await seedEatOutDescriptions(prisma);
 
-  console.log('patch eat out restaurant');
-  await patchEatOutCategoryAndRestaurant(prisma);
+  // console.log('patch eat out restaurant');
+  // await patchEatOutCategoryAndRestaurant(prisma);
+
+  console.log('patch cook self image ulr');
+  await patchCookSelfImageUrl(prisma);
+  
 
   console.log('\n✅ Seeding selesai!')
 }
