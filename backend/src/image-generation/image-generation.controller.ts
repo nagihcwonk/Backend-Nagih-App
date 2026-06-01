@@ -99,23 +99,26 @@ export class ImageGenerationController {
   })
   async generate(@Body() dto: GenerateImageDto) {
     const { item_name, category = 'food' } = dto
-
+   
     if (!item_name?.trim()) {
       throw new BadRequestException('item_name tidak boleh kosong')
     }
-
-    const filePath = await this.imageGenerationService.generateImage(
+   
+    const result = await this.imageGenerationService.generateImage(
       item_name.trim(),
       category,
     )
-
+   
     return {
-      status: HttpStatus.CREATED,
-      message: 'Image berhasil di-generate',
+      status:   HttpStatus.CREATED,
+      message:  'Image berhasil di-generate',
       data: {
-        file_path: filePath,
+        file_path:                 result.file_path,
         item_name,
         category,
+        duration_generate_seconds: result.duration_generate_seconds,
+        duration_save_seconds:     result.duration_save_seconds,
+        duration_total_seconds:    result.duration_total_seconds,
       },
     }
   }

@@ -56,8 +56,8 @@ export class OpenaiController {
     res.end();
   }
 
-  @Post('generate-image')
-  @ApiExcludeEndpoint()
+  // @Post('generate-image')
+  // @ApiExcludeEndpoint()
   // @ApiOperation({
   //   summary: 'Generate gambar menggunakan DALL-E 3',
   //   description: 'Generate gambar dari prompt lalu otomatis disimpan ke server. URL lokal tidak expire.',
@@ -79,7 +79,7 @@ export class OpenaiController {
   //     }
   //   }
   // })
-  generateImage(@Body() dto: GenerateImageDto) {
-    return this.openaiService.generateImage(dto.prompt)
-  }
+  // generateImage(@Body() dto: GenerateImageDto) {
+  //   return this.openaiService.generateImage(dto.prompt)
+  // }
 }
