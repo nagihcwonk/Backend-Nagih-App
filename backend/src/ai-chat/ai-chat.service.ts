@@ -190,12 +190,17 @@ export class AiChatService {
     })
    
     if (dbRestaurants.length > 0) {
+      const r           = dbRestaurants[0]
+      const distance_km = (lat && long && r.lat && r.long)
+        ? this.calculateDistance(lat, long, r.lat, r.long)
+        : null
+   
       return {
         intent:       'find_place',
         action_label: `Mencarikan restoran ${keyword}`,
         message:      `Siap! ini dia restoran **${keyword}** yang aku temukan:`,
         type:         'place_list',
-        data:         dbRestaurants[0],
+        data:         { ...r, distance_km },
         metadata:     { keyword, source: 'database' },
       }
     }
@@ -221,7 +226,12 @@ export class AiChatService {
     })
    
     if (eatOuts.length > 0 && eatOuts[0].restaurants.length > 0) {
-      const e = eatOuts[0]
+      const e           = eatOuts[0]
+      const restaurant  = e.restaurants[0]?.restaurant ?? null
+      const distance_km = (lat && long && restaurant?.lat && restaurant?.long)
+        ? this.calculateDistance(lat, long, restaurant.lat, restaurant.long)
+        : null
+   
       return {
         intent:       'find_place',
         action_label: `Mencarikan restoran ${keyword}`,
@@ -232,7 +242,7 @@ export class AiChatService {
           title:        e.title,
           category:     e.category,
           image_url:    e.image_url,
-          restaurant:   e.restaurants[0]?.restaurant ?? null,
+          restaurant:   restaurant ? { ...restaurant, distance_km } : null,
         },
         metadata: { keyword, source: 'eat_out_database' },
       }
@@ -1004,4 +1014,16 @@ export class AiChatService {
       },
     })
   }
+
+  private calculateDistance(lat1: number, long1: number, lat2: number, long2: number): number {
+    const dLat = (lat2 - lat1) * (Math.PI / 180)
+    const dLon = (long2 - long1) * (Math.PI / 180)
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) *
+      Math.cos(lat2 * (Math.PI / 180)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2)
+    return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10
+  }
+  
 }
