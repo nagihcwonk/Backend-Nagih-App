@@ -231,7 +231,7 @@ export class ExploreService {
       const flavour  = m.flavour as any
       const meta     = m.meta    as any
       const category = m.category as any
-      const { ingredients, steps, flavour: _f, ...recipeClean } = m as any
+      const { ingredients, steps, flavour: _f, image_type: _it, ...recipeClean } = m as any
       const subtitleParts = [
         category?.sub  ?? category?.style,
         category?.author,
@@ -240,6 +240,7 @@ export class ExploreService {
       return {
         recipe_uuid:     m.recipe_uuid,
         type:            'master',
+        image_type:      m.image_url ? 'system' : 'ai',
         cook_percentage: tastePalette
           ? this.calcEatMatchScore({
               pedas:                flavour?.pedas                ?? 0,
@@ -249,12 +250,8 @@ export class ExploreService {
               toleransi_aroma_kuat: flavour?.toleransi_aroma_kuat ?? 0,
             }, tastePalette)
           : 80,
-        title:      m.title,
         subtitle:   subtitleParts.join(' • ') || null,
-        image_url:  m.image_url ?? null,
-        image_type: m.image_url ? 'system' : 'ai',
         duration:   meta?.cook_time_minutes ? `${meta.cook_time_minutes} Mnt` : null,
-        price:      meta?.estimated_cost    ? `±${meta.estimated_cost}`        : null,
         difficulty: meta?.difficulty        ?? null,
         recipe:     recipeClean,
       }
