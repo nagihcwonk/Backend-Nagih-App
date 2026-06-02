@@ -617,16 +617,50 @@ export class AiChatService {
 
   // ==================== GET HISTORY ====================
 
-  async getHistory(userId: number, sessionId: string) {
-    const chats = await this.prisma.aiChatHistory.findMany({
-      where:   { user_id: userId, session_id: sessionId },
-      orderBy: { created_at: 'asc' },
+  async getHistory(userId: number, sessionId: string, page: number = 1, limit: number = 20) {
+    const skip = (page - 1) * limit
+   
+    const [chats, total] = await Promise.all([
+      this.prisma.aiChatHistory.findMany({
+        where:   { user_id: userId, session_id: sessionId },
+        orderBy: { created_at: 'asc' },
+        skip,
+        take:    limit,
+      }),
+      this.prisma.aiChatHistory.count({
+        where: { user_id: userId, session_id: sessionId },
+      }),
+    ])
+   
+    // Transform metadata.data: kalau array ambil item pertama saja
+    const transformed = chats.map((chat: any) => {
+      if (!chat.metadata) return chat
+      const metadata = chat.metadata as any
+      if (Array.isArray(metadata.data) && metadata.data.length > 0) {
+        return {
+          ...chat,
+          metadata: { ...metadata, data: metadata.data[0] },
+        }
+      }
+      if (Array.isArray(metadata.data) && metadata.data.length === 0) {
+        return {
+          ...chat,
+          metadata: { ...metadata, data: null },
+        }
+      }
+      return chat
     })
-
+   
     return {
       message: 'Riwayat chat',
-      data:    chats,
-      meta:    { total: chats.length, session_id: sessionId },
+      data:    transformed,
+      meta:    {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        session_id: sessionId,
+      },
     }
   }
 
@@ -678,7 +712,7 @@ export class AiChatService {
       },
     )
 
-    const response = await this.handleImageRecipe(file)
+    const response = await this.handleImageRecipe(file, userId, imageUrl)
 
     await this.saveChat(
       userId,
@@ -722,9 +756,9 @@ export class AiChatService {
     return `${baseUrl}${imagePath}`
   }
 
-  private async handleImageRecipe(file: Express.Multer.File) {
+  private async handleImageRecipe(file: Express.Multer.File, userId: number, imageUrl?: string) {
     let compressed: Buffer
-
+   
     try {
       compressed = await sharp(file.buffer)
         .resize(800, 800, { fit: 'inside' })
@@ -734,39 +768,58 @@ export class AiChatService {
       this.logger.error(`Sharp error: ${sharpError.message}`)
       throw sharpError
     }
-
+   
     const base64Image = compressed.toString('base64')
     const mimeType    = 'image/jpeg'
-
+   
     const prompt = `
       Kamu adalah chef profesional Indonesia dari aplikasi NAGIH.
-
+   
       LANGKAH 1: Periksa apakah gambar ini menampilkan makanan atau minuman.
       - Jika BUKAN makanan/minuman, balas dengan JSON:
         { "is_food": false, "reason": "<alasan singkat>" }
-
-      - Jika YA makanan/minuman, balas dengan JSON resep lengkap:
+   
+      - Jika YA makanan/minuman, balas dengan JSON resep lengkap format NAGIH:
         {
           "is_food": true,
-          "nama_makanan": "<nama>",
-          "deskripsi": "<deskripsi 2-3 kalimat>",
-          "waktu_masak": "<estimasi waktu>",
-          "porsi": "<jumlah porsi>",
-          "tingkat_kesulitan": "<Mudah / Sedang / Sulit>",
-          "bahan": [{ "kategori": "<kategori>", "items": ["<bahan + takaran>"] }],
-          "langkah": [{ "step": 1, "judul": "<judul>", "instruksi": "<detail>", "durasi": "<durasi>" }],
-          "tips": ["<tips>"]
+          "title": "<nama makanan>",
+          "description": "<deskripsi 2-3 kalimat>",
+          "category": {
+            "main": "<kategori utama>",
+            "sub": "<sub kategori>",
+            "author": "Rumahan"
+          },
+          "meta": {
+            "prep_time_minutes": <angka>,
+            "cook_time_minutes": <angka>,
+            "difficulty": "<Mudah/Sedang/Sulit>",
+            "servings": <angka>
+          },
+          "ingredients": [
+            { "id": "ing-001", "name": "<nama bahan>", "amount": "<takaran>" }
+          ],
+          "steps": [
+            { "step": 0, "title": "<judul langkah>", "description": "<instruksi detail>", "duration_minutes": <angka> }
+          ],
+          "flavour": {
+            "pedas": <0-10>,
+            "gurih": <0-10>,
+            "berkuah": <0-10>,
+            "manis": <0-10>,
+            "toleransi_aroma_kuat": <0-10>
+          },
+          "rating": 4.5
         }
-
+   
       WAJIB: Balas HANYA JSON murni, langsung mulai { dan akhiri }.
     `.trim()
-
+   
     try {
       const response = await axios.post(
         `${process.env.OPENAI_BASE_URL}/chat/completions`,
         {
           model:      'gemini/gemini-2.0-flash-lite',
-          max_tokens: 1500,
+          max_tokens: 2000,
           messages: [
             {
               role:    'user',
@@ -785,13 +838,13 @@ export class AiChatService {
           timeout: 60000,
         },
       )
-
+   
       const raw       = response.data.choices?.[0]?.message?.content ?? ''
       const jsonMatch = raw.match(/\{[\s\S]*\}/)
       if (!jsonMatch) throw new Error(`No JSON found: ${raw}`)
-
+   
       const result = JSON.parse(jsonMatch[0])
-
+   
       if (!result.is_food) {
         return {
           intent:       'recipe_image',
@@ -802,14 +855,26 @@ export class AiChatService {
           metadata:     { source: 'vision_ai' },
         }
       }
-
+   
+      // Simpan ke cook_self_recipes
+      const savedRecipe = await this.saveRecipeFromImage(userId, result)
+   
       return {
         intent:       'recipe_image',
         action_label: 'Menganalisis foto makanan',
-        message:      `Ini resep **${result.nama_makanan}** dari foto yang kamu kirim:`,
+        message:      `Ini resep **${result.title}** dari foto yang kamu kirim. Sudah aku simpan ke koleksi masakanmu!`,
         type:         'recipe_image',
-        data:         result,
-        metadata:     { source: 'vision_ai' },
+        data: {
+          recipe_uuid: savedRecipe.recipe_uuid,
+          type:        'user',
+          title:       result.title,
+          category:    result.category,
+          description: result.description,
+          meta:        result.meta,
+          image_type:  'ai',
+          image_url:   imageUrl ?? null,
+        },
+        metadata: { source: 'vision_ai' },
       }
     } catch (error) {
       this.logger.error(`Vision AI error: ${error?.message}`)
@@ -821,6 +886,39 @@ export class AiChatService {
         metadata:     { source: 'vision_ai' },
       }
     }
+  }
+
+  private async saveRecipeFromImage(userId: number, recipe: any) {
+    // Normalize ingredients dan steps
+    const ingredients = (recipe.ingredients ?? []).map((ing: any) => ({
+      ...ing,
+      checked: false,
+    }))
+    const steps = (recipe.steps ?? []).map((step: any) => ({
+      ...step,
+      status: 'pending',
+    }))
+   
+    const cleanedRecipe = {
+      ...recipe,
+      ingredients,
+      steps,
+      image:           { thumbnail: null, full: null },
+      cook_percentage: 100,
+      rating:          recipe.rating ?? 4.5,
+    }
+   
+    const saved = await this.prisma.cookSelfRecipe.create({
+      data: {
+        user_id:         userId,
+        session_id:      'vision_ai',
+        request_message: `[Foto] ${recipe.title}`,
+        recipes:         JSON.stringify([cleanedRecipe]),
+        image_type:      'ai',
+      },
+    })
+   
+    return saved
   }
 
   // ==================== HELPERS ====================

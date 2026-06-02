@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, UseInterceptors, BadRequestException, UploadedFile } from '@nestjs/common'
+import { Controller, Post, Get, Body, UseGuards, UseInterceptors, BadRequestException, UploadedFile, Query } from '@nestjs/common'
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiConsumes, ApiBody, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
@@ -39,8 +39,10 @@ export class AiChatController {
   getHistory(
     @CurrentUser('id')   userId:   number,
     @CurrentUser('uuid') userUuid: string,
+    @Query('page')  page?:  string,
+    @Query('limit') limit?: string,
   ) {
-    return this.service.getHistory(userId, userUuid)
+    return this.service.getHistory(userId, userUuid, page  ? parseInt(page)  : 1, limit ? parseInt(limit) : 10,)
   }
 
   @Post('analyze-image')
