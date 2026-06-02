@@ -78,6 +78,7 @@ export class ExploreService {
         return {
           recipe_uuid:     m.recipe_uuid,
           type:            'master',
+          image_type:      m.image_url ? 'system' : 'ai',
           cook_percentage: tastePalette
             ? this.calcEatMatchScore({
                 pedas:                flavour?.pedas                ?? 0,
@@ -251,6 +252,7 @@ export class ExploreService {
         title:      m.title,
         subtitle:   subtitleParts.join(' • ') || null,
         image_url:  m.image_url ?? null,
+        image_type: m.image_url ? 'system' : 'ai',
         duration:   meta?.cook_time_minutes ? `${meta.cook_time_minutes} Mnt` : null,
         price:      meta?.estimated_cost    ? `±${meta.estimated_cost}`        : null,
         difficulty: meta?.difficulty        ?? null,
