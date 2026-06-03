@@ -21,7 +21,6 @@ export class HistoryService {
   }
 
   private calculateDistance(lat1: number, long1: number, lat2: number, long2: number): number {
-    const R    = 6371
     const dLat = (lat2 - lat1) * (Math.PI / 180)
     const dLon = (long2 - long1) * (Math.PI / 180)
     const a =
@@ -32,37 +31,22 @@ export class HistoryService {
     return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10
   }
 
-  private groupByDate(items: any[]) {
-    const groups: Record<string, any[]> = {}
-    const today     = new Date()
-    const yesterday = new Date(today)
-    yesterday.setDate(yesterday.getDate() - 1)
-    const fmt = (d: Date) => d.toISOString().split('T')[0]
-
-    for (const item of items) {
-      const dateStr = fmt(new Date(item.created_at))
-      let label: string
-
-      if (dateStr === fmt(today))          label = 'Hari Ini'
-      else if (dateStr === fmt(yesterday)) label = 'Kemarin'
-      else {
-        label = new Date(item.created_at).toLocaleDateString('id-ID', {
-          weekday: 'long', day: 'numeric', month: 'long',
-        })
-      }
-
-      if (!groups[label]) groups[label] = []
-      groups[label].push(item)
+  private safeParseRecipe(recipes: any): any {
+    try {
+      let parsed = recipes
+      if (typeof parsed === 'string') parsed = JSON.parse(parsed)
+      if (typeof parsed === 'string') parsed = JSON.parse(parsed)
+      return Array.isArray(parsed) ? parsed[0] : parsed
+    } catch {
+      return null
     }
-
-    return Object.entries(groups).map(([label, items]) => ({ label, items }))
   }
 
   async findAll(userId: number, query: QueryUnifiedHistoryDto) {
     const { page = 1, limit = 10, period, type = 'all', lat, long } = query
-    const skip      = (page - 1) * limit
-    const dateFrom  = this.getDateFilter(period)
-    const dateWhere = dateFrom ? { gte: dateFrom } : undefined
+    const skip        = (page - 1) * limit
+    const dateFrom    = this.getDateFilter(period)
+    const dateWhere   = dateFrom ? { gte: dateFrom } : undefined
     const hasLocation = !!(lat && long)
 
     // ==================== EAT OUT LIKES ====================
@@ -108,9 +92,40 @@ export class HistoryService {
         }
       })
 
-      eatOutItems = eatOutLikes.map(l => {
-        const restaurant = l.eatOutRestaurant?.restaurant ?? null
+      // Ambil restaurant via eat_out_id kalau eatOutRestaurant null
+      const eatOutIds = eatOutLikes
+        .filter(l => !l.eatOutRestaurant)
+        .map(l => l.eat_out_id)
 
+      const fallbackRestaurants = eatOutIds.length > 0
+        ? await this.prisma.eatOutRestaurant.findMany({
+            where: { eat_out_id: { in: eatOutIds } },
+            include: {
+              restaurant: {
+                select: {
+                  restaurant_uuid: true,
+                  name:            true,
+                  address:         true,
+                  lat:             true,
+                  long:            true,
+                  google_maps_url: true,
+                  rating:          true,
+                  image_url:       true,
+                }
+              }
+            },
+            distinct: ['eat_out_id'],
+          })
+        : []
+
+      const fallbackMap = new Map(fallbackRestaurants.map(r => [r.eat_out_id.toString(), r]))
+
+      eatOutItems = eatOutLikes.map(l => {
+        const relRestaurant = l.eatOutRestaurant
+          ?? fallbackMap.get(l.eat_out_id.toString())
+          ?? null
+
+        const restaurant  = relRestaurant?.restaurant ?? null
         const distance_km = (hasLocation && restaurant?.lat && restaurant?.long)
           ? this.calculateDistance(lat!, long!, restaurant.lat, restaurant.long)
           : null
@@ -121,8 +136,8 @@ export class HistoryService {
           mode:                    l.mode,
           created_at:              l.updated_at,
           eat_out:                 l.eatOut,
-          eat_out_restaurant_uuid: l.eatOutRestaurant?.eat_out_restaurant_uuid ?? null,
-          selected_restaurant:     restaurant ? { ...restaurant, distance_km } : null,
+          eat_out_restaurant_uuid: relRestaurant?.eat_out_restaurant_uuid ?? null,
+          restaurant:              restaurant ? { ...restaurant, distance_km } : null,
         }
       })
     }
@@ -145,9 +160,6 @@ export class HistoryService {
               image_url:   true,
               category:    true,
               description: true,
-              ingredients: true,
-              steps:       true,
-              flavour:     true,
               rating:      true,
               meta:        true,
               source:      true,
@@ -168,22 +180,52 @@ export class HistoryService {
         }
       })
 
-      recipeItems = recipeLikes.map(l => ({
-        history_type: 'recipe',
-        action:       'like',
-        created_at:   l.updated_at,
-        recipe_type:  l.masterRecipe ? 'master' : 'user',
-        recipe:       l.masterRecipe ?? l.userRecipe,
-      }))
+      recipeItems = recipeLikes.map(l => {
+        if (l.masterRecipe) {
+          return {
+            history_type: 'recipe',
+            action:       'like',
+            created_at:   l.updated_at,
+            recipe_type:  'master',
+            recipe: {
+              recipe_uuid: l.masterRecipe.recipe_uuid,
+              title:       l.masterRecipe.title,
+              description: l.masterRecipe.description ?? null,
+              image_url:   l.masterRecipe.image_url   ?? null,
+              image_type:  l.masterRecipe.image_url   ? 'system' : 'ai',
+              category:    l.masterRecipe.category    ?? null,
+              rating:      l.masterRecipe.rating      ?? null,
+              meta:        l.masterRecipe.meta        ?? null,
+            },
+          }
+        }
+
+        // User recipe — flatten dari field recipes
+        const parsed = this.safeParseRecipe(l.userRecipe?.recipes)
+        return {
+          history_type: 'recipe',
+          action:       'like',
+          created_at:   l.updated_at,
+          recipe_type:  'user',
+          recipe: {
+            recipe_uuid: l.userRecipe?.recipe_uuid       ?? null,
+            title:       parsed?.title                   ?? null,
+            description: parsed?.description             ?? null,
+            image_url:   parsed?.image?.thumbnail        ?? parsed?.image_url ?? null,
+            image_type:  parsed?.image?.thumbnail        ? 'system' : 'ai',
+            category:    parsed?.category                ?? null,
+            rating:      parsed?.rating                  ?? null,
+            meta:        parsed?.meta                    ?? null,
+          },
+        }
+      })
     }
 
-    // ==================== MERGE + SORT + PAGINATE ====================
-    const merged   = [...eatOutItems, ...recipeItems]
+    // ==================== MERGE + SORT DESC + PAGINATE ====================
+    const merged    = [...eatOutItems, ...recipeItems]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-
     const total     = merged.length
     const paginated = merged.slice(skip, skip + limit)
-    const grouped   = this.groupByDate(paginated)
 
     // ==================== SUMMARY ====================
     const [totalEatOut, totalRecipe] = await Promise.all([
@@ -193,7 +235,7 @@ export class HistoryService {
 
     return {
       message: 'Riwayat',
-      data:    grouped,
+      data:    paginated,
       meta: {
         total,
         page,

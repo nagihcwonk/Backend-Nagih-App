@@ -44,8 +44,20 @@ export class TasteProfileService {
         const parsed = Array.isArray(cached)
           ? cached
           : JSON.parse(cached as string)
-        rawRecommendations = parsed
-          .map(({ restaurants: _r, nearest_restaurant: _n, nearby_restaurants: _nb, has_nearby: _h, ...rec }: any) => rec)
+
+        // Cek apakah cache format lama (tidak ada eat_out_uuid) → regenerate
+        const hasOldFormat = parsed.some((r: any) => !r.eat_out_uuid)
+        if (hasOldFormat) {
+          this.logger.warn(`[getRecommendations] cache format lama user ${userId}, regenerating...`)
+          rawRecommendations = await this.generateForUser(userId, tastePalette)
+          generatedAt = new Date()
+          expiresAt   = new Date(Date.now() + 24 * 60 * 60 * 1000)
+        } else {
+          rawRecommendations = parsed
+            .map(({ restaurants: _r, nearest_restaurant: _n, nearby_restaurants: _nb, has_nearby: _h, ...rec }: any) => rec)
+          generatedAt = existing.generated_at
+          expiresAt   = existing.expires_at
+        }
       } catch {
         this.logger.warn(`[getRecommendations] cache corrupt user ${userId}, regenerating...`)
         rawRecommendations = await this.generateForUser(userId, tastePalette)
@@ -259,7 +271,31 @@ export class TasteProfileService {
           recommendations: aiRecs,
         })
 
-        recommendations = result.recommendations ?? aiRecs
+        // Kalau saveFromAI berhasil dan punya eat_out_uuid, pakai format master
+        // Kalau tidak, coba cari eat_out_uuid dari DB berdasarkan nama
+        const mapped = await Promise.all(
+          (result.recommendations ?? aiRecs).map(async (r: any) => {
+            if (r.eat_out_uuid) return r
+            // Cari dari DB berdasarkan nama
+            const eatOut = await this.prisma.eatOut.findFirst({
+              where: { title: { contains: r.name }, deleted_at: null },
+              select: { eat_out_uuid: true, title: true, category: true, type_mood: true },
+            })
+            if (eatOut) {
+              return {
+                rank:         r.rank,
+                match_score:  r.match_score,
+                eat_out_uuid: eatOut.eat_out_uuid,
+                name:         eatOut.title,
+                category:     eatOut.category,
+                type_mood:    eatOut.type_mood,
+              }
+            }
+            return r
+          })
+        )
+
+        recommendations = mapped
       } catch (error) {
         recommendations = []
       }
