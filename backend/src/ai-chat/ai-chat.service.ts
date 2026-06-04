@@ -137,7 +137,9 @@ export class AiChatService {
    
     try {
       const raw       = await this.openai.chat(prompt)
-      const jsonMatch = raw.match(/\{[\s\S]*\}/)
+      const cleaned   = raw.replace(/```json|```/g, '').trim()
+      console.log('raw AI response:', cleaned) // tambah ini
+const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
       if (!jsonMatch) throw new Error('No JSON')
    
       const result = JSON.parse(jsonMatch[0])
@@ -514,7 +516,9 @@ export class AiChatService {
 
       try {
         const raw       = await this.openai.chat(prompt)
-        const jsonMatch = raw.match(/\{[\s\S]*\}/)
+        const cleaned   = raw.replace(/```json|```/g, '').trim()
+console.log('raw AI response:', cleaned) // tambah ini
+const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
         if (!jsonMatch) {
           this.logger.error(`AI response bukan JSON: ${raw}`)
           return {
@@ -864,8 +868,8 @@ export class AiChatService {
       const response = await axios.post(
         `${process.env.OPENAI_BASE_URL}/chat/completions`,
         {
-          model:      'gemini/gemini-2.0-flash-lite',
-          max_tokens: 2000,
+          model:     'gemini/gemini-2.5-flash',
+          max_tokens: 4000,
           messages: [
             {
               role:    'user',
@@ -886,7 +890,8 @@ export class AiChatService {
       )
    
       const raw       = response.data.choices?.[0]?.message?.content ?? ''
-      const jsonMatch = raw.match(/\{[\s\S]*\}/)
+      const cleaned   = raw.replace(/```json|```/g, '').trim()
+const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
       if (!jsonMatch) throw new Error(`No JSON found: ${raw}`)
    
       const result = JSON.parse(jsonMatch[0])
@@ -924,6 +929,8 @@ export class AiChatService {
       }
     } catch (error) {
       this.logger.error(`Vision AI error: ${error?.message}`)
+  this.logger.error(`Vision AI detail: ${JSON.stringify(error?.response?.data ?? {})}`)
+  this.logger.error(`Vision AI status: ${error?.response?.status}`)
       return {
         intent:       'recipe_image',
         action_label: 'Menganalisis foto makanan',
