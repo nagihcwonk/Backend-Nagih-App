@@ -869,7 +869,7 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
         `${process.env.OPENAI_BASE_URL}/chat/completions`,
         {
           model:     'gemini/gemini-2.5-flash',
-          max_tokens: 4000,
+          max_tokens: 5000,
           messages: [
             {
               role:    'user',
@@ -891,7 +891,7 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
    
       const raw       = response.data.choices?.[0]?.message?.content ?? ''
       const cleaned   = raw.replace(/```json|```/g, '').trim()
-const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
       if (!jsonMatch) throw new Error(`No JSON found: ${raw}`)
    
       const result = JSON.parse(jsonMatch[0])
