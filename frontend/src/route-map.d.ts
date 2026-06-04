@@ -219,6 +219,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/user-recipes/[id]/edit': RouteRecordInfo<
+      '/user-recipes/[id]/edit',
+      '/user-recipes/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
   }
 
   /**
@@ -395,6 +402,12 @@ declare module 'vue-router/auto-routes' {
     'src/pages/user-recipes/index.vue': {
       routes:
         | '/user-recipes/'
+      views:
+        | never
+    }
+    'src/pages/user-recipes/[id]/edit.vue': {
+      routes:
+        | '/user-recipes/[id]/edit'
       views:
         | never
     }

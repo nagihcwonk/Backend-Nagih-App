@@ -20,7 +20,7 @@ const links = computed(() => [[
     label: 'User',
     icon: 'i-lucide-users',
     to: '/user',
-    active: route.path.startsWith('/user'),
+    active: route.path === '/user' || route.path.startsWith('/user/'),
     onSelect: () => { open.value = false }
   },
   {

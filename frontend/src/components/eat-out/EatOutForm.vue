@@ -62,7 +62,7 @@ const defaultState = (): Schema => ({
 const state                 = reactive<Schema>(defaultState())
 const imageFile             = ref<File | null>(null)
 const description           = ref('')
-const selectedRestaurantIds = ref<string[]>([]) // UUID strings
+const selectedRestaurant    = ref<{ label: string; value: string } | undefined>(undefined)
 const isSubmitting          = ref(false)
 const isLoadingData         = ref(false)
 
@@ -108,7 +108,17 @@ onMounted(async () => {
         score_toleransi_aroma: eatOut.score_toleransi_aroma,
       })
       description.value           = eatOut.description ?? ''
-      selectedRestaurantIds.value = eatOut.restaurants.map(r => r.restaurant.restaurant_uuid)
+      const restaurantUuid = Array.isArray(eatOut.restaurants)
+        ? eatOut.restaurants[0]?.restaurant?.restaurant_uuid
+        : (eatOut.restaurants as any)?.restaurant_uuid
+
+      // Cari dari restaurants.value langsung (bukan restaurantOptions computed)
+      const match = restaurants.value.find(r => r.restaurant_uuid === restaurantUuid)
+      selectedRestaurant.value = match
+        ? { label: match.name, value: match.restaurant_uuid }
+        : restaurantUuid
+          ? { label: restaurantUuid, value: restaurantUuid } // fallback sementara
+          : undefined
     } finally {
       isLoadingData.value = false
     }
@@ -119,18 +129,19 @@ const onReset = () => {
   Object.assign(state, defaultState())
   imageFile.value             = null
   description.value           = ''
-  selectedRestaurantIds.value = []
+  selectedRestaurant.value    = undefined
 }
 
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
   isSubmitting.value = true
+
   try {
     if (isEdit.value && props.uuid) {
       await updateEatOut(props.uuid, {
         ...event.data,
         description: description.value,
         image: imageFile.value,
-        restaurantIds: selectedRestaurantIds.value,
+        restaurantIds: selectedRestaurant.value ? [selectedRestaurant.value.value] : []
       })
       toast.add({ title: 'Berhasil', description: 'Eat out berhasil diupdate', color: 'success' })
     } else {
@@ -138,7 +149,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         ...event.data,
         description: description.value,
         image: imageFile.value,
-        restaurantIds: selectedRestaurantIds.value,
+        restaurantIds: selectedRestaurant.value ? [selectedRestaurant.value.value] : []
       })
       toast.add({ title: 'Berhasil', description: 'Eat out berhasil ditambahkan', color: 'success' })
     }
@@ -226,10 +237,8 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
           <div class="space-y-2">
             <label class="text-sm font-medium text-highlighted">Tersedia di Restoran</label>
             <USelectMenu
-              v-model="selectedRestaurantIds"
+              v-model="selectedRestaurant"
               :items="restaurantOptions"
-              value-key="value"
-              multiple
               placeholder="Pilih restoran..."
               class="w-full"
             />

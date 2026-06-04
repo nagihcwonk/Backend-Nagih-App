@@ -39,7 +39,7 @@ function getRowItems(row: Row<UserRecipe>) {
     {
       label: 'Lihat Detail',
       icon:  'i-lucide-eye',
-      onSelect() { router.push(`/user-recipes/${row.original.recipe_uuid}`) }
+      onSelect() { router.push(`/user-recipes/${row.original.recipe_uuid}/edit`) }
     },
   ]
 }

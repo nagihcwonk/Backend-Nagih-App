@@ -83,15 +83,22 @@ export interface CreateRestaurantMappingPayload {
 const buildFormData = (payload: CreateEatOutPayload): FormData => {
   const formData = new FormData()
   const { image, restaurantIds, image_url, ...rest } = payload
+  
+  const plainRest = JSON.parse(JSON.stringify(rest))
 
-  Object.entries(rest).forEach(([key, value]) => {
+  if (restaurantIds?.length) {
+    restaurantIds.forEach(uuid => {
+      console.log('appending restaurantIds:', uuid)
+      formData.append('restaurantIds', uuid)
+    })
+  }
+
+  Object.entries(plainRest).forEach(([key, value]) => {
     formData.append(key, String(value))
   })
 
-  if (image) formData.append('image', image)
-
-  if (restaurantIds?.length) {
-    restaurantIds.forEach(uuid => formData.append('restaurantIds[]', uuid))
+  if (image) {
+    formData.append('image', image)
   }
 
   return formData
@@ -107,7 +114,6 @@ export const useEatOut = () => {
     isLoading.value = true
     try {
       const { data } = await axiosInstance.get('/eat-out', { params: query })
-      console.log('response:', data)
       eatOuts.value = data.data
       meta.value    = data.meta
     } finally {
@@ -121,7 +127,7 @@ export const useEatOut = () => {
   }
 
   const fetchRestaurants = async () => {
-    const { data } = await axiosInstance.get('/restaurants', { params: { limit: 100 } })
+    const { data } = await axiosInstance.get('/restaurants', { params: { limit: 1000 } })
     restaurants.value = data.data
   }
 

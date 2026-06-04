@@ -49,6 +49,15 @@ export class EatOutController {
 
   @Post()
   @ApiExcludeEndpoint()
+  @UseInterceptors(FileInterceptor('image', {
+    storage: diskStorage({
+      destination: './uploads/eat-out',
+      filename: (req, file, cb) => {
+        const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
+        cb(null, `${uniqueSuffix}${extname(file.originalname)}`)
+      },
+    }),
+  }))
   create(
     @Body() dto: CreateEatOutDto,
     @UploadedFile() file?: Express.Multer.File,
@@ -58,7 +67,15 @@ export class EatOutController {
   }
 
   @Put(':uuid')
-  @ApiExcludeEndpoint()
+  @UseInterceptors(FileInterceptor('image', {
+    storage: diskStorage({
+      destination: './uploads/eat-out',
+      filename: (req, file, cb) => {
+        const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
+        cb(null, `${uniqueSuffix}${extname(file.originalname)}`)
+      },
+    }),
+  }))
   update(
     @Param('uuid') uuid: string,
     @Body() dto: UpdateEatOutDto,

@@ -49,9 +49,15 @@ export class RestaurantController {
 
   @Post()
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Tambah restoran baru' })
-  // @ApiConsumes('multipart/form-data')
-  // @UseInterceptors(FileInterceptor('image', { storage }))
+  @UseInterceptors(FileInterceptor('image', {
+    storage: diskStorage({
+      destination: './uploads/restaurant',
+      filename: (req, file, cb) => {
+        const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
+        cb(null, `${uniqueSuffix}${extname(file.originalname)}`)
+      },
+    }),
+  }))
   create(
     @Body() dto: CreateRestaurantDto,
     @UploadedFile() file?: Express.Multer.File,
@@ -62,9 +68,15 @@ export class RestaurantController {
 
   @Put(':uuid')
   @ApiExcludeEndpoint()
-  // @ApiOperation({ summary: 'Update restoran' })
-  // @ApiConsumes('multipart/form-data')
-  // @UseInterceptors(FileInterceptor('image', { storage }))
+  @UseInterceptors(FileInterceptor('image', {
+    storage: diskStorage({
+      destination: './uploads/restaurant',
+      filename: (req, file, cb) => {
+        const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
+        cb(null, `${uniqueSuffix}${extname(file.originalname)}`)
+      },
+    }),
+  }))
   update(
     @Param('uuid') uuid: string,
     @Body() dto: UpdateRestaurantDto,
