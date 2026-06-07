@@ -232,9 +232,9 @@ export class TasteProfileService {
       sweet:                 tastePalette.sweet,
       strong_odor_tolerance: tastePalette.strong_odor_tolerance,
     })
-
+   
     let recommendations: any[]
-
+   
     if (matchedMaster && matchedMaster.eatOuts?.length > 0) {
       // Sort by match_score desc, exclude liked/unliked, limit 10
       recommendations = [...matchedMaster.eatOuts]
@@ -250,57 +250,60 @@ export class TasteProfileService {
           type_mood:    e.eatOut.type_mood,
         }))
     } else {
-      const prompt = this.buildPrompt(tastePalette)
-
-      try {
-        const raw    = await this.openai.chat(prompt)
-        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim())
-        const aiRecs = parsed.rekomendasi
-
-        const tasteType = Array.isArray(tastePalette.taste_type)
-          ? tastePalette.taste_type.join(', ')
-          : tastePalette.taste_type
-
-        const result = await this.masterTasteProfile.saveFromAI({
-          name:            tasteType || `Profil AI`,
-          spicy:           tastePalette.spicy,
-          savory:          tastePalette.savory,
-          bear_fruit:      tastePalette.bear_fruit,
-          sweet:           tastePalette.sweet,
-          strong_odor:     tastePalette.strong_odor_tolerance,
-          recommendations: aiRecs,
-        })
-
-        // Kalau saveFromAI berhasil dan punya eat_out_uuid, pakai format master
-        // Kalau tidak, coba cari eat_out_uuid dari DB berdasarkan nama
-        const mapped = await Promise.all(
-          (result.recommendations ?? aiRecs).map(async (r: any) => {
-            if (r.eat_out_uuid) return r
-            // Cari dari DB berdasarkan nama
-            const eatOut = await this.prisma.eatOut.findFirst({
-              where: { title: { contains: r.name }, deleted_at: null },
-              select: { eat_out_uuid: true, title: true, category: true, type_mood: true },
-            })
-            if (eatOut) {
-              return {
-                rank:         r.rank,
-                match_score:  r.match_score,
-                eat_out_uuid: eatOut.eat_out_uuid,
-                name:         eatOut.title,
-                category:     eatOut.category,
-                type_mood:    eatOut.type_mood,
-              }
-            }
-            return r
-          })
-        )
-
-        recommendations = mapped
-      } catch (error) {
-        recommendations = []
-      }
+      // Fallback: cari dari DB berdasarkan score similarity
+      this.logger.log(`[generateForUser] no master match, fallback to DB score search for user ${userId}`)
+   
+      const eatOuts = await this.prisma.eatOut.findMany({
+        where: {
+          deleted_at: null,
+          ...(excludedUuids.size > 0 ? { eat_out_uuid: { notIn: [...excludedUuids] } } : {}),
+        },
+        select: {
+          id:                    true,
+          eat_out_uuid:          true,
+          title:                 true,
+          category:              true,
+          type_mood:             true,
+          score_pedas:           true,
+          score_gurih:           true,
+          score_berkuah:         true,
+          score_manis:           true,
+          score_toleransi_aroma: true,
+        },
+        take: 100, // ambil banyak dulu, lalu sort by score
+      })
+   
+      // Hitung match score berdasarkan selisih score
+      const scored = eatOuts.map(e => {
+        const dims = [
+          { val: tastePalette.spicy,                 rec: e.score_pedas,           weight: 0.25 },
+          { val: tastePalette.savory,                rec: e.score_gurih,           weight: 0.25 },
+          { val: tastePalette.bear_fruit,            rec: e.score_berkuah,         weight: 0.20 },
+          { val: tastePalette.sweet,                 rec: e.score_manis,           weight: 0.15 },
+          { val: tastePalette.strong_odor_tolerance, rec: e.score_toleransi_aroma, weight: 0.15 },
+        ]
+        let score = 0
+        for (const dim of dims) {
+          score += Math.max(0, (1 - Math.abs(dim.val - dim.rec) / 10)) * 100 * dim.weight
+        }
+        return { ...e, match_score: Math.round(score) }
+      })
+   
+      recommendations = scored
+        .sort((a, b) => b.match_score - a.match_score)
+        .slice(0, 10)
+        .map((e, index) => ({
+          rank:         index + 1,
+          match_score:  e.match_score,
+          eat_out_uuid: e.eat_out_uuid,
+          name:         e.title,
+          category:     e.category,
+          type_mood:    e.type_mood,
+        }))
+   
+      this.logger.log(`[generateForUser] DB fallback found ${recommendations.length} recommendations`)
     }
-
+   
     await this.prisma.tasteProfileRecommendation.upsert({
       where:  { user_id: userId },
       create: {
@@ -310,11 +313,11 @@ export class TasteProfileService {
       },
       update: {
         recommendations: JSON.stringify(recommendations),
-        generated_at: new Date(),
-        expires_at:   new Date(Date.now() + 24 * 60 * 60 * 1000),
+        generated_at:    new Date(),
+        expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
     })
-
+   
     return recommendations
   }
 

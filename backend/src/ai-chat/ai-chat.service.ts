@@ -517,8 +517,7 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
       try {
         const raw       = await this.openai.chat(prompt)
         const cleaned   = raw.replace(/```json|```/g, '').trim()
-console.log('raw AI response:', cleaned) // tambah ini
-const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
+        const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
         if (!jsonMatch) {
           this.logger.error(`AI response bukan JSON: ${raw}`)
           return {
