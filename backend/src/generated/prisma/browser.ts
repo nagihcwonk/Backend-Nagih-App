@@ -127,3 +127,8 @@ export type FoodDrink = Prisma.FoodDrinkModel
  * 
  */
 export type Bookmark = Prisma.BookmarkModel
+/**
+ * Model Feedback
+ * 
+ */
+export type Feedback = Prisma.FeedbackModel

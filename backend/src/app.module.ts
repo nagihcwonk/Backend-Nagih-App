@@ -31,6 +31,7 @@ import { HistoryModule } from './history/history.module';
 import { ExploreModule } from './explore/explore.module';
 import { MasterRecipeModule } from './master-recipe/master-recipe.module';
 import { ImageGenerationModule } from './image-generation/image-generation.module';
+import { FeedbackModule } from './feedback/feedback.module';
 
 @Module({
   imports: [
@@ -63,7 +64,8 @@ import { ImageGenerationModule } from './image-generation/image-generation.modul
     HistoryModule,
     ExploreModule,
     MasterRecipeModule,
-    ImageGenerationModule
+    ImageGenerationModule,
+    FeedbackModule
   ],
   controllers: [AppController],
   providers: [AppService],

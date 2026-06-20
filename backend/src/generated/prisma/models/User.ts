@@ -349,6 +349,7 @@ export type UserWhereInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressListRelationFilter
   aiChatHistories?: Prisma.AiChatHistoryListRelationFilter
   bookmarks?: Prisma.BookmarkListRelationFilter
+  feedbacks?: Prisma.FeedbackListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -401,6 +402,7 @@ export type UserOrderByWithRelationInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressOrderByRelationAggregateInput
   aiChatHistories?: Prisma.AiChatHistoryOrderByRelationAggregateInput
   bookmarks?: Prisma.BookmarkOrderByRelationAggregateInput
+  feedbacks?: Prisma.FeedbackOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -457,6 +459,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   userCookSelfProgresses?: Prisma.UserCookSelfProgressListRelationFilter
   aiChatHistories?: Prisma.AiChatHistoryListRelationFilter
   bookmarks?: Prisma.BookmarkListRelationFilter
+  feedbacks?: Prisma.FeedbackListRelationFilter
 }, "id" | "user_uuid" | "firebase_uid" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -555,6 +558,7 @@ export type UserCreateInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -607,6 +611,7 @@ export type UserUncheckedCreateInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -659,6 +664,7 @@ export type UserUpdateInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -711,6 +717,7 @@ export type UserUncheckedUpdateInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1397,6 +1404,20 @@ export type UserUpdateOneRequiredWithoutBookmarksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBookmarksInput, Prisma.UserUpdateWithoutBookmarksInput>, Prisma.UserUncheckedUpdateWithoutBookmarksInput>
 }
 
+export type UserCreateNestedOneWithoutFeedbacksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbacksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutFeedbacksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbacksInput
+  upsert?: Prisma.UserUpsertWithoutFeedbacksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFeedbacksInput, Prisma.UserUpdateWithoutFeedbacksInput>, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
+}
+
 export type UserCreateWithoutSessionsCreatedInput = {
   id?: bigint | number
   user_uuid?: string
@@ -1446,6 +1467,7 @@ export type UserCreateWithoutSessionsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsCreatedInput = {
@@ -1497,6 +1519,7 @@ export type UserUncheckedCreateWithoutSessionsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsCreatedInput = {
@@ -1553,6 +1576,7 @@ export type UserCreateWithoutSessionsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsUpdatedInput = {
@@ -1604,6 +1628,7 @@ export type UserUncheckedCreateWithoutSessionsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsUpdatedInput = {
@@ -1660,6 +1685,7 @@ export type UserCreateWithoutSessionsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsDeletedInput = {
@@ -1711,6 +1737,7 @@ export type UserUncheckedCreateWithoutSessionsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsDeletedInput = {
@@ -1767,6 +1794,7 @@ export type UserCreateWithoutSessionsInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1818,6 +1846,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1885,6 +1914,7 @@ export type UserUpdateWithoutSessionsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsCreatedInput = {
@@ -1936,6 +1966,7 @@ export type UserUncheckedUpdateWithoutSessionsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSessionsUpdatedInput = {
@@ -1998,6 +2029,7 @@ export type UserUpdateWithoutSessionsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsUpdatedInput = {
@@ -2049,6 +2081,7 @@ export type UserUncheckedUpdateWithoutSessionsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSessionsDeletedInput = {
@@ -2111,6 +2144,7 @@ export type UserUpdateWithoutSessionsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsDeletedInput = {
@@ -2162,6 +2196,7 @@ export type UserUncheckedUpdateWithoutSessionsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSessionsInput = {
@@ -2224,6 +2259,7 @@ export type UserUpdateWithoutSessionsInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -2275,6 +2311,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOnBoardingsCreatedInput = {
@@ -2326,6 +2363,7 @@ export type UserCreateWithoutOnBoardingsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnBoardingsCreatedInput = {
@@ -2377,6 +2415,7 @@ export type UserUncheckedCreateWithoutOnBoardingsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnBoardingsCreatedInput = {
@@ -2433,6 +2472,7 @@ export type UserCreateWithoutOnBoardingsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnBoardingsUpdatedInput = {
@@ -2484,6 +2524,7 @@ export type UserUncheckedCreateWithoutOnBoardingsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnBoardingsUpdatedInput = {
@@ -2540,6 +2581,7 @@ export type UserCreateWithoutOnBoardingsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnBoardingsDeletedInput = {
@@ -2591,6 +2633,7 @@ export type UserUncheckedCreateWithoutOnBoardingsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnBoardingsDeletedInput = {
@@ -2647,6 +2690,7 @@ export type UserCreateWithoutOnboardingInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnboardingInput = {
@@ -2698,6 +2742,7 @@ export type UserUncheckedCreateWithoutOnboardingInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnboardingInput = {
@@ -2765,6 +2810,7 @@ export type UserUpdateWithoutOnBoardingsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnBoardingsCreatedInput = {
@@ -2816,6 +2862,7 @@ export type UserUncheckedUpdateWithoutOnBoardingsCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOnBoardingsUpdatedInput = {
@@ -2878,6 +2925,7 @@ export type UserUpdateWithoutOnBoardingsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnBoardingsUpdatedInput = {
@@ -2929,6 +2977,7 @@ export type UserUncheckedUpdateWithoutOnBoardingsUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOnBoardingsDeletedInput = {
@@ -2991,6 +3040,7 @@ export type UserUpdateWithoutOnBoardingsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnBoardingsDeletedInput = {
@@ -3042,6 +3092,7 @@ export type UserUncheckedUpdateWithoutOnBoardingsDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOnboardingInput = {
@@ -3104,6 +3155,7 @@ export type UserUpdateWithoutOnboardingInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnboardingInput = {
@@ -3155,6 +3207,7 @@ export type UserUncheckedUpdateWithoutOnboardingInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTastePalettesCreatedInput = {
@@ -3206,6 +3259,7 @@ export type UserCreateWithoutTastePalettesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePalettesCreatedInput = {
@@ -3257,6 +3311,7 @@ export type UserUncheckedCreateWithoutTastePalettesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePalettesCreatedInput = {
@@ -3313,6 +3368,7 @@ export type UserCreateWithoutTastePalettesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePalettesUpdatedInput = {
@@ -3364,6 +3420,7 @@ export type UserUncheckedCreateWithoutTastePalettesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePalettesUpdatedInput = {
@@ -3420,6 +3477,7 @@ export type UserCreateWithoutTastePalettesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePalettesDeletedInput = {
@@ -3471,6 +3529,7 @@ export type UserUncheckedCreateWithoutTastePalettesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePalettesDeletedInput = {
@@ -3527,6 +3586,7 @@ export type UserCreateWithoutTastePaletteInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTastePaletteInput = {
@@ -3578,6 +3638,7 @@ export type UserUncheckedCreateWithoutTastePaletteInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTastePaletteInput = {
@@ -3645,6 +3706,7 @@ export type UserUpdateWithoutTastePalettesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePalettesCreatedInput = {
@@ -3696,6 +3758,7 @@ export type UserUncheckedUpdateWithoutTastePalettesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTastePalettesUpdatedInput = {
@@ -3758,6 +3821,7 @@ export type UserUpdateWithoutTastePalettesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePalettesUpdatedInput = {
@@ -3809,6 +3873,7 @@ export type UserUncheckedUpdateWithoutTastePalettesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTastePalettesDeletedInput = {
@@ -3871,6 +3936,7 @@ export type UserUpdateWithoutTastePalettesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePalettesDeletedInput = {
@@ -3922,6 +3988,7 @@ export type UserUncheckedUpdateWithoutTastePalettesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTastePaletteInput = {
@@ -3984,6 +4051,7 @@ export type UserUpdateWithoutTastePaletteInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTastePaletteInput = {
@@ -4035,6 +4103,7 @@ export type UserUncheckedUpdateWithoutTastePaletteInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRestaurantCreatedInput = {
@@ -4086,6 +4155,7 @@ export type UserCreateWithoutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestaurantCreatedInput = {
@@ -4137,6 +4207,7 @@ export type UserUncheckedCreateWithoutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestaurantCreatedInput = {
@@ -4193,6 +4264,7 @@ export type UserCreateWithoutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestaurantUpdatedInput = {
@@ -4244,6 +4316,7 @@ export type UserUncheckedCreateWithoutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestaurantUpdatedInput = {
@@ -4300,6 +4373,7 @@ export type UserCreateWithoutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestaurantDeletedInput = {
@@ -4351,6 +4425,7 @@ export type UserUncheckedCreateWithoutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestaurantDeletedInput = {
@@ -4418,6 +4493,7 @@ export type UserUpdateWithoutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestaurantCreatedInput = {
@@ -4469,6 +4545,7 @@ export type UserUncheckedUpdateWithoutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRestaurantUpdatedInput = {
@@ -4531,6 +4608,7 @@ export type UserUpdateWithoutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestaurantUpdatedInput = {
@@ -4582,6 +4660,7 @@ export type UserUncheckedUpdateWithoutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRestaurantDeletedInput = {
@@ -4644,6 +4723,7 @@ export type UserUpdateWithoutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestaurantDeletedInput = {
@@ -4695,6 +4775,7 @@ export type UserUncheckedUpdateWithoutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEatOutCreatedInput = {
@@ -4746,6 +4827,7 @@ export type UserCreateWithoutEatOutCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutCreatedInput = {
@@ -4797,6 +4879,7 @@ export type UserUncheckedCreateWithoutEatOutCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutCreatedInput = {
@@ -4853,6 +4936,7 @@ export type UserCreateWithoutEatOutUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutUpdatedInput = {
@@ -4904,6 +4988,7 @@ export type UserUncheckedCreateWithoutEatOutUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutUpdatedInput = {
@@ -4960,6 +5045,7 @@ export type UserCreateWithoutEatOutDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutDeletedInput = {
@@ -5011,6 +5097,7 @@ export type UserUncheckedCreateWithoutEatOutDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutDeletedInput = {
@@ -5078,6 +5165,7 @@ export type UserUpdateWithoutEatOutCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutCreatedInput = {
@@ -5129,6 +5217,7 @@ export type UserUncheckedUpdateWithoutEatOutCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutUpdatedInput = {
@@ -5191,6 +5280,7 @@ export type UserUpdateWithoutEatOutUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutUpdatedInput = {
@@ -5242,6 +5332,7 @@ export type UserUncheckedUpdateWithoutEatOutUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutDeletedInput = {
@@ -5304,6 +5395,7 @@ export type UserUpdateWithoutEatOutDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutDeletedInput = {
@@ -5355,6 +5447,7 @@ export type UserUncheckedUpdateWithoutEatOutDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEatOutRestaurantCreatedInput = {
@@ -5406,6 +5499,7 @@ export type UserCreateWithoutEatOutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutRestaurantCreatedInput = {
@@ -5457,6 +5551,7 @@ export type UserUncheckedCreateWithoutEatOutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutRestaurantCreatedInput = {
@@ -5513,6 +5608,7 @@ export type UserCreateWithoutEatOutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutRestaurantUpdatedInput = {
@@ -5564,6 +5660,7 @@ export type UserUncheckedCreateWithoutEatOutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutRestaurantUpdatedInput = {
@@ -5620,6 +5717,7 @@ export type UserCreateWithoutEatOutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutRestaurantDeletedInput = {
@@ -5671,6 +5769,7 @@ export type UserUncheckedCreateWithoutEatOutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutRestaurantDeletedInput = {
@@ -5738,6 +5837,7 @@ export type UserUpdateWithoutEatOutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutRestaurantCreatedInput = {
@@ -5789,6 +5889,7 @@ export type UserUncheckedUpdateWithoutEatOutRestaurantCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutRestaurantUpdatedInput = {
@@ -5851,6 +5952,7 @@ export type UserUpdateWithoutEatOutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutRestaurantUpdatedInput = {
@@ -5902,6 +6004,7 @@ export type UserUncheckedUpdateWithoutEatOutRestaurantUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutEatOutRestaurantDeletedInput = {
@@ -5964,6 +6067,7 @@ export type UserUpdateWithoutEatOutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutRestaurantDeletedInput = {
@@ -6015,6 +6119,7 @@ export type UserUncheckedUpdateWithoutEatOutRestaurantDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEatOutLikesInput = {
@@ -6066,6 +6171,7 @@ export type UserCreateWithoutEatOutLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutLikesInput = {
@@ -6117,6 +6223,7 @@ export type UserUncheckedCreateWithoutEatOutLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutLikesInput = {
@@ -6184,6 +6291,7 @@ export type UserUpdateWithoutEatOutLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutLikesInput = {
@@ -6235,6 +6343,7 @@ export type UserUncheckedUpdateWithoutEatOutLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEatOutHistoryInput = {
@@ -6286,6 +6395,7 @@ export type UserCreateWithoutEatOutHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEatOutHistoryInput = {
@@ -6337,6 +6447,7 @@ export type UserUncheckedCreateWithoutEatOutHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEatOutHistoryInput = {
@@ -6404,6 +6515,7 @@ export type UserUpdateWithoutEatOutHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEatOutHistoryInput = {
@@ -6455,6 +6567,7 @@ export type UserUncheckedUpdateWithoutEatOutHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTasteProfileRecommendationInput = {
@@ -6506,6 +6619,7 @@ export type UserCreateWithoutTasteProfileRecommendationInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTasteProfileRecommendationInput = {
@@ -6557,6 +6671,7 @@ export type UserUncheckedCreateWithoutTasteProfileRecommendationInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTasteProfileRecommendationInput = {
@@ -6624,6 +6739,7 @@ export type UserUpdateWithoutTasteProfileRecommendationInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTasteProfileRecommendationInput = {
@@ -6675,6 +6791,7 @@ export type UserUncheckedUpdateWithoutTasteProfileRecommendationInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMasterTasteProfilesCreatedInput = {
@@ -6726,6 +6843,7 @@ export type UserCreateWithoutMasterTasteProfilesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMasterTasteProfilesCreatedInput = {
@@ -6777,6 +6895,7 @@ export type UserUncheckedCreateWithoutMasterTasteProfilesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMasterTasteProfilesCreatedInput = {
@@ -6833,6 +6952,7 @@ export type UserCreateWithoutMasterTasteProfilesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMasterTasteProfilesUpdatedInput = {
@@ -6884,6 +7004,7 @@ export type UserUncheckedCreateWithoutMasterTasteProfilesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMasterTasteProfilesUpdatedInput = {
@@ -6940,6 +7061,7 @@ export type UserCreateWithoutMasterTasteProfilesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMasterTasteProfilesDeletedInput = {
@@ -6991,6 +7113,7 @@ export type UserUncheckedCreateWithoutMasterTasteProfilesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMasterTasteProfilesDeletedInput = {
@@ -7058,6 +7181,7 @@ export type UserUpdateWithoutMasterTasteProfilesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMasterTasteProfilesCreatedInput = {
@@ -7109,6 +7233,7 @@ export type UserUncheckedUpdateWithoutMasterTasteProfilesCreatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutMasterTasteProfilesUpdatedInput = {
@@ -7171,6 +7296,7 @@ export type UserUpdateWithoutMasterTasteProfilesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMasterTasteProfilesUpdatedInput = {
@@ -7222,6 +7348,7 @@ export type UserUncheckedUpdateWithoutMasterTasteProfilesUpdatedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutMasterTasteProfilesDeletedInput = {
@@ -7284,6 +7411,7 @@ export type UserUpdateWithoutMasterTasteProfilesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMasterTasteProfilesDeletedInput = {
@@ -7335,6 +7463,7 @@ export type UserUncheckedUpdateWithoutMasterTasteProfilesDeletedInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCookSelfRecipesInput = {
@@ -7386,6 +7515,7 @@ export type UserCreateWithoutCookSelfRecipesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCookSelfRecipesInput = {
@@ -7437,6 +7567,7 @@ export type UserUncheckedCreateWithoutCookSelfRecipesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCookSelfRecipesInput = {
@@ -7504,6 +7635,7 @@ export type UserUpdateWithoutCookSelfRecipesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCookSelfRecipesInput = {
@@ -7555,6 +7687,7 @@ export type UserUncheckedUpdateWithoutCookSelfRecipesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCookSelfLikesInput = {
@@ -7606,6 +7739,7 @@ export type UserCreateWithoutCookSelfLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCookSelfLikesInput = {
@@ -7657,6 +7791,7 @@ export type UserUncheckedCreateWithoutCookSelfLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCookSelfLikesInput = {
@@ -7724,6 +7859,7 @@ export type UserUpdateWithoutCookSelfLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCookSelfLikesInput = {
@@ -7775,6 +7911,7 @@ export type UserUncheckedUpdateWithoutCookSelfLikesInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCookSelfHistoryInput = {
@@ -7826,6 +7963,7 @@ export type UserCreateWithoutCookSelfHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCookSelfHistoryInput = {
@@ -7877,6 +8015,7 @@ export type UserUncheckedCreateWithoutCookSelfHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCookSelfHistoryInput = {
@@ -7944,6 +8083,7 @@ export type UserUpdateWithoutCookSelfHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCookSelfHistoryInput = {
@@ -7995,6 +8135,7 @@ export type UserUncheckedUpdateWithoutCookSelfHistoryInput = {
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUserCookSelfProgressesInput = {
@@ -8046,6 +8187,7 @@ export type UserCreateWithoutUserCookSelfProgressesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserCookSelfProgressesInput = {
@@ -8097,6 +8239,7 @@ export type UserUncheckedCreateWithoutUserCookSelfProgressesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserCookSelfProgressesInput = {
@@ -8164,6 +8307,7 @@ export type UserUpdateWithoutUserCookSelfProgressesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserCookSelfProgressesInput = {
@@ -8215,6 +8359,7 @@ export type UserUncheckedUpdateWithoutUserCookSelfProgressesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiChatHistoriesInput = {
@@ -8266,6 +8411,7 @@ export type UserCreateWithoutAiChatHistoriesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiChatHistoriesInput = {
@@ -8317,6 +8463,7 @@ export type UserUncheckedCreateWithoutAiChatHistoriesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiChatHistoriesInput = {
@@ -8384,6 +8531,7 @@ export type UserUpdateWithoutAiChatHistoriesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUpdateManyWithoutUserNestedInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiChatHistoriesInput = {
@@ -8435,6 +8583,7 @@ export type UserUncheckedUpdateWithoutAiChatHistoriesInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserNestedInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookmarksInput = {
@@ -8486,6 +8635,7 @@ export type UserCreateWithoutBookmarksInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookmarksInput = {
@@ -8537,6 +8687,7 @@ export type UserUncheckedCreateWithoutBookmarksInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
+  feedbacks?: Prisma.FeedbackUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookmarksInput = {
@@ -8604,6 +8755,7 @@ export type UserUpdateWithoutBookmarksInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUpdateManyWithoutUserNestedInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookmarksInput = {
@@ -8655,6 +8807,231 @@ export type UserUncheckedUpdateWithoutBookmarksInput = {
   cookSelfHistory?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserNestedInput
   userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
   aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
+  feedbacks?: Prisma.FeedbackUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutFeedbacksInput = {
+  id?: bigint | number
+  user_uuid?: string
+  firebase_uid?: string | null
+  email: string
+  password: string
+  name: string
+  is_on_boarded?: boolean
+  provider?: string | null
+  refreshToken?: string | null
+  status?: string
+  created_by?: bigint | number | null
+  updated_by?: bigint | number | null
+  deleted_by?: bigint | number | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  sessionsCreated?: Prisma.SessionCreateNestedManyWithoutCreatedByInput
+  sessionsUpdated?: Prisma.SessionCreateNestedManyWithoutUpdatedByInput
+  sessionsDeleted?: Prisma.SessionCreateNestedManyWithoutDeletedByInput
+  onBoardingsCreated?: Prisma.OnboardingCreateNestedManyWithoutCreatedByInput
+  onBoardingsUpdated?: Prisma.OnboardingCreateNestedManyWithoutUpdatedByInput
+  onBoardingsDeleted?: Prisma.OnboardingCreateNestedManyWithoutDeletedByInput
+  tastePalettesCreated?: Prisma.TastePaletteCreateNestedManyWithoutCreatedByInput
+  tastePalettesUpdated?: Prisma.TastePaletteCreateNestedManyWithoutUpdatedByInput
+  tastePalettesDeleted?: Prisma.TastePaletteCreateNestedManyWithoutDeletedByInput
+  restaurantCreated?: Prisma.RestaurantCreateNestedManyWithoutCreatedByInput
+  restaurantUpdated?: Prisma.RestaurantCreateNestedManyWithoutUpdatedByInput
+  restaurantDeleted?: Prisma.RestaurantCreateNestedManyWithoutDeletedByInput
+  eatOutCreated?: Prisma.EatOutCreateNestedManyWithoutCreatedByInput
+  eatOutUpdated?: Prisma.EatOutCreateNestedManyWithoutUpdatedByInput
+  eatOutDeleted?: Prisma.EatOutCreateNestedManyWithoutDeletedByInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantCreateNestedManyWithoutCreatedByInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantCreateNestedManyWithoutUpdatedByInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantCreateNestedManyWithoutDeletedByInput
+  masterTasteProfilesCreated?: Prisma.MasterTasteProfilesCreateNestedManyWithoutCreatedByInput
+  masterTasteProfilesUpdated?: Prisma.MasterTasteProfilesCreateNestedManyWithoutUpdatedByInput
+  masterTasteProfilesDeleted?: Prisma.MasterTasteProfilesCreateNestedManyWithoutDeletedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  tastePalette?: Prisma.TastePaletteCreateNestedOneWithoutUserInput
+  onboarding?: Prisma.OnboardingCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryCreateNestedManyWithoutUserInput
+  tasteProfileRecommendation?: Prisma.TasteProfileRecommendationCreateNestedManyWithoutUserInput
+  cookSelfRecipes?: Prisma.CookSelfRecipeCreateNestedManyWithoutUserInput
+  cookSelfLikes?: Prisma.CookSelfLikeCreateNestedManyWithoutUserInput
+  cookSelfHistory?: Prisma.CookSelfHistoryCreateNestedManyWithoutUserInput
+  userCookSelfProgresses?: Prisma.UserCookSelfProgressCreateNestedManyWithoutUserInput
+  aiChatHistories?: Prisma.AiChatHistoryCreateNestedManyWithoutUserInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutFeedbacksInput = {
+  id?: bigint | number
+  user_uuid?: string
+  firebase_uid?: string | null
+  email: string
+  password: string
+  name: string
+  is_on_boarded?: boolean
+  provider?: string | null
+  refreshToken?: string | null
+  status?: string
+  created_by?: bigint | number | null
+  updated_by?: bigint | number | null
+  deleted_by?: bigint | number | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  sessionsCreated?: Prisma.SessionUncheckedCreateNestedManyWithoutCreatedByInput
+  sessionsUpdated?: Prisma.SessionUncheckedCreateNestedManyWithoutUpdatedByInput
+  sessionsDeleted?: Prisma.SessionUncheckedCreateNestedManyWithoutDeletedByInput
+  onBoardingsCreated?: Prisma.OnboardingUncheckedCreateNestedManyWithoutCreatedByInput
+  onBoardingsUpdated?: Prisma.OnboardingUncheckedCreateNestedManyWithoutUpdatedByInput
+  onBoardingsDeleted?: Prisma.OnboardingUncheckedCreateNestedManyWithoutDeletedByInput
+  tastePalettesCreated?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutCreatedByInput
+  tastePalettesUpdated?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutUpdatedByInput
+  tastePalettesDeleted?: Prisma.TastePaletteUncheckedCreateNestedManyWithoutDeletedByInput
+  restaurantCreated?: Prisma.RestaurantUncheckedCreateNestedManyWithoutCreatedByInput
+  restaurantUpdated?: Prisma.RestaurantUncheckedCreateNestedManyWithoutUpdatedByInput
+  restaurantDeleted?: Prisma.RestaurantUncheckedCreateNestedManyWithoutDeletedByInput
+  eatOutCreated?: Prisma.EatOutUncheckedCreateNestedManyWithoutCreatedByInput
+  eatOutUpdated?: Prisma.EatOutUncheckedCreateNestedManyWithoutUpdatedByInput
+  eatOutDeleted?: Prisma.EatOutUncheckedCreateNestedManyWithoutDeletedByInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutCreatedByInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutUpdatedByInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedCreateNestedManyWithoutDeletedByInput
+  masterTasteProfilesCreated?: Prisma.MasterTasteProfilesUncheckedCreateNestedManyWithoutCreatedByInput
+  masterTasteProfilesUpdated?: Prisma.MasterTasteProfilesUncheckedCreateNestedManyWithoutUpdatedByInput
+  masterTasteProfilesDeleted?: Prisma.MasterTasteProfilesUncheckedCreateNestedManyWithoutDeletedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  tastePalette?: Prisma.TastePaletteUncheckedCreateNestedOneWithoutUserInput
+  onboarding?: Prisma.OnboardingUncheckedCreateNestedOneWithoutUserInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedCreateNestedManyWithoutUserInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedCreateNestedManyWithoutUserInput
+  tasteProfileRecommendation?: Prisma.TasteProfileRecommendationUncheckedCreateNestedManyWithoutUserInput
+  cookSelfRecipes?: Prisma.CookSelfRecipeUncheckedCreateNestedManyWithoutUserInput
+  cookSelfLikes?: Prisma.CookSelfLikeUncheckedCreateNestedManyWithoutUserInput
+  cookSelfHistory?: Prisma.CookSelfHistoryUncheckedCreateNestedManyWithoutUserInput
+  userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedCreateNestedManyWithoutUserInput
+  aiChatHistories?: Prisma.AiChatHistoryUncheckedCreateNestedManyWithoutUserInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutFeedbacksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+}
+
+export type UserUpsertWithoutFeedbacksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFeedbacksInput, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFeedbacksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFeedbacksInput, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
+}
+
+export type UserUpdateWithoutFeedbacksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  firebase_uid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_on_boarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionsCreated?: Prisma.SessionUpdateManyWithoutCreatedByNestedInput
+  sessionsUpdated?: Prisma.SessionUpdateManyWithoutUpdatedByNestedInput
+  sessionsDeleted?: Prisma.SessionUpdateManyWithoutDeletedByNestedInput
+  onBoardingsCreated?: Prisma.OnboardingUpdateManyWithoutCreatedByNestedInput
+  onBoardingsUpdated?: Prisma.OnboardingUpdateManyWithoutUpdatedByNestedInput
+  onBoardingsDeleted?: Prisma.OnboardingUpdateManyWithoutDeletedByNestedInput
+  tastePalettesCreated?: Prisma.TastePaletteUpdateManyWithoutCreatedByNestedInput
+  tastePalettesUpdated?: Prisma.TastePaletteUpdateManyWithoutUpdatedByNestedInput
+  tastePalettesDeleted?: Prisma.TastePaletteUpdateManyWithoutDeletedByNestedInput
+  restaurantCreated?: Prisma.RestaurantUpdateManyWithoutCreatedByNestedInput
+  restaurantUpdated?: Prisma.RestaurantUpdateManyWithoutUpdatedByNestedInput
+  restaurantDeleted?: Prisma.RestaurantUpdateManyWithoutDeletedByNestedInput
+  eatOutCreated?: Prisma.EatOutUpdateManyWithoutCreatedByNestedInput
+  eatOutUpdated?: Prisma.EatOutUpdateManyWithoutUpdatedByNestedInput
+  eatOutDeleted?: Prisma.EatOutUpdateManyWithoutDeletedByNestedInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUpdateManyWithoutCreatedByNestedInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUpdateManyWithoutUpdatedByNestedInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUpdateManyWithoutDeletedByNestedInput
+  masterTasteProfilesCreated?: Prisma.MasterTasteProfilesUpdateManyWithoutCreatedByNestedInput
+  masterTasteProfilesUpdated?: Prisma.MasterTasteProfilesUpdateManyWithoutUpdatedByNestedInput
+  masterTasteProfilesDeleted?: Prisma.MasterTasteProfilesUpdateManyWithoutDeletedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  tastePalette?: Prisma.TastePaletteUpdateOneWithoutUserNestedInput
+  onboarding?: Prisma.OnboardingUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUpdateManyWithoutUserNestedInput
+  tasteProfileRecommendation?: Prisma.TasteProfileRecommendationUpdateManyWithoutUserNestedInput
+  cookSelfRecipes?: Prisma.CookSelfRecipeUpdateManyWithoutUserNestedInput
+  cookSelfLikes?: Prisma.CookSelfLikeUpdateManyWithoutUserNestedInput
+  cookSelfHistory?: Prisma.CookSelfHistoryUpdateManyWithoutUserNestedInput
+  userCookSelfProgresses?: Prisma.UserCookSelfProgressUpdateManyWithoutUserNestedInput
+  aiChatHistories?: Prisma.AiChatHistoryUpdateManyWithoutUserNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFeedbacksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  user_uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  firebase_uid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  is_on_boarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  updated_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deleted_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionsCreated?: Prisma.SessionUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessionsUpdated?: Prisma.SessionUncheckedUpdateManyWithoutUpdatedByNestedInput
+  sessionsDeleted?: Prisma.SessionUncheckedUpdateManyWithoutDeletedByNestedInput
+  onBoardingsCreated?: Prisma.OnboardingUncheckedUpdateManyWithoutCreatedByNestedInput
+  onBoardingsUpdated?: Prisma.OnboardingUncheckedUpdateManyWithoutUpdatedByNestedInput
+  onBoardingsDeleted?: Prisma.OnboardingUncheckedUpdateManyWithoutDeletedByNestedInput
+  tastePalettesCreated?: Prisma.TastePaletteUncheckedUpdateManyWithoutCreatedByNestedInput
+  tastePalettesUpdated?: Prisma.TastePaletteUncheckedUpdateManyWithoutUpdatedByNestedInput
+  tastePalettesDeleted?: Prisma.TastePaletteUncheckedUpdateManyWithoutDeletedByNestedInput
+  restaurantCreated?: Prisma.RestaurantUncheckedUpdateManyWithoutCreatedByNestedInput
+  restaurantUpdated?: Prisma.RestaurantUncheckedUpdateManyWithoutUpdatedByNestedInput
+  restaurantDeleted?: Prisma.RestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
+  eatOutCreated?: Prisma.EatOutUncheckedUpdateManyWithoutCreatedByNestedInput
+  eatOutUpdated?: Prisma.EatOutUncheckedUpdateManyWithoutUpdatedByNestedInput
+  eatOutDeleted?: Prisma.EatOutUncheckedUpdateManyWithoutDeletedByNestedInput
+  eatOutRestaurantCreated?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutCreatedByNestedInput
+  eatOutRestaurantUpdated?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutUpdatedByNestedInput
+  eatOutRestaurantDeleted?: Prisma.EatOutRestaurantUncheckedUpdateManyWithoutDeletedByNestedInput
+  masterTasteProfilesCreated?: Prisma.MasterTasteProfilesUncheckedUpdateManyWithoutCreatedByNestedInput
+  masterTasteProfilesUpdated?: Prisma.MasterTasteProfilesUncheckedUpdateManyWithoutUpdatedByNestedInput
+  masterTasteProfilesDeleted?: Prisma.MasterTasteProfilesUncheckedUpdateManyWithoutDeletedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  tastePalette?: Prisma.TastePaletteUncheckedUpdateOneWithoutUserNestedInput
+  onboarding?: Prisma.OnboardingUncheckedUpdateOneWithoutUserNestedInput
+  eatOutLikes?: Prisma.EatOutLikeUncheckedUpdateManyWithoutUserNestedInput
+  eatOutHistory?: Prisma.EatOutHistoryUncheckedUpdateManyWithoutUserNestedInput
+  tasteProfileRecommendation?: Prisma.TasteProfileRecommendationUncheckedUpdateManyWithoutUserNestedInput
+  cookSelfRecipes?: Prisma.CookSelfRecipeUncheckedUpdateManyWithoutUserNestedInput
+  cookSelfLikes?: Prisma.CookSelfLikeUncheckedUpdateManyWithoutUserNestedInput
+  cookSelfHistory?: Prisma.CookSelfHistoryUncheckedUpdateManyWithoutUserNestedInput
+  userCookSelfProgresses?: Prisma.UserCookSelfProgressUncheckedUpdateManyWithoutUserNestedInput
+  aiChatHistories?: Prisma.AiChatHistoryUncheckedUpdateManyWithoutUserNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -8694,6 +9071,7 @@ export type UserCountOutputType = {
   userCookSelfProgresses: number
   aiChatHistories: number
   bookmarks: number
+  feedbacks: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8728,6 +9106,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   userCookSelfProgresses?: boolean | UserCountOutputTypeCountUserCookSelfProgressesArgs
   aiChatHistories?: boolean | UserCountOutputTypeCountAiChatHistoriesArgs
   bookmarks?: boolean | UserCountOutputTypeCountBookmarksArgs
+  feedbacks?: boolean | UserCountOutputTypeCountFeedbacksArgs
 }
 
 /**
@@ -8957,6 +9336,13 @@ export type UserCountOutputTypeCountBookmarksArgs<ExtArgs extends runtime.Types.
   where?: Prisma.BookmarkWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FeedbackWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -9008,6 +9394,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   userCookSelfProgresses?: boolean | Prisma.User$userCookSelfProgressesArgs<ExtArgs>
   aiChatHistories?: boolean | Prisma.User$aiChatHistoriesArgs<ExtArgs>
   bookmarks?: boolean | Prisma.User$bookmarksArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.User$feedbacksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -9067,6 +9454,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   userCookSelfProgresses?: boolean | Prisma.User$userCookSelfProgressesArgs<ExtArgs>
   aiChatHistories?: boolean | Prisma.User$aiChatHistoriesArgs<ExtArgs>
   bookmarks?: boolean | Prisma.User$bookmarksArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.User$feedbacksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -9106,6 +9494,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     userCookSelfProgresses: Prisma.$UserCookSelfProgressPayload<ExtArgs>[]
     aiChatHistories: Prisma.$AiChatHistoryPayload<ExtArgs>[]
     bookmarks: Prisma.$BookmarkPayload<ExtArgs>[]
+    feedbacks: Prisma.$FeedbackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -9497,6 +9886,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   userCookSelfProgresses<T extends Prisma.User$userCookSelfProgressesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userCookSelfProgressesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserCookSelfProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiChatHistories<T extends Prisma.User$aiChatHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiChatHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiChatHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookmarks<T extends Prisma.User$bookmarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookmarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookmarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feedbacks<T extends Prisma.User$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10664,6 +11054,30 @@ export type User$bookmarksArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.BookmarkScalarFieldEnum | Prisma.BookmarkScalarFieldEnum[]
+}
+
+/**
+ * User.feedbacks
+ */
+export type User$feedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Feedback
+   */
+  select?: Prisma.FeedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Feedback
+   */
+  omit?: Prisma.FeedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeedbackInclude<ExtArgs> | null
+  where?: Prisma.FeedbackWhereInput
+  orderBy?: Prisma.FeedbackOrderByWithRelationInput | Prisma.FeedbackOrderByWithRelationInput[]
+  cursor?: Prisma.FeedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FeedbackScalarFieldEnum | Prisma.FeedbackScalarFieldEnum[]
 }
 
 /**

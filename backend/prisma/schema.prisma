@@ -77,6 +77,7 @@ model User {
   aiChatHistories AiChatHistory[] @relation("AiChatHistory")
 
   bookmarks Bookmark[] @relation("UserBookmarks")
+  feedbacks Feedback[] @relation("UserFeedbacks")
 
   @@map("users")
 }
@@ -399,7 +400,7 @@ model CookSelfRecipe {
   session_id      String
   request_message String
   recipes         Json
-  image_type      String   @default("system")
+  image_type      String   @default("system") @db.VarChar(10)
   created_at      DateTime @default(now())
 
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -459,7 +460,7 @@ model MasterCookSelfRecipe {
   flavour     Json
   rating      Float     @default(0)
   source      String    @default("system_generated")
-  image_type      String   @default("system")
+  image_type      String   @default("system") @db.VarChar(10)
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
   deleted_at  DateTime?
@@ -525,7 +526,7 @@ model Bookmark {
   type                    String   // 'eat_out_restaurant' | 'recipe' | 'food_drink'
   eat_out_restaurant_id   BigInt?  // untuk tipe eat_out_restaurant
   reference_id            BigInt?  // untuk recipe / food_drink
-  recipe_source           String?
+  recipe_source           String?  @db.VarChar(255)
 
   created_at              DateTime @default(now())
 
@@ -536,4 +537,19 @@ model Bookmark {
   @@unique([user_id, type, reference_id])
   @@index([user_id, type])
   @@map("bookmarks")
+}
+
+model Feedback {
+  id            BigInt   @id @default(autoincrement())
+  feedback_uuid String   @unique @default(uuid())
+  user_id       BigInt
+  title         String
+  feedback      String   @db.Text
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  user User @relation("UserFeedbacks", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, created_at])
+  @@map("feedbacks")
 }
