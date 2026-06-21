@@ -4,12 +4,14 @@ import { OpenaiService } from '../openai/openai.service';
 import { SubmitOnboardingDto } from './dto/onboarding.dto';
 import { ONBOARDING_QUESTIONS } from './onboarding.questions';
 import { TasteProfileService } from '@/taste-profile/taste-profile.service';
+import { OpenaiOnboardingService } from '@/openai-onboarding/openai-onboarding.service';
 
 @Injectable()
 export class OnboardingService {
   constructor(
     private prisma: PrismaService,
-    private openai: OpenaiService,
+    // private openai: OpenaiService,
+    private openaionboarding: OpenaiOnboardingService,
     private tasteProfileService: TasteProfileService,
   ) {}
 
@@ -216,8 +218,8 @@ export class OnboardingService {
     // Jalankan 2 AI call PARALEL
     const startTime = Date.now()
     const [rawPalette, rawRekomendasi] = await Promise.all([
-      this.openai.chat(promptPalette),
-      this.openai.chat(promptRekomendasi),
+      this.openaionboarding.chat(promptPalette),
+      this.openaionboarding.chat(promptRekomendasi),
     ])
     console.log(`⏱️ AI parallel duration: ${((Date.now() - startTime) / 1000).toFixed(2)}s`)
     

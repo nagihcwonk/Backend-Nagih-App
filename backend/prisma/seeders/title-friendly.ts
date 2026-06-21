@@ -29,7 +29,7 @@ Contoh:
   const response = await axios.post(
     `${process.env.OPENAI_BASE_URL}/chat/completions`,
     {
-      model:      'gemini/gemini-2.0-flash-lite',
+      model:      'gemini/gemini-2.5-flash-lite',
       max_tokens: 30,
       messages:   [{ role: 'user', content: prompt }],
     },

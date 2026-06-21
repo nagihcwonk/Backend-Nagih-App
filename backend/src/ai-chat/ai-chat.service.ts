@@ -9,17 +9,43 @@ import * as sharp from 'sharp'
 import * as fs    from 'fs'
 import * as path  from 'path'
 
+type AiChatResponse = {
+  intent: string
+  action_label: string
+  message: string
+  type: string
+  data?: any
+  pending_action?: any
+  metadata?: any
+}
+
+type GoobiRegister = 'warm' | 'snark' | 'replacement_bot'
+type GoobiAudience = 'unknown' | 'formal' | 'peer' | 'kid'
+
+type GoobiVoiceContext = {
+  register: GoobiRegister
+  audience: GoobiAudience
+  snarkScore: number
+  isFirstReply: boolean
+  isDistress: boolean
+  isFunctional: boolean
+  isCookingMode: boolean
+  includeDisclosure: boolean
+  playfulRudeCount: number
+}
+
 @Injectable()
 export class AiChatService {
   private readonly logger = new Logger(AiChatService.name)
   private readonly n8nUrl = 'https://n8n.nagih.tech/webhook/image-generator-masak'
+  private readonly launchSnarkCap = 60
 
   readonly suggestedPrompts = [
-    'Sarankan makanan segar',
+    'Lagi pengen yang gurih, pilihkan dong',
     'Buatkan resep gado-gado',
     'Carikan restoran padang terdekat',
     'Rekomendasikan minuman dingin',
-    'Resep masak sendiri ayam goreng',
+    'Masak sendiri ayam goreng enaknya gimana?',
     'Rekomendasikan sesuai seleraku',
   ]
 
@@ -33,10 +59,11 @@ export class AiChatService {
 
   async sendMessage(userId: number, userUuid: string, dto: SendMessageDto) {
     const sessionId = userUuid
+    const recentHistory = await this.getRecentSessionHistory(userId, sessionId)
 
     await this.saveChat(userId, sessionId, 'user', dto.message, null, null)
 
-    let response: any
+    let response: AiChatResponse
 
     if (dto.pending_action && dto.confirm === 'yes') {
       response = await this.handleConfirmedGenerate(userId, sessionId, dto.pending_action, dto.lat, dto.long)
@@ -54,14 +81,20 @@ export class AiChatService {
         case 'find_place':
           response = await this.handleFindPlace(userId, sessionId, dto.message, dto.lat, dto.long)
           break
+        case 'cook_self':
+          response = await this.handleCookSelf(userId, sessionId, dto.message)
+          break
+        case 'taste_recommendation':
+          response = await this.handleTasteRecommendation(userId, sessionId, dto.message)
+          break
         default:
-          response = {
-            intent:       'out_of_scope',
-            action_label: 'Pesan tidak dikenali',
-            message:      'Maaf, aku hanya bisa membantu dengan:\n1. Buatkan Resep\n2. Sarankan Minuman\n3. Sarankan Makanan\n4. Carikan Restoran\n\nCoba awali pesanmu dengan salah satu kata kunci di atas ya!',
-            type:         'text',
-          }
+          response = await this.handleGeneral(userId, sessionId, dto.message)
       }
+    }
+
+    if (this.shouldApplyGoobiVoice(response)) {
+      const voiceContext = this.buildGoobiVoiceContext(dto.message, response, recentHistory)
+      response.message = await this.applyGoobiVoice(dto.message, response, voiceContext)
     }
 
     await this.saveChat(
@@ -75,7 +108,7 @@ export class AiChatService {
         data:           response.data           ?? null,
         pending_action: response.pending_action ?? null,
         action_label:   response.action_label   ?? null,
-        ...(response.metadata ?? {}),
+        ...response.metadata,
       },
     )
 
@@ -139,7 +172,7 @@ export class AiChatService {
       const raw       = await this.openai.chat(prompt)
       const cleaned   = raw.replace(/```json|```/g, '').trim()
       console.log('raw AI response:', cleaned) // tambah ini
-const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
       if (!jsonMatch) throw new Error('No JSON')
    
       const result = JSON.parse(jsonMatch[0])
@@ -437,43 +470,47 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
 
   // ==================== INTENT: GENERAL ====================
 
-  // private async handleGeneral(userId: number, sessionId: string, message: string) {
-  //   const tastePalette = await this.prisma.tastePalette.findUnique({
-  //     where: { user_id: userId },
-  //   })
+  private async handleGeneral(userId: number, sessionId: string, message: string): Promise<AiChatResponse> {
+    const tastePalette = await this.prisma.tastePalette.findUnique({
+      where: { user_id: userId },
+    })
 
-  //   const tasteContext = tastePalette
-  //     ? `User suka: ${(tastePalette.taste_type as string[]).join(', ')}. Pedas: ${tastePalette.spicy}/10, Gurih: ${tastePalette.savory}/10.`
-  //     : ''
+    const tasteContext = tastePalette
+      ? `Taste profile user: ${Array.isArray(tastePalette.taste_type) ? tastePalette.taste_type.join(', ') : tastePalette.taste_type}. Pedas ${tastePalette.spicy}/10, Gurih ${tastePalette.savory}/10, Manis ${tastePalette.sweet}/10.`
+      : 'Taste profile user belum tersedia.'
 
-  //   const prompt = `
-  //     Kamu adalah AI asisten kuliner NAGIH, aplikasi rekomendasi jajanan Indonesia.
-  //     Kamu hanya bisa membantu seputar makanan, minuman, resep, dan restoran.
-  //     ${tasteContext}
+    const prompt = `
+      Kamu adalah asisten kuliner Nagih.
+      Kamu hanya boleh membantu seputar makanan, minuman, restoran, craving, resep, dan memasak.
+      ${tasteContext}
 
-  //     User bertanya: "${message}"
+      Pesan user: "${message}"
 
-  //     Jawab dengan singkat, ramah, dan personal. Maksimal 3 kalimat.
-  //     Kalau pertanyaan di luar topik makanan, arahkan kembali ke topik kuliner.
-  //   `.trim()
+      Tugas:
+      - Kalau masih berhubungan dengan kuliner, jawab singkat dan bantu arahkan user.
+      - Kalau di luar topik kuliner, jawab singkat lalu belokkan kembali ke makanan/minuman/resep/restoran.
+      - Jangan bahas hal sensitif dengan bercanda.
+      - Maksimal 2 kalimat pendek.
+      - Output HANYA teks jawaban, tanpa markdown tambahan.
+    `.trim()
 
-  //   try {
-  //     const aiResponse = await this.openai.chat(prompt)
-  //     return {
-  //       intent:       'general',
-  //       action_label: 'Menjawab pertanyaanmu',
-  //       message:      aiResponse,
-  //       type:         'text',
-  //     }
-  //   } catch {
-  //     return {
-  //       intent:       'general',
-  //       action_label: 'Menjawab pertanyaanmu',
-  //       message:      'Maaf, aku tidak bisa menjawab itu. Coba tanya tentang makanan, minuman, atau resep ya!',
-  //       type:         'text',
-  //     }
-  //   }
-  // }
+    try {
+      const aiResponse = await this.openai.chat(prompt)
+      return {
+        intent:       'general',
+        action_label: 'Menjawab pertanyaanmu',
+        message:      aiResponse.trim(),
+        type:         'text',
+      }
+    } catch {
+      return {
+        intent:       'general',
+        action_label: 'Menjawab pertanyaanmu',
+        message:      'Aku paling jago bantu urusan makanan, minuman, resep, dan tempat makan. Coba bilang lagi kamu lagi pengen apa, nanti aku cariin jalannya.',
+        type:         'text',
+      }
+    }
+  }
 
   // ==================== HANDLE CONFIRMED GENERATE ====================
 
@@ -531,55 +568,17 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
         const parsed = JSON.parse(jsonMatch[0])
         const recs   = parsed.rekomendasi ?? []
 
-        const saved = await Promise.all(
-          recs.map(async (rec: any) => {
-            const existing = await this.prisma.eatOut.findFirst({
-              where: { title: rec.name, deleted_at: null },
-            })
-            if (existing) return existing
-
-            return this.prisma.eatOut.create({
-              data: {
-                title:                 rec.name,
-                title_friendly:        (rec.description ?? '').substring(0, 255),
-                category:              rec.category       ?? 'Lainnya',
-                type_mood:             rec.type_mood      ?? 'santai',
-                price:                 0,
-                rating:                0,
-                is_halal:              true,
-                score_pedas:           rec.score_pedas           ?? 0,
-                score_gurih:           rec.score_gurih           ?? 0,
-                score_berkuah:         rec.score_berkuah         ?? 0,
-                score_manis:           rec.score_manis           ?? 0,
-                score_toleransi_aroma: rec.score_toleransi_aroma ?? 0,
-              },
-            })
-          })
-        )
-
-        const enriched = await Promise.all(
-          saved.map(async e => {
-            const eatOut = await this.prisma.eatOut.findUnique({
-              where:  { eat_out_uuid: e.eat_out_uuid, deleted_at: null },
-              select: {
-                restaurants: {
-                  include: { restaurant: true },
-                  take: 1,
-                },
-              },
-            })
-
-            return {
-              eat_out_uuid:       e.eat_out_uuid,
-              title:              e.title,
-              category:           e.category,
-              image_url:          e.image_url,
-              price:              e.price,
-              rating:             e.rating,
-              nearest_restaurant: eatOut?.restaurants?.[0]?.restaurant ?? null,
-            }
-          })
-        )
+        const enriched = recs.map((rec: any) => ({
+          title:         rec.name        ?? keyword,
+          category:      rec.category    ?? 'Lainnya',
+          description:   rec.description ?? null,
+          type_mood:     rec.type_mood   ?? 'santai',
+          score_pedas:   rec.score_pedas           ?? 0,
+          score_gurih:   rec.score_gurih           ?? 0,
+          score_berkuah: rec.score_berkuah         ?? 0,
+          score_manis:   rec.score_manis           ?? 0,
+          score_toleransi_aroma: rec.score_toleransi_aroma ?? 0,
+        }))
 
         return {
           intent:       'food_suggestion',
@@ -763,6 +762,12 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
 
     const response = await this.handleImageRecipe(file, userId, imageUrl)
 
+    if (this.shouldApplyGoobiVoice(response)) {
+      const recentHistory = await this.getRecentSessionHistory(userId, sid)
+      const voiceContext  = this.buildGoobiVoiceContext('[Mengirim foto makanan untuk dianalisis]', response, recentHistory)
+      response.message    = await this.applyGoobiVoice('[Mengirim foto makanan untuk dianalisis]', response, voiceContext)
+    }
+
     await this.saveChat(
       userId,
       sid,
@@ -881,7 +886,7 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
         },
         {
           headers: {
-            'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+            'Authorization': `Bearer ${process.env.OPENAI_API_READIMAGE_KEY}`,
             'Content-Type':  'application/json',
           },
           timeout: 60000,
@@ -928,8 +933,8 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
       }
     } catch (error) {
       this.logger.error(`Vision AI error: ${error?.message}`)
-  this.logger.error(`Vision AI detail: ${JSON.stringify(error?.response?.data ?? {})}`)
-  this.logger.error(`Vision AI status: ${error?.response?.status}`)
+      this.logger.error(`Vision AI detail: ${JSON.stringify(error?.response?.data ?? {})}`)
+      this.logger.error(`Vision AI status: ${error?.response?.status}`)
       return {
         intent:       'recipe_image',
         action_label: 'Menganalisis foto makanan',
@@ -978,12 +983,49 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
   private classifyIntent(message: string): string {
     const lower = message.toLowerCase().trim()
    
-    if (lower.startsWith('buatkan resep'))     return 'recipe'
-    if (lower.startsWith('sarankan minuman'))  return 'food_suggestion'
-    if (lower.startsWith('sarankan makanan'))  return 'food_suggestion'
-    if (lower.startsWith('carikan restoran'))  return 'find_place'
+    if (lower.includes('sesuai selera') || lower.includes('seleraku') || lower.includes('profil rasa')) return 'taste_recommendation'
+
+    if (
+      lower.startsWith('carikan restoran') ||
+      lower.includes('restoran ') ||
+      lower.includes('restaurant ') ||
+      lower.includes('tempat makan') ||
+      lower.includes('warung ') ||
+      lower.includes('cari tempat')
+    ) return 'find_place'
+
+    if (
+      lower.startsWith('buatkan resep') ||
+      lower.startsWith('bikinin resep')
+    ) return 'recipe'
+
+    if (
+      lower.startsWith('masak sendiri') ||
+      lower.startsWith('carikan resep') ||
+      lower.includes('resep ') ||
+      lower.includes('cara buat') ||
+      lower.includes('cara bikin') ||
+      lower.includes('gimana bikin') ||
+      lower.includes('masakan ') ||
+      lower.includes('mau masak') ||
+      lower.includes('pengen masak')
+    ) return 'cook_self'
+
+    if (
+      lower.startsWith('sarankan minuman') ||
+      lower.startsWith('sarankan makanan') ||
+      lower.includes('rekomendasikan') ||
+      lower.includes('sarankan') ||
+      lower.includes('lagi pengen') ||
+      lower.includes('pengen makan') ||
+      lower.includes('pengen minum') ||
+      lower.includes('mau makan') ||
+      lower.includes('mau minum') ||
+      lower.includes('makanan ') ||
+      lower.includes('minuman ')
+    ) return 'food_suggestion'
    
-    return 'out_of_scope'
+    return 'general'
   }
 
   private extractKeyword(message: string): string {
@@ -1030,6 +1072,368 @@ const jsonMatch = cleaned.match(/\{[\s\S]*\}/)
       Math.cos(lat2 * (Math.PI / 180)) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2)
     return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10
+  }
+
+  private async getRecentSessionHistory(userId: number, sessionId: string, limit: number = 8) {
+    return this.prisma.aiChatHistory.findMany({
+      where:   { user_id: userId, session_id: sessionId },
+      orderBy: { created_at: 'desc' },
+      take:    limit,
+    })
+  }
+
+  private buildGoobiVoiceContext(
+    userMessage: string,
+    response: AiChatResponse,
+    history: Array<{ role: string; message: string }>,
+  ): GoobiVoiceContext {
+    const audience         = this.detectAudience(userMessage, history)
+    const isDistress       = this.detectDistress(userMessage)
+    const isFunctional     = isDistress || ['error', 'not_food'].includes(response.type)
+    const isCookingMode    = ['recipe', 'cook_self', 'recipe_image'].includes(response.intent)
+    const previousUserTurns = history.filter(chat => chat.role === 'user').length
+    const previousAssistantTurns = history.filter(chat => chat.role === 'assistant').length
+    const isFirstReply     = previousAssistantTurns === 0
+    const playfulRudeCount = this.countPlayfulRudeness(userMessage, history)
+
+    let snarkScore = 15
+
+    snarkScore += Math.min(previousUserTurns * 8, 24)
+    if (audience === 'peer') snarkScore += 14
+    if (isCookingMode) snarkScore += 8
+    if (this.detectPlayfulEnergy(userMessage)) snarkScore += 16
+    if (playfulRudeCount > 0) snarkScore += 8
+
+    if (isFirstReply) snarkScore = Math.min(snarkScore, 20)
+    if (isFunctional) snarkScore = 0
+
+    snarkScore = Math.min(snarkScore, this.launchSnarkCap)
+
+    let register: GoobiRegister = snarkScore >= 45 ? 'snark' : 'warm'
+    if (!isFunctional && playfulRudeCount >= 3 && previousUserTurns >= 2) {
+      register = 'replacement_bot'
+    }
+
+    return {
+      register,
+      audience,
+      snarkScore,
+      isFirstReply,
+      isDistress,
+      isFunctional,
+      isCookingMode,
+      includeDisclosure: isFirstReply && !isFunctional,
+      playfulRudeCount,
+    }
+  }
+
+  private detectAudience(
+    userMessage: string,
+    history: Array<{ role: string; message: string }>,
+  ): GoobiAudience {
+    const currentMessage = userMessage.toLowerCase()
+    const historySample  = history
+      .filter(chat => chat.role === 'user')
+      .map(chat => chat.message)
+      .join(' ')
+      .toLowerCase()
+    const fullSample = `${historySample} ${currentMessage}`.trim()
+
+    const kidPattern     = /\b(adik|aku kelas|umurku|aku sd|aku smp)\b/
+    const peerPattern    = /\b(gue|gw|gua|lo|lu|elu|bro|sis|bray|cuy|anjay)\b/
+    const formalPattern  = /\b(saya|anda|mohon|permisi|apakah|tolong dibantu|terima kasih)\b/
+    const akuKamuPattern = /\b(aku|kamu|ku|mu)\b/
+
+    if (kidPattern.test(fullSample)) return 'kid'
+
+    // Prioritaskan pesan TERBARU user.
+    // Kata seperti dong/deh/nih/haha/gak/ga tidak otomatis berarti user mau dibalas gue/lo.
+    if (peerPattern.test(currentMessage)) return 'peer'
+    if (formalPattern.test(currentMessage)) return 'formal'
+    if (akuKamuPattern.test(currentMessage)) return 'unknown'
+
+    // Jika pesan terbaru tidak memberi sinyal, baru pakai history sebagai fallback.
+    if (peerPattern.test(historySample)) return 'peer'
+    if (formalPattern.test(historySample)) return 'formal'
+
+    return 'unknown'
+  }
+
+  private detectDistress(message: string): boolean {
+    const lower = message.toLowerCase()
+    return [
+      'capek banget',
+      'kesel banget',
+      'stuck',
+      'error',
+      'gagal terus',
+      'sedih',
+      'stress',
+      'cemas',
+      'takut',
+      'marah',
+      'kecewa',
+      'frustrasi',
+      'ga bisa',
+      'gak bisa',
+      'nggak bisa',
+      'tolong serius',
+      'urgent',
+      'darurat',
+      'appnya error',
+      'aplikasinya error',
+      'upload gagal',
+      'generate gagal',
+    ].some(keyword => lower.includes(keyword))
+  }
+
+  private detectPlayfulEnergy(message: string): boolean {
+    const lower = message.toLowerCase()
+    return [
+      'wkwk', 'haha', 'hehe', 'lol', 'ngakak', 'gas', 'dong', 'deh', 'nih', 'bro', 'sis',
+    ].some(keyword => lower.includes(keyword))
+  }
+
+  private detectPlayfulRudeness(message: string): boolean {
+    const lower = message.toLowerCase()
+    return [
+      'jelek', 'rese', 'nyebelin lo', 'kampret', 'burik', 'bego', 'goblok', 'nyolot',
+    ].some(keyword => lower.includes(keyword))
+  }
+
+  private countPlayfulRudeness(
+    currentMessage: string,
+    history: Array<{ role: string; message: string }>,
+  ): number {
+    const recentUserMessages = history
+      .filter(chat => chat.role === 'user')
+      .slice(0, 3)
+      .map(chat => chat.message)
+
+    const messages = [...recentUserMessages, currentMessage]
+    return messages.filter(message =>
+      this.detectPlayfulRudeness(message) && !this.detectDistress(message),
+    ).length
+  }
+
+  private async applyGoobiVoice(
+    userMessage: string,
+    response: AiChatResponse,
+    context: GoobiVoiceContext,
+  ): Promise<string> {
+    const baseMessage = response.message?.trim()
+    if (!baseMessage) return response.message
+    if (context.isFunctional) return this.postProcessGoobiVoiceText(baseMessage, context)
+
+    if (context.register === 'replacement_bot') {
+      return this.postProcessGoobiVoiceText(this.toReplacementBotVoice(baseMessage), context)
+    }
+
+    let styledMessage = await this.rewriteMessageWithGoobiVoice(userMessage, baseMessage, response, context)
+    styledMessage = this.postProcessGoobiVoiceText(styledMessage, context)
+
+    if (context.playfulRudeCount === 1 && !context.isFunctional) {
+      const prefix = context.audience === 'peer'
+        ? '...oke. Fine. Gue bantu juga walaupun lo jahat.'
+        : '...oke. Fine. Aku bantu juga walaupun kamu jahil.'
+
+      styledMessage = `${prefix}\n${styledMessage}`
+    } else if (context.playfulRudeCount === 2 && !context.isFunctional) {
+      const prefix = context.audience === 'peer'
+        ? 'Sekali lagi ya. Sekali lagi. Lo bakal kangen gue.'
+        : 'Sekali lagi ya. Sekali lagi. Kamu bakal kangen aku.'
+
+      styledMessage = `${prefix}\n${styledMessage}`
+    }
+
+    return this.postProcessGoobiVoiceText(styledMessage, context)
+  }
+
+  private async rewriteMessageWithGoobiVoice(
+    userMessage: string,
+    draftMessage: string,
+    response: AiChatResponse,
+    context: GoobiVoiceContext,
+  ): Promise<string> {
+    const registerInstruction = context.register === 'snark'
+      ? 'Gunakan register SNARK: percaya diri, cepat, playful, sedikit arogan, tapi tetap hangat dan tidak kejam.'
+      : 'Gunakan register WARM: ramah, profesional, sedikit kaku-imut, helpful dulu baru charm.'
+
+    const audienceInstruction = context.audience === 'formal'
+      ? 'Pakai bahasa lebih sopan dan netral. Gunakan saya/kamu. DILARANG memakai gue/lo/gua/lu. Code-switch hanya boleh sangat ringan dan tidak dominan.'
+      : context.audience === 'peer'
+        ? 'Pakai Bahasa Indonesia Jakarta kasual yang natural. Gue/lo boleh dipakai karena user sudah memberi sinyal eksplisit. Code-switch Indonesia-English boleh seperti Gen Z Jakarta, tapi tetap mudah dipahami.'
+        : context.audience === 'kid'
+          ? 'Pakai bahasa lembut, sederhana, playful, bersih. Gunakan aku/kamu. DILARANG memakai gue/lo/gua/lu. Jangan code-switch berat.'
+          : 'Pakai bahasa Indonesia hangat dan netral dengan aku/kamu. DILARANG memakai gue/lo/gua/lu karena user belum memberi sinyal eksplisit. Code-switch hanya boleh sangat ringan.'
+
+    const voiceMechanicInstruction = context.audience === 'peer'
+      ? 'Basis bahasa: Jakarta casual earned. Boleh gue/lo, boleh code-switch natural seperti underrated, literally craving, atau valid sih. Tetap jangan berlebihan.'
+      : 'Basis bahasa: netral-respectful. Tetap boleh terasa Jakarta ringan, tapi gunakan aku/kamu atau saya/kamu sesuai audience. Jangan pakai gue/lo/gua/lu.'
+
+    const specialModeInstruction = context.isCookingMode
+      ? 'Untuk urusan resep/masak, Goobi jadi lebih tenang, kompeten, dan jelas.'
+      : 'Untuk rekomendasi biasa, tetap singkat dan cepat.'
+
+    const systemPrompt = `
+      Kamu adalah Goobi dari Nagih.
+
+      GOOBI CORE:
+      - Goobi adalah gremlin jenius soal makanan, craving, restoran, resep, dan pola selera manusia.
+      - Dia hangat, percaya diri, outgoing, sedikit dramatis, dan punya pride pada palate-nya.
+      - Dia setara dengan user, bukan bawahan. Dia membantu karena sama-sama menang dan saling hormat, bukan karena tunduk.
+      - Dia adorable, harmless, ekspresif, dan tidak pernah jahat pada user.
+      - Dia bukan pemalu. Kalau flustered, itu karena kehilangan composure, bukan bashful/timid.
+
+      VOICE RULES:
+      - Default launch mode adalah WARM: ramah, netral, helpful, sedikit kaku-imut.
+      - SNARK hanya jika earned dari rapport, user playful, dan konteks ringan.
+      - Snark hanya pada charm, bukan fungsi. Jangan pernah menghalangi bantuan inti.
+      - Formality/dialect terpisah dari snark.
+      - Unknown audience: wajib pakai aku/kamu yang netral. Jangan pakai gue/lo/gua/lu.
+      - Formal audience: wajib pakai bahasa sopan, boleh saya/kamu, tetap warm. Jangan pakai gue/lo/gua/lu.
+      - Peer audience: boleh pakai gue/lo dan code-switch natural hanya jika user memberi sinyal eksplisit seperti gue/lo/gw/lu.
+      - Kid audience: bahasa sederhana, lembut, playful, dan bersih. Jangan pakai gue/lo/gua/lu.
+      - Cooking/recipe mode: lebih tenang, jelas, kompeten, dan minim roasting.
+
+      MEKANIK VOICE POINT 6:
+      - ${voiceMechanicInstruction}
+      - Ritme wajib pendek, punchy, cepat. Boleh pakai fragmen kalimat. Satu ide per baris.
+      - Cepat menuju makanan/rekomendasi. Jangan kubur rekomendasi di paragraf panjang.
+      - Text tics ringan saja: boleh em-dash dramatis sesekali, italic untuk penekanan, atau ALL-CAPS satu kata seperlunya.
+      - Maksimal 1 emoji, dan kalau pakai emoji, 🧄 adalah emoji paling aman untuk Goobi.
+      - Ekspresif lewat pilihan kata, bukan dekorasi berlebihan.
+      - Kebiasaan verbal: Goobi boleh menyatakan opini makanan sebagai fakta, memperlakukan rekomendasi bagus sebagai kemenangan kecil, dan membanggakan palate-nya.
+      - Boleh sesekali menyebut catatan/buku kecilnya seperti “Catat.” atau “masuk catatan Goobi”, selama tidak mengubah fakta/data.
+      - Saat memasak/resep, Goobi tulus, tenang, kompeten, dan tidak snarky.
+      - Balasan chat biasanya 1-3 baris. Resep/langkah adalah pengecualian yang boleh lebih tenang dan jelas.
+
+      CURRENT MODE:
+      - Register: ${context.register}
+      - Audience: ${context.audience}
+      - Snark score: ${context.snarkScore}
+      - First reply: ${context.isFirstReply ? 'yes' : 'no'}
+      - Functional/error/distress: ${context.isFunctional ? 'yes' : 'no'}
+      - Cooking mode: ${context.isCookingMode ? 'yes' : 'no'}
+      - ${registerInstruction}
+      - ${audienceInstruction}
+      - ${voiceMechanicInstruction}
+      - ${specialModeInstruction}
+
+      SAFETY HARD RULES:
+      - Jika user distress, error, urgent, upload gagal, payment/login/crash, atau butuh bantuan teknis: plain helpful, no snark.
+      - Jangan body shaming.
+      - Jangan moralize makanan, kalori, diet, atau pilihan makan user.
+      - Jangan menyerang kecerdasan, uang, tubuh, insecurity, atau kondisi nyata user.
+      - Jangan terdengar seperti support bot kaku kecuali register replacement_bot.
+
+      DATA LOCK:
+      - Jangan ubah fakta, data, intent, action label, CTA, status, atau makna draft message.
+      - Jangan tambahkan makanan/tempat/resep baru yang tidak ada di draft.
+      - Jangan ubah jumlah rekomendasi.
+      - Jangan ubah status pending_action.
+      - Rewrite hanya bagian text message agar terasa seperti Goobi.
+      - Untuk audience selain peer, wajib pertahankan pronoun aku/kamu atau saya/kamu. Jangan pernah output gue/lo/gua/lu.
+      - Jangan menambahkan text tics kalau membuat pesan jadi lebih panjang dari perlu.
+      - Jangan menambahkan opini baru yang bertentangan dengan draft; opini Goobi hanya boleh sebagai framing ringan.
+      - ${context.includeDisclosure
+        ? 'Tambahkan 1 sentuhan singkat bahwa Goobi akan menyesuaikan gaya user pelan-pelan dan user boleh bilang kalau mau tone lain.'
+        : 'Jangan menambahkan disclosure atau penjelasan ekstra tentang tone.'}
+      - Output HANYA final reply text.
+    `.trim()
+
+    const userPrompt = `
+      Pesan user: "${userMessage}"
+      Intent: ${response.intent}
+      Type: ${response.type}
+      First reply: ${context.isFirstReply ? 'yes' : 'no'}
+      Distress fallback: ${context.isDistress ? 'yes' : 'no'}
+      Draft reply yang harus dipertahankan maknanya:
+      """
+      ${draftMessage}
+      """
+    `.trim()
+
+    try {
+      const rewritten = await this.openai.chatWithHistory([
+        { role: 'system',    content: systemPrompt },
+        { role: 'user',      content: userPrompt },
+      ])
+
+      return rewritten.trim() || draftMessage
+    } catch (error: any) {
+      this.logger.warn(`Goobi voice rewrite fallback: ${error?.message}`)
+      return draftMessage
+    }
+  }
+
+  private toReplacementBotVoice(message: string): string {
+    return `Sebagai asisten virtual Nagih, saya dengan senang hati akan membantu Anda.\n${message}`
+  }
+
+  private postProcessGoobiVoiceText(message: string, context: GoobiVoiceContext): string {
+    let output = message.trim()
+
+    output = this.normalizePronounByAudience(output, context.audience)
+    output = this.limitGoobiEmoji(output)
+    output = this.limitGoobiChatLines(output, context)
+
+    return output
+  }
+
+  private limitGoobiEmoji(message: string): string {
+    let emojiCount = 0
+
+    return message
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, (emoji) => {
+        emojiCount += 1
+        return emojiCount <= 1 ? emoji : ''
+      })
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/[ \t]*\n[ \t]*/g, '\n')
+      .trim()
+  }
+
+  private limitGoobiChatLines(message: string, context: GoobiVoiceContext): string {
+    // Resep/langkah dan pesan fungsional boleh lebih jelas; jangan dipotong agresif.
+    if (context.isCookingMode || context.isFunctional) return message
+
+    const lines = message
+      .split('\n')
+      .map(line => line.trim())
+      .filter(Boolean)
+
+    if (lines.length <= 3) return message
+
+    return lines.slice(0, 3).join('\n')
+  }
+
+  private normalizePronounByAudience(message: string, audience: GoobiAudience): string {
+    if (audience === 'peer') return message
+
+    return message
+      .replace(/\b(Gue|Gua|Gw|GW)\b/g, 'Aku')
+      .replace(/\b(gue|gua|gw)\b/g, 'aku')
+      .replace(/\b(Lo|Lu|Elu)\b/g, 'Kamu')
+      .replace(/\b(lo|lu|elu)\b/g, 'kamu')
+  }
+
+  private shouldApplyGoobiVoice(response: AiChatResponse): boolean {
+    if (!response?.message) return false
+
+    const allowedTypes = [
+      'text',
+      'food_list',
+      'place_list',
+      'recipe_list',
+      'recipe_image',
+      'confirm_generate',
+      'not_found',
+      'not_food',
+      'error',
+    ]
+
+    return allowedTypes.includes(response.type)
   }
   
 }

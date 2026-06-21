@@ -19,8 +19,8 @@ export class OpenaiService implements OnModuleInit {
 
   async chat(prompt: string, retries = 1): Promise<string> {
     const models = [
-      'gemini/gemini-2.0-flash-lite',
-      'gemini/gemini-2.0-flash',    // fallback 1
+      'gemini/gemini-2.5-flash-lite',
+      'gemini/gemini-2.5-flash',    // fallback 1
       'gpt-4o-mini',                // fallback 2
     ]
   

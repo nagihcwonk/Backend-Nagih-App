@@ -2,7 +2,7 @@ import { PrismaClient } from '@generated/prisma/client'
 import OpenAI from 'openai'
 
 const MODELS = [
-  'gemini/gemini-2.0-flash-lite',
+  'gemini/gemini-2.5-flash-lite',
   'gemini/gemini-2.0-flash',
   'gpt-4o-mini',
 ]

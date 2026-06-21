@@ -32,6 +32,7 @@ import { ExploreModule } from './explore/explore.module';
 import { MasterRecipeModule } from './master-recipe/master-recipe.module';
 import { ImageGenerationModule } from './image-generation/image-generation.module';
 import { FeedbackModule } from './feedback/feedback.module';
+import { OpenaiOnboardingModule } from './openai-onboarding/openai-onboarding.module';
 
 @Module({
   imports: [
@@ -65,7 +66,8 @@ import { FeedbackModule } from './feedback/feedback.module';
     ExploreModule,
     MasterRecipeModule,
     ImageGenerationModule,
-    FeedbackModule
+    FeedbackModule,
+    OpenaiOnboardingModule
   ],
   controllers: [AppController],
   providers: [AppService],
