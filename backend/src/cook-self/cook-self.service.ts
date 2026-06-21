@@ -1,8 +1,7 @@
 import { Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common'
 import { PrismaService } from '../../prisma/prisma.service'
-import { RequestRecipeDto, QueryCookSelfDto, UpdateStepDto, UpdateIngredientDto } from './dto/cook-self.dto'
+import { RequestRecipeDto, QueryCookSelfDto } from './dto/cook-self.dto'
 import axios from 'axios'
-import { v4 as uuidv4 } from 'uuid'
 
 @Injectable()
 export class CookSelfService {
@@ -213,10 +212,10 @@ export class CookSelfService {
         data: {
           ...master,
           image_type: master.image_url ? 'system' : 'ai',
-          ingredients: (this.safeJsonParse(master.ingredients, []) as any[]).map((ing: any) => ({
-            ...ing,
-            checked: checkedIngredients.includes(ing.id),
-          })),
+          ingredients: this.buildMasterIngredientsForResponse(
+            this.safeJsonParse(master.ingredients, []) as any[],
+            checkedIngredients,
+          ),
           steps: (this.safeJsonParse(master.steps, []) as any[]).map(step => ({
             ...step,
             status: doneSteps.includes(step.step) ? 'done' : 'pending',
@@ -250,7 +249,7 @@ export class CookSelfService {
         description:   recipe?.description   ?? null,
         image_url:     recipe?.image?.thumbnail ?? null,
         meta:          recipe?.meta          ?? null,
-        ingredients:   (recipe?.ingredients ?? []).map((ing: any) => ({ ...ing, checked: ing.checked ?? false })),
+        ingredients:   this.buildUserIngredientsForResponse(recipe?.ingredients ?? []),
         steps:         (recipe?.steps ?? []).map((step: any) => ({ ...step, status: step.status ?? 'pending' })),
         flavour:       recipe?.flavour       ?? null,
         rating:        recipe?.rating        ?? null,
@@ -288,6 +287,10 @@ export class CookSelfService {
   }
 
   private async updateMasterIngredient(userId: number, master: any, ingredientId: string, checked: boolean) {
+    const masterIngredients = this.safeJsonParse(master.ingredients, []) as any[]
+    const ingredientExists  = masterIngredients.some((ingredient: any) => ingredient.id === ingredientId)
+    if (!ingredientExists) throw new NotFoundException('Bahan tidak ditemukan')
+
     const progress = await this.prisma.userCookSelfProgress.upsert({
       where:  { user_id_master_recipe_id: { user_id: userId, master_recipe_id: master.id } },
       create: { user_id: userId, master_recipe_id: master.id },
@@ -302,20 +305,38 @@ export class CookSelfService {
       data:  { checked_ingredients: JSON.stringify(list) },
     })
 
-    return { message: 'Status bahan diupdate', data: { ingredient_id: ingredientId, checked } }
+    return {
+      message: 'Status bahan diupdate',
+      data: {
+        ingredient_id: ingredientId,
+        checked,
+        ingredients: this.buildMasterIngredientsForResponse(masterIngredients, list),
+      },
+    }
   }
 
   private async updateUserIngredient(userRecipe: any, ingredientId: string, checked: boolean) {
-    const recipes    = this.safeJsonParse(userRecipe.recipes, []) as any[]
-    const ingredient = recipes[0]?.ingredients?.find((i: any) => i.id === ingredientId)
-    if (ingredient) ingredient.checked = checked
+    const recipes      = this.safeJsonParse(userRecipe.recipes, []) as any[]
+    const ingredients  = Array.isArray(recipes[0]?.ingredients) ? recipes[0].ingredients : []
+    const ingredient   = ingredients.find((i: any) => i.id === ingredientId)
+    if (!ingredient) throw new NotFoundException('Bahan tidak ditemukan')
+
+    ingredient.checked = checked
+    recipes[0].ingredients = this.buildUserIngredientsForResponse(ingredients)
 
     await this.prisma.cookSelfRecipe.update({
       where: { id: userRecipe.id },
       data:  { recipes: JSON.stringify(recipes) },
     })
 
-    return { message: 'Status bahan diupdate', data: { ingredient_id: ingredientId, checked } }
+    return {
+      message: 'Status bahan diupdate',
+      data: {
+        ingredient_id: ingredientId,
+        checked,
+        ingredients: recipes[0].ingredients,
+      },
+    }
   }
 
   // ==================== UPDATE STEP (AUTO DETECT) ====================
@@ -524,6 +545,37 @@ export class CookSelfService {
 
   private stripIngredients(ingredients: any[]) {
     return ingredients.map(({ checked, ...rest }) => rest)
+  }
+
+  private buildMasterIngredientsForResponse(ingredients: any[], checkedIngredientIds: string[] = []) {
+    const normalized = ingredients.map((ingredient: any) => ({
+      ...ingredient,
+      checked: checkedIngredientIds.includes(ingredient.id),
+    }))
+
+    return this.sortIngredientsForDisplay(normalized)
+  }
+
+  private buildUserIngredientsForResponse(ingredients: any[]) {
+    const normalized = ingredients.map((ingredient: any) => ({
+      ...ingredient,
+      checked: ingredient.checked ?? false,
+    }))
+
+    return this.sortIngredientsForDisplay(normalized)
+  }
+
+  private sortIngredientsForDisplay(ingredients: any[]) {
+    return ingredients
+      .map((ingredient: any, index: number) => ({ ingredient, index }))
+      .sort((a, b) => {
+        if (a.ingredient.checked === b.ingredient.checked) {
+          return a.index - b.index
+        }
+
+        return Number(a.ingredient.checked) - Number(b.ingredient.checked)
+      })
+      .map(({ ingredient }) => ingredient)
   }
 
   private stripSteps(steps: any[]) {
