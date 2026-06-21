@@ -6,6 +6,22 @@ import { CreateBookmarkDto, QueryBookmarkDto } from './dto/bookmark.dto'
 export class BookmarkService {
   constructor(private prisma: PrismaService) {}
 
+  private safeJsonParse(value: any, fallback: any = null): any {
+    if (!value) return fallback
+    if (typeof value !== 'string') return value
+
+    try {
+      return JSON.parse(value)
+    } catch {
+      return fallback
+    }
+  }
+
+  private isIngredientCompleted(ingredients: any[]): boolean {
+    if (!Array.isArray(ingredients) || ingredients.length === 0) return false
+    return ingredients.every((ingredient: any) => ingredient?.checked === true)
+  }
+
   private calculateDistance(lat1: number, long1: number, lat2: number, long2: number): number {
     const dLat = (lat2 - lat1) * (Math.PI / 180)
     const dLon = (long2 - long1) * (Math.PI / 180)
@@ -98,32 +114,56 @@ export class BookmarkService {
 
           if (bookmark.type === 'recipe' && bookmark.reference_id) {
             let reference: any = null
+            let isIngredientCompleted = false
 
             if (bookmark.recipe_source === 'master') {
-              reference = await this.prisma.masterCookSelfRecipe.findFirst({
-                where:  { id: bookmark.reference_id, deleted_at: null },
-                select: {
-                  recipe_uuid: true,
-                  title:       true,
-                  description: true,
-                  image_url:   true,
-                  category:    true,
-                  rating:      true,
-                  meta:        true,
-                },
-              })
+              const [masterRecipe, progress] = await Promise.all([
+                this.prisma.masterCookSelfRecipe.findFirst({
+                  where:  { id: bookmark.reference_id, deleted_at: null },
+                  select: {
+                    id:          true,
+                    recipe_uuid: true,
+                    title:       true,
+                    description: true,
+                    image_url:   true,
+                    category:    true,
+                    rating:      true,
+                    meta:        true,
+                    ingredients: true,
+                  },
+                }),
+                this.prisma.userCookSelfProgress.findFirst({
+                  where: {
+                    user_id: userId,
+                    master_recipe_id: bookmark.reference_id,
+                  },
+                  select: {
+                    checked_ingredients: true,
+                  },
+                }),
+              ])
+
+              if (masterRecipe) {
+                const ingredients = (this.safeJsonParse(masterRecipe.ingredients, []) as any[]).map((ingredient: any) => ({
+                  ...ingredient,
+                  checked: (this.safeJsonParse(progress?.checked_ingredients, []) as string[]).includes(ingredient.id),
+                }))
+
+                isIngredientCompleted = this.isIngredientCompleted(ingredients)
+
+                const { ingredients: _ingredients, id: _id, ...recipeSummary } = masterRecipe
+                reference = recipeSummary
+              }
             } else if (bookmark.recipe_source === 'user') {
               const userRecipe = await this.prisma.cookSelfRecipe.findFirst({
                 where: { id: bookmark.reference_id, user_id: userId },
               })
               if (userRecipe) {
-                let recipe: any = null
-                try {
-                  let parsed: any = userRecipe.recipes
-                  if (typeof parsed === 'string') parsed = JSON.parse(parsed)
-                  if (typeof parsed === 'string') parsed = JSON.parse(parsed)
-                  recipe = Array.isArray(parsed) ? parsed[0] : parsed
-                } catch { recipe = null }
+                let parsed: any = this.safeJsonParse(userRecipe.recipes, null)
+                parsed = this.safeJsonParse(parsed, parsed)
+                const recipe: any = Array.isArray(parsed) ? parsed[0] : parsed
+
+                isIngredientCompleted = this.isIngredientCompleted(recipe?.ingredients ?? [])
 
                 reference = {
                   recipe_uuid: userRecipe.recipe_uuid,
@@ -141,6 +181,7 @@ export class BookmarkService {
               bookmark_uuid: bookmark.bookmark_uuid,
               type:          bookmark.type,
               recipe_source: bookmark.recipe_source,
+              is_ingredient_completed: isIngredientCompleted,
               created_at:    bookmark.created_at,
               recipe:        reference,
             }
