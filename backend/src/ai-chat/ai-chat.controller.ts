@@ -3,7 +3,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation, ApiConsumes, ApiBody, ApiExcludeE
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { AiChatService } from './ai-chat.service'
-import { SendMessageDto } from './dto/ai-chat.dto'
+import { AiChatHistoryQueryDto, SendMessageDto } from './dto/ai-chat.dto'
 import { FileInterceptor } from '@nestjs/platform-express'
 import { memoryStorage } from 'multer'
 import { AnalyzeImageDto } from './dto/anaylze-image.dto'
@@ -27,22 +27,28 @@ export class AiChatController {
     `,
   })
   sendMessage(
-    @CurrentUser('id')   userId:   number,
-    @CurrentUser('uuid') userUuid: string,
+    @CurrentUser('id') userId: number,
     @Body() dto: SendMessageDto,
   ) {
-    return this.service.sendMessage(userId, userUuid, dto)
+    return this.service.sendMessage(userId, dto)
   }
 
   @Get('history')
-  @ApiOperation({ summary: 'Get riwayat chat user' })
+  @ApiOperation({ summary: 'Get daftar thread riwayat chat user per tanggal' })
   getHistory(
-    @CurrentUser('id')   userId:   number,
-    @CurrentUser('uuid') userUuid: string,
-    @Query('page')  page?:  string,
-    @Query('limit') limit?: string,
+    @CurrentUser('id') userId: number,
+    @Query() query: AiChatHistoryQueryDto,
   ) {
-    return this.service.getHistory(userId, userUuid, page  ? parseInt(page)  : 1, limit ? parseInt(limit) : 10,)
+    return this.service.getHistory(userId, query)
+  }
+
+  @Get('history/thread')
+  @ApiOperation({ summary: 'Get detail isi chat dari thread tertentu' })
+  getThreadHistory(
+    @CurrentUser('id') userId: number,
+    @Query() query: AiChatHistoryQueryDto,
+  ) {
+    return this.service.getThreadHistory(userId, query)
   }
 
   @Post('analyze-image')
@@ -66,12 +72,12 @@ export class AiChatController {
     }),
   )
   analyzeImage(
-    @CurrentUser('id')   userId:   number,
-    @CurrentUser('uuid') userUuid: string,
+    @CurrentUser('id') userId: number,
+    @Body() dto: AnalyzeImageDto,
     @UploadedFile() file: Express.Multer.File,
   ) {
     if (!file) throw new BadRequestException('File gambar wajib diupload.')
-    return this.service.analyzeImage(userId, userUuid, file)
+    return this.service.analyzeImage(userId, file, dto.session_id)
   }
 
   @Get('sessions')

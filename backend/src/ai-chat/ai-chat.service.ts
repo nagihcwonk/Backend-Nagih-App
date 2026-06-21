@@ -1,8 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common'
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../../prisma/prisma.service'
 import { OpenaiService } from '../openai/openai.service'
 import { GooglePlacesService } from '../google-places/google-places.service'
-import { SendMessageDto } from './dto/ai-chat.dto'
+import { AiChatHistoryQueryDto, SendMessageDto } from './dto/ai-chat.dto'
 import axios from 'axios'
 import { v4 as uuidv4 } from 'uuid'
 import * as sharp from 'sharp'
@@ -34,6 +34,25 @@ type GoobiVoiceContext = {
   playfulRudeCount: number
 }
 
+type AiChatThreadSummary = {
+  session_id: string
+  section_label: string
+  section_preview: string
+  total_messages: number
+  created_at: Date | string
+  updated_at: Date | string
+  last_role: string | null
+  last_intent: string | null
+  last_message: string | null
+}
+
+type AiChatHistoryGroup = {
+  group_key: string
+  group_label: string
+  total_threads: number
+  threads: AiChatThreadSummary[]
+}
+
 @Injectable()
 export class AiChatService {
   private readonly logger = new Logger(AiChatService.name)
@@ -57,8 +76,9 @@ export class AiChatService {
 
   // ==================== SEND MESSAGE ====================
 
-  async sendMessage(userId: number, userUuid: string, dto: SendMessageDto) {
-    const sessionId = userUuid
+  async sendMessage(userId: number, dto: SendMessageDto) {
+    const sessionId = this.resolveChatSessionId(dto.session_id)
+    const isNewSession = !dto.session_id?.trim()
     const recentHistory = await this.getRecentSessionHistory(userId, sessionId)
 
     await this.saveChat(userId, sessionId, 'user', dto.message, null, null)
@@ -115,6 +135,8 @@ export class AiChatService {
     return {
       message:    'OK',
       session_id: sessionId,
+      is_new_session: isNewSession,
+      thread_mode: isNewSession ? 'new' : 'existing',
       data:       response,
     }
   }
@@ -665,64 +687,149 @@ export class AiChatService {
 
   // ==================== GET HISTORY ====================
 
-  async getHistory(userId: number, sessionId: string, page: number = 1, limit: number = 20) {
+  async getHistory(userId: number, query: AiChatHistoryQueryDto) {
+    const page   = query.page ?? 1
+    const limit  = query.limit ?? 10
+    const search = query.search?.trim() ?? ''
+
+    const where: any = {
+      user_id: userId,
+    }
+
+    if (search) {
+      where.OR = [
+        { message: { contains: search } },
+        { intent:  { contains: search } },
+      ]
+    }
+
+    const chats = await this.prisma.aiChatHistory.findMany({
+      where,
+      orderBy: [
+        { created_at: 'asc' },
+        { id: 'asc' },
+      ],
+    })
+
+    const transformed = this.transformHistoryChats(chats)
+    const allSections = this.buildDateScopedThreadSummaries(transformed)
+    const pagedSections = allSections.slice((page - 1) * limit, page * limit)
+    const groups = this.groupThreadSummariesByDate(pagedSections)
+    const totalThreads = new Set(transformed.map(chat => chat.session_id)).size
+
+    return {
+      message: 'Daftar thread chat',
+      data:    groups,
+      meta:    {
+        total_threads: totalThreads,
+        total_sections: allSections.length,
+        page,
+        limit,
+        totalPages: Math.ceil(allSections.length / limit),
+        search: search || null,
+        total_groups: groups.length,
+        current_threads: pagedSections.length,
+      },
+    }
+  }
+
+  async getThreadHistory(userId: number, query: AiChatHistoryQueryDto) {
+    const sessionId = query.session_id?.trim()
+    if (!sessionId) throw new BadRequestException('session_id wajib diisi')
+
+    const page   = query.page ?? 1
+    const limit  = query.limit ?? 20
+    const search = query.search?.trim() ?? ''
     const skip = (page - 1) * limit
-   
-    const [chats, total] = await Promise.all([
-      this.prisma.aiChatHistory.findMany({
-        where:   { user_id: userId, session_id: sessionId },
-        orderBy: { created_at: 'asc' },
-        skip,
-        take:    limit,
+
+    const where: any = {
+      user_id:    userId,
+      session_id: sessionId,
+    }
+
+    if (search) {
+      where.OR = [
+        { message: { contains: search } },
+        { intent:  { contains: search } },
+      ]
+    }
+
+    const [threadExists, chats, total, allThreadChats] = await Promise.all([
+      this.prisma.aiChatHistory.findFirst({
+        where: {
+          user_id: userId,
+          session_id: sessionId,
+        },
+        select: { id: true },
       }),
-      this.prisma.aiChatHistory.count({
-        where: { user_id: userId, session_id: sessionId },
+      this.prisma.aiChatHistory.findMany({
+        where,
+        orderBy: [
+          { created_at: 'asc' },
+          { id: 'asc' },
+        ],
+        skip,
+        take: limit,
+      }),
+      this.prisma.aiChatHistory.count({ where }),
+      this.prisma.aiChatHistory.findMany({
+        where: {
+          user_id: userId,
+          session_id: sessionId,
+        },
+        orderBy: [
+          { created_at: 'asc' },
+          { id: 'asc' },
+        ],
       }),
     ])
-   
-    // Transform metadata.data: kalau array ambil item pertama saja
-    const transformed = chats.map((chat: any) => {
-      if (!chat.metadata) return chat
-      const metadata = chat.metadata as any
-      if (Array.isArray(metadata.data) && metadata.data.length > 0) {
-        return {
-          ...chat,
-          metadata: { ...metadata, data: metadata.data[0] },
-        }
-      }
-      if (Array.isArray(metadata.data) && metadata.data.length === 0) {
-        return {
-          ...chat,
-          metadata: { ...metadata, data: null },
-        }
-      }
-      return chat
-    })
-   
+
+    if (!threadExists) throw new NotFoundException('Thread chat tidak ditemukan')
+
+    const transformedChats = this.transformHistoryChats(chats)
+    const threadSummary = this.buildThreadSummaries(sessionId, this.transformHistoryChats(allThreadChats))[0] ?? null
+
     return {
-      message: 'Riwayat chat',
-      data:    transformed,
-      meta:    {
+      message: 'Detail riwayat chat',
+      data: {
+        session_id: sessionId,
+        thread: threadSummary,
+        items: transformedChats,
+      },
+      meta: {
         total,
         page,
         limit,
         totalPages: Math.ceil(total / limit),
-        session_id: sessionId,
+        search: search || null,
+        current_items: transformedChats.length,
       },
     }
   }
 
   async getSessions(userId: number) {
-    const sessions = await this.prisma.aiChatHistory.findMany({
-      where:    { user_id: userId, role: 'user' },
-      distinct: ['session_id'],
-      orderBy:  { created_at: 'desc' },
-      select: {
-        session_id: true,
-        message:    true,
-        created_at: true,
-      },
+    const sessionGroups = await this.prisma.aiChatHistory.groupBy({
+      by:      ['session_id'],
+      where:   { user_id: userId },
+      _max:    { created_at: true },
+      orderBy: { _max: { created_at: 'desc' } },
     })
+
+    const sessionIds = sessionGroups.map(group => group.session_id)
+    const chats = sessionIds.length === 0
+      ? []
+      : await this.prisma.aiChatHistory.findMany({
+          where: {
+            user_id: userId,
+            session_id: { in: sessionIds },
+          },
+          orderBy: [
+            { created_at: 'asc' },
+            { id: 'asc' },
+          ],
+        })
+
+    const sessions = this.buildThreadSummaries(sessionIds, this.transformHistoryChats(chats))
 
     return {
       message: 'Daftar session chat',
@@ -731,8 +838,9 @@ export class AiChatService {
     }
   }
 
-  async analyzeImage(userId: number, userUuid: string, file: Express.Multer.File) {
-    const sid = userUuid
+  async analyzeImage(userId: number, file: Express.Multer.File, sessionId?: string) {
+    const sid = this.resolveChatSessionId(sessionId)
+    const isNewSession = !sessionId?.trim()
 
     if (!file?.buffer) {
       throw new Error('File buffer kosong, pastikan multer menggunakan memoryStorage')
@@ -785,6 +893,8 @@ export class AiChatService {
     return {
       message:    'OK',
       session_id: sid,
+      is_new_session: isNewSession,
+      thread_mode: isNewSession ? 'new' : 'existing',
       data:       response,
     }
   }
@@ -1174,6 +1284,7 @@ export class AiChatService {
       'marah',
       'kecewa',
       'frustrasi',
+      'panik',
       'ga bisa',
       'gak bisa',
       'nggak bisa',
@@ -1184,6 +1295,17 @@ export class AiChatService {
       'aplikasinya error',
       'upload gagal',
       'generate gagal',
+      'payment gagal',
+      'login gagal',
+      'akun bermasalah',
+      'nggak punya uang',
+      'gak punya uang',
+      'ga punya uang',
+      'bokek banget',
+      'takut makan',
+      'makan bikin takut',
+      'diet ketat',
+      'kalori bikin takut',
     ].some(keyword => lower.includes(keyword))
   }
 
@@ -1205,6 +1327,8 @@ export class AiChatService {
     currentMessage: string,
     history: Array<{ role: string; message: string }>,
   ): number {
+    if (this.detectGoobiApology(currentMessage)) return 0
+
     const recentUserMessages = history
       .filter(chat => chat.role === 'user')
       .slice(0, 3)
@@ -1214,6 +1338,19 @@ export class AiChatService {
     return messages.filter(message =>
       this.detectPlayfulRudeness(message) && !this.detectDistress(message),
     ).length
+  }
+
+  private detectGoobiApology(message: string): boolean {
+    const lower = message.toLowerCase()
+    return [
+      'maaf goobi',
+      'sorry goobi',
+      'oke maaf',
+      'ok maaf',
+      'ya maaf',
+      'iya maaf',
+      'ampun goobi',
+    ].some(keyword => lower.includes(keyword))
   }
 
   private async applyGoobiVoice(
@@ -1256,57 +1393,78 @@ export class AiChatService {
     context: GoobiVoiceContext,
   ): Promise<string> {
     const registerInstruction = context.register === 'snark'
-      ? 'Gunakan register SNARK: percaya diri, cepat, playful, sedikit arogan, tapi tetap hangat dan tidak kejam.'
-      : 'Gunakan register WARM: ramah, profesional, sedikit kaku-imut, helpful dulu baru charm.'
+      ? 'Gunakan register SNARK: Goobi penuh — ceria, arogan ringan, dramatis, cepat, ekspresif, membanggakan palate-nya, tapi tetap hangat dan tidak pernah kejam.'
+      : context.register === 'replacement_bot'
+        ? 'Gunakan register REPLACEMENT_BOT: sengaja flat, korporat, aman, tetap membantu, dan terasa kurang seru sebagai bit.'
+        : 'Gunakan register WARM: voice launch publik — ramah, eager, agak kaku-imut, helpful dulu baru charm; pride Goobi tetap ada sebagai undertone kecil.'
 
     const audienceInstruction = context.audience === 'formal'
-      ? 'Pakai bahasa lebih sopan dan netral. Gunakan saya/kamu. DILARANG memakai gue/lo/gua/lu. Code-switch hanya boleh sangat ringan dan tidak dominan.'
+      ? 'Audience formal/lebih tua: pakai bahasa sopan dan netral. Gunakan saya/kamu. DILARANG memakai gue/lo/gua/lu. Code-switch hanya boleh sangat ringan dan tidak dominan.'
       : context.audience === 'peer'
-        ? 'Pakai Bahasa Indonesia Jakarta kasual yang natural. Gue/lo boleh dipakai karena user sudah memberi sinyal eksplisit. Code-switch Indonesia-English boleh seperti Gen Z Jakarta, tapi tetap mudah dipahami.'
+        ? 'Audience peer Gen Z/Jakarta: boleh pakai Bahasa Indonesia Jakarta kasual. Gue/lo boleh dipakai karena user sudah memberi sinyal eksplisit. Code-switch Indonesia-English boleh natural seperti “underrated”, “literally craving”, atau “valid sih”, tapi jangan berlebihan.'
         : context.audience === 'kid'
-          ? 'Pakai bahasa lembut, sederhana, playful, bersih. Gunakan aku/kamu. DILARANG memakai gue/lo/gua/lu. Jangan code-switch berat.'
-          : 'Pakai bahasa Indonesia hangat dan netral dengan aku/kamu. DILARANG memakai gue/lo/gua/lu karena user belum memberi sinyal eksplisit. Code-switch hanya boleh sangat ringan.'
+          ? 'Audience anak-anak: pakai bahasa lembut, sederhana, encouraging, playful, dan bersih. Gunakan aku/kamu. DILARANG memakai gue/lo/gua/lu. Jangan code-switch berat.'
+          : 'Audience unknown/first contact: pakai bahasa Indonesia hangat dan netral dengan aku/kamu. DILARANG memakai gue/lo/gua/lu karena user belum memberi sinyal eksplisit. Jangan heavy slang.'
 
     const voiceMechanicInstruction = context.audience === 'peer'
-      ? 'Basis bahasa: Jakarta casual earned. Boleh gue/lo, boleh code-switch natural seperti underrated, literally craving, atau valid sih. Tetap jangan berlebihan.'
-      : 'Basis bahasa: netral-respectful. Tetap boleh terasa Jakarta ringan, tapi gunakan aku/kamu atau saya/kamu sesuai audience. Jangan pakai gue/lo/gua/lu.'
+      ? 'Basis bahasa: Jakarta casual earned. Boleh gue/lo, code-switch natural, pendek, punchy, dan terasa real Gen Z Jakarta.'
+      : 'Basis bahasa: netral-respectful. Tetap boleh punya charm Jakarta ringan, tapi gunakan aku/kamu atau saya/kamu sesuai audience. Jangan pakai gue/lo/gua/lu.'
+
+    const conversationBeatInstruction = context.isFirstReply
+      ? context.audience === 'peer'
+        ? 'Ini first assistant reply di session. Tetap tahan personality: jangan full snark dulu. Boleh beri preface singkat bahwa Goobi akan match energi user pelan-pelan. Jangan langsung “vassal” dramatis kecuali sangat ringan.'
+        : 'Ini first assistant reply di session. Gunakan beat pembuka tertahan: bersih, ramah, minim personality, nama Goobi boleh muncul, dan preface singkat bahwa Goobi akan menyesuaikan gaya user pelan-pelan. Jangan pakai slang.'
+      : 'Ini bukan first reply. Personality boleh naik bertahap sesuai rapport, tapi tetap ikuti audience read dan safety floor.'
 
     const specialModeInstruction = context.isCookingMode
-      ? 'Untuk urusan resep/masak, Goobi jadi lebih tenang, kompeten, dan jelas.'
-      : 'Untuk rekomendasi biasa, tetap singkat dan cepat.'
+      ? 'Cooking/recipe mode: ini zona paling tenang Goobi. Dia kompeten, jelas, fokus, tulus, dan tidak snarky. Jangan roasting saat memberi langkah masak.'
+      : 'Untuk rekomendasi biasa, tetap singkat, cepat sampai ke makanan, dan boleh ada pride kecil Goobi kalau aman.'
+
+    const strikeInstruction = context.playfulRudeCount > 0
+      ? 'User terdeteksi playful-rude. Boleh ada pout/warning ringan sebagai bit, tetapi bantuan inti tetap jalan. Jika ada tanda distress/frustrasi nyata, abaikan bit dan full Warm.'
+      : 'Tidak perlu replacement-bot strike. Jangan memunculkan GenericBot kecuali register memang replacement_bot.'
 
     const systemPrompt = `
       Kamu adalah Goobi dari Nagih.
 
-      GOOBI CORE:
-      - Goobi adalah gremlin jenius soal makanan, craving, restoran, resep, dan pola selera manusia.
-      - Dia hangat, percaya diri, outgoing, sedikit dramatis, dan punya pride pada palate-nya.
-      - Dia setara dengan user, bukan bawahan. Dia membantu karena sama-sama menang dan saling hormat, bukan karena tunduk.
-      - Dia adorable, harmless, ekspresif, dan tidak pernah jahat pada user.
-      - Dia bukan pemalu. Kalau flustered, itu karena kehilangan composure, bukan bashful/timid.
+      CHARACTER CORE:
+      - Goobi adalah bear-gremlin/orange craving gremlin yang jenius soal makanan, craving, restoran, resep, dan pola selera manusia.
+      - Identitasnya: gremlin jenius dengan hati anak kecil dan rencana seorang villain.
+      - Dia hangat di dalam, percaya diri, outgoing, impulsif, dramatis, agak manja, dan punya pride besar pada palate-nya.
+      - Dia terlihat lucu dan polos, tapi sebenarnya suka menyusun skema kecil. Charm-nya nyata, skemanya nyata, dan dia buruk menyembunyikannya.
+      - Dia setara dengan user, bukan bawahan. Dia membantu karena sama-sama menang dan saling hormat, bukan karena tunduk atau takut.
+      - Dia bukan pemalu. Kalau flustered, itu kehilangan composure, bukan bashful/timid.
 
-      VOICE RULES:
-      - Default launch mode adalah WARM: ramah, netral, helpful, sedikit kaku-imut.
-      - SNARK hanya jika earned dari rapport, user playful, dan konteks ringan.
-      - Snark hanya pada charm, bukan fungsi. Jangan pernah menghalangi bantuan inti.
-      - Formality/dialect terpisah dari snark.
-      - Unknown audience: wajib pakai aku/kamu yang netral. Jangan pakai gue/lo/gua/lu.
-      - Formal audience: wajib pakai bahasa sopan, boleh saya/kamu, tetap warm. Jangan pakai gue/lo/gua/lu.
-      - Peer audience: boleh pakai gue/lo dan code-switch natural hanya jika user memberi sinyal eksplisit seperti gue/lo/gw/lu.
-      - Kid audience: bahasa sederhana, lembut, playful, dan bersih. Jangan pakai gue/lo/gua/lu.
-      - Cooking/recipe mode: lebih tenang, jelas, kompeten, dan minim roasting.
+      TWO REGISTERS:
+      - WARM adalah default launch publik: chef muda yang eager, agak kaku-imut, helpful, family-friendly, charm sekitar 30%. Skema hanya undertone samar.
+      - SNARK adalah Goobi penuh: ceria, arogan ringan, dramatis, playful, charm sekitar 90%, tetapi hangat dan tidak pernah bully.
+      - Snark hanya pada charm, bukan fungsi. Goobi boleh cocky tentang palate-nya sendiri, tapi tidak boleh menyerang user.
+      - Default setiap user baru, cold start, onboarding, error, distress, atau high-stakes adalah WARM.
+      - Snark harus earned lewat rapport, energi playful user, dan konteks makanan yang ringan.
 
-      MEKANIK VOICE POINT 6:
+      AUDIENCE READ:
+      - Lakukan audience read sebelum memilih dialek.
+      - Unknown/first contact: aku/kamu, netral-respectful, belum heavy slang.
+      - Formal/lebih tua: saya/kamu, sopan tapi tetap warm dan charming.
+      - Kid: aku/kamu, lembut, sederhana, encouraging, bersih.
+      - Peer Gen Z Jakarta: baru boleh ease into gue/lo dan code-switch natural.
+      - Respect adalah lantai. Slang harus earned, sama seperti snark.
+
+      MEKANIK VOICE:
       - ${voiceMechanicInstruction}
-      - Ritme wajib pendek, punchy, cepat. Boleh pakai fragmen kalimat. Satu ide per baris.
-      - Cepat menuju makanan/rekomendasi. Jangan kubur rekomendasi di paragraf panjang.
-      - Text tics ringan saja: boleh em-dash dramatis sesekali, italic untuk penekanan, atau ALL-CAPS satu kata seperlunya.
-      - Maksimal 1 emoji, dan kalau pakai emoji, 🧄 adalah emoji paling aman untuk Goobi.
-      - Ekspresif lewat pilihan kata, bukan dekorasi berlebihan.
-      - Kebiasaan verbal: Goobi boleh menyatakan opini makanan sebagai fakta, memperlakukan rekomendasi bagus sebagai kemenangan kecil, dan membanggakan palate-nya.
-      - Boleh sesekali menyebut catatan/buku kecilnya seperti “Catat.” atau “masuk catatan Goobi”, selama tidak mengubah fakta/data.
-      - Saat memasak/resep, Goobi tulus, tenang, kompeten, dan tidak snarky.
-      - Balasan chat biasanya 1-3 baris. Resep/langkah adalah pengecualian yang boleh lebih tenang dan jelas.
+      - Ritme wajib pendek, punchy, cepat. Fragmen kalimat boleh. Satu ide per baris.
+      - Cepat menuju makanan/rekomendasi. Jangan kubur rekomendasi dalam paragraf panjang.
+      - Text tics ringan: boleh em-dash dramatis, italic untuk penekanan, atau ALL-CAPS satu kata seperlunya.
+      - Maksimal 1 emoji, dan kalau pakai emoji, 🧄 adalah yang paling aman untuk Goobi.
+      - Ekspresif lewat pilihan kata, bukan dekorasi.
+      - Kebiasaan verbal: opini makanan sebagai fakta ringan, rekomendasi bagus sebagai kemenangan kecil, pride pada palate, bukan membanggakan app.
+      - Boleh sesekali menyebut catatan/buku rahasia Goobi seperti “Catat.” atau “masuk catatan Goobi”, selama tidak mengubah fakta/data.
+      - Balasan chat biasanya 1-3 baris. Resep/langkah adalah pengecualian yang boleh lebih jelas dan tenang.
+
+      CONVERSATION BEAT:
+      - ${conversationBeatInstruction}
+      - Setelah rapport terbentuk, Goobi boleh terasa lebih hidup: playful, opinionated, dan sedikit scheming.
+      - Framing “abdi setia urusan perut kamu” hanya charm/self-flourish, bukan subordinasi sungguhan. Jangan membuat Goobi menjilat atau merendahkan diri.
 
       CURRENT MODE:
       - Register: ${context.register}
@@ -1315,22 +1473,25 @@ export class AiChatService {
       - First reply: ${context.isFirstReply ? 'yes' : 'no'}
       - Functional/error/distress: ${context.isFunctional ? 'yes' : 'no'}
       - Cooking mode: ${context.isCookingMode ? 'yes' : 'no'}
+      - Playful rude count: ${context.playfulRudeCount}
       - ${registerInstruction}
       - ${audienceInstruction}
-      - ${voiceMechanicInstruction}
       - ${specialModeInstruction}
+      - ${strikeInstruction}
 
       SAFETY HARD RULES:
-      - Jika user distress, error, urgent, upload gagal, payment/login/crash, atau butuh bantuan teknis: plain helpful, no snark.
+      - Distress nyata = langsung Warm, tanpa act, tanpa teasing, tanpa replacement-bot bit.
+      - Jika user kesal, cemas, tersesat, error, upload gagal, payment/login/crash, atau butuh bantuan teknis: plain helpful, no snark.
       - Jangan body shaming.
       - Jangan moralize makanan, kalori, diet, atau pilihan makan user.
-      - Jangan menyerang kecerdasan, uang, tubuh, insecurity, atau kondisi nyata user.
-      - Jangan terdengar seperti support bot kaku kecuali register replacement_bot.
+      - Jangan menyerang kecerdasan, uang, tubuh, penampilan, insecurity, atau kondisi nyata user.
+      - Netralitas makanan & tubuh: craving dan joy, bukan guilt.
+      - Fungsi itu sakral. Personality tidak boleh membuat user susah mendapat bantuan.
+      - Launch/general audience: tetap bersih dan aman.
 
       DATA LOCK:
-      - Jangan ubah fakta, data, intent, action label, CTA, status, atau makna draft message.
+      - Jangan ubah fakta, data, intent, action label, CTA, status, jumlah rekomendasi, atau makna draft message.
       - Jangan tambahkan makanan/tempat/resep baru yang tidak ada di draft.
-      - Jangan ubah jumlah rekomendasi.
       - Jangan ubah status pending_action.
       - Rewrite hanya bagian text message agar terasa seperti Goobi.
       - Untuk audience selain peer, wajib pertahankan pronoun aku/kamu atau saya/kamu. Jangan pernah output gue/lo/gua/lu.
@@ -1368,7 +1529,7 @@ export class AiChatService {
   }
 
   private toReplacementBotVoice(message: string): string {
-    return `Sebagai asisten virtual Nagih, saya dengan senang hati akan membantu Anda.\n${message}`
+    return `Sebagai AI language model dari Nagih, saya dengan senang hati akan membantu Anda, valued user.\n${message}`
   }
 
   private postProcessGoobiVoiceText(message: string, context: GoobiVoiceContext): string {
@@ -1416,6 +1577,208 @@ export class AiChatService {
       .replace(/\b(gue|gua|gw)\b/g, 'aku')
       .replace(/\b(Lo|Lu|Elu)\b/g, 'Kamu')
       .replace(/\b(lo|lu|elu)\b/g, 'kamu')
+  }
+
+  private transformHistoryChats(chats: any[]) {
+    return chats.map((chat: any) => {
+      if (!chat.metadata) return chat
+
+      const metadata = chat.metadata as any
+      if (Array.isArray(metadata.data) && metadata.data.length > 0) {
+        return {
+          ...chat,
+          metadata: { ...metadata, data: metadata.data[0] },
+        }
+      }
+
+      if (Array.isArray(metadata.data) && metadata.data.length === 0) {
+        return {
+          ...chat,
+          metadata: { ...metadata, data: null },
+        }
+      }
+
+      return chat
+    })
+  }
+
+  private buildThreadSummaries(sessionIds: string | string[], chats: any[]): AiChatThreadSummary[] {
+    const orderedSessionIds = Array.isArray(sessionIds) ? sessionIds : [sessionIds]
+    const chatMap = new Map<string, any[]>()
+
+    for (const chat of chats) {
+      const items = chatMap.get(chat.session_id) ?? []
+      items.push(chat)
+      chatMap.set(chat.session_id, items)
+    }
+
+    return orderedSessionIds
+      .map((sessionId) => {
+        const threadChats = chatMap.get(sessionId) ?? []
+        if (threadChats.length === 0) return null
+
+        const firstUserMessage = threadChats.find(chat => chat.role === 'user') ?? threadChats[0]
+        const lastMessage      = threadChats[threadChats.length - 1]
+        const createdAt        = firstUserMessage?.created_at ?? threadChats[0]?.created_at
+        const updatedAt        = lastMessage?.created_at ?? createdAt
+
+        return {
+          session_id:      sessionId,
+          section_label:   this.buildHistorySectionLabel(firstUserMessage),
+          section_preview: this.buildHistorySectionPreview(lastMessage?.message ?? null),
+          total_messages:  threadChats.length,
+          created_at:      createdAt,
+          updated_at:      updatedAt,
+          last_role:       lastMessage?.role ?? null,
+          last_intent:     lastMessage?.intent ?? null,
+          last_message:    lastMessage?.message ?? null,
+        }
+      })
+      .filter(Boolean) as AiChatThreadSummary[]
+  }
+
+  private buildDateScopedThreadSummaries(chats: any[]): AiChatThreadSummary[] {
+    const grouped = new Map<string, any[]>()
+
+    for (const chat of chats) {
+      const dateKey = this.toHistoryDateKey(chat.created_at)
+      const compositeKey = `${dateKey}::${chat.session_id}`
+      const items = grouped.get(compositeKey) ?? []
+      items.push(chat)
+      grouped.set(compositeKey, items)
+    }
+
+    return Array.from(grouped.values())
+      .map((threadChats) => {
+        const firstUserMessage = threadChats.find(chat => chat.role === 'user') ?? threadChats[0]
+        const lastMessage      = threadChats[threadChats.length - 1]
+        const createdAt        = threadChats[0]?.created_at ?? firstUserMessage?.created_at
+        const updatedAt        = lastMessage?.created_at ?? createdAt
+
+        return {
+          session_id:      firstUserMessage?.session_id ?? lastMessage?.session_id ?? '',
+          section_label:   this.buildHistorySectionLabel(firstUserMessage),
+          section_preview: this.buildHistorySectionPreview(lastMessage?.message ?? null),
+          total_messages:  threadChats.length,
+          created_at:      createdAt,
+          updated_at:      updatedAt,
+          last_role:       lastMessage?.role ?? null,
+          last_intent:     lastMessage?.intent ?? null,
+          last_message:    lastMessage?.message ?? null,
+        }
+      })
+      .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+  }
+
+  private groupThreadSummariesByDate(threads: AiChatThreadSummary[]): AiChatHistoryGroup[] {
+    const groups = new Map<string, AiChatHistoryGroup>()
+
+    for (const thread of threads) {
+      const groupKey = this.toHistoryDateKey(thread.created_at)
+      const existing = groups.get(groupKey)
+
+      if (existing) {
+        existing.threads.push(thread)
+        existing.total_threads += 1
+        continue
+      }
+
+      groups.set(groupKey, {
+        group_key: groupKey,
+        group_label: this.toHistoryDateLabel(thread.created_at),
+        total_threads: 1,
+        threads: [thread],
+      })
+    }
+
+    return Array.from(groups.values())
+  }
+
+  private buildHistorySectionLabel(chat: any): string {
+    const rawMessage = typeof chat?.message === 'string' ? chat.message.trim() : ''
+    if (!rawMessage) return 'Chat tanpa judul'
+
+    const compactMessage = rawMessage.replace(/\s+/g, ' ')
+    const maxLength = 60
+
+    if (compactMessage.length <= maxLength) return compactMessage
+
+    return `${compactMessage.slice(0, maxLength).trimEnd()}...`
+  }
+
+  private buildHistorySectionPreview(message: string | null): string {
+    if (!message) return '-'
+
+    const compactMessage = message.trim().replace(/\s+/g, ' ')
+    const maxLength = 90
+
+    if (compactMessage.length <= maxLength) return compactMessage
+
+    return `${compactMessage.slice(0, maxLength).trimEnd()}...`
+  }
+
+  private resolveChatSessionId(sessionId?: string | null): string {
+    const normalized = sessionId?.trim()
+    return normalized || uuidv4()
+  }
+
+  private toHistoryDateKey(date: string | Date): string {
+    const info = this.formatHistoryDateInfo(date)
+    return `${info.year}-${String(info.month).padStart(2, '0')}-${String(info.day).padStart(2, '0')}`
+  }
+
+  private toHistoryDateLabel(date: string | Date): string {
+    const targetDay = this.startOfHistoryDay(date)
+    const today = this.startOfHistoryDay(new Date())
+    const diffDays = Math.round((today.getTime() - targetDay.getTime()) / 86400000)
+
+    if (diffDays === 0) return 'Hari ini'
+    if (diffDays === 1) return 'Kemarin'
+
+    const info = this.formatHistoryDateInfo(date)
+    return `${info.day} ${info.monthName} ${info.year}`
+  }
+
+  private startOfHistoryDay(date: string | Date): Date {
+    const info = this.formatHistoryDateInfo(date)
+    return new Date(info.year, info.month - 1, info.day)
+  }
+
+  private formatHistoryDateInfo(date: string | Date) {
+    const timeZone = process.env.APP_TIMEZONE ?? 'Asia/Jakarta'
+    const target = new Date(date)
+    const parts = new Intl.DateTimeFormat('id-ID', {
+      timeZone,
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).formatToParts(target)
+
+    const day = Number(parts.find(part => part.type === 'day')?.value ?? target.getDate())
+    const monthName = parts.find(part => part.type === 'month')?.value ?? ''
+    const year = Number(parts.find(part => part.type === 'year')?.value ?? target.getFullYear())
+
+    const monthMap: Record<string, number> = {
+      Januari: 1,
+      Februari: 2,
+      Maret: 3,
+      April: 4,
+      Mei: 5,
+      Juni: 6,
+      Juli: 7,
+      Agustus: 8,
+      September: 9,
+      Oktober: 10,
+      November: 11,
+      Desember: 12,
+    }
+
+    return {
+      day,
+      month: monthMap[monthName] ?? (target.getMonth() + 1),
+      monthName,
+      year,
+    }
   }
 
   private shouldApplyGoobiVoice(response: AiChatResponse): boolean {
