@@ -74,7 +74,15 @@ export class TasteProfileService {
       expiresAt   = new Date(Date.now() + 24 * 60 * 60 * 1000)
     }
 
-    const recommendations = await this.enrichOnly(rawRecommendations, userLat, userLong)
+    let filteredRecommendations = await this.filterRecommendationsWithRestaurants(rawRecommendations)
+    if (filteredRecommendations.length === 0) {
+      this.logger.warn(`[getRecommendations] no valid restaurant-linked recommendations for user ${userId}, regenerating...`)
+      rawRecommendations = await this.generateForUser(userId, tastePalette)
+      filteredRecommendations = await this.filterRecommendationsWithRestaurants(rawRecommendations)
+      generatedAt = new Date()
+      expiresAt   = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    }
+    const recommendations = await this.enrichOnly(filteredRecommendations, userLat, userLong)
 
     // Catat ke history dengan action 'recommend' untuk tracking total rekomendasi
     const eatOutIds = await Promise.all(
@@ -144,6 +152,7 @@ export class TasteProfileService {
 
     if (matchedMaster && matchedMaster.eatOuts?.length > 0) {
       const allEatOuts = matchedMaster.eatOuts
+        .filter((e: any) => e.eatOut?.restaurants?.some((rel: any) => rel.deleted_at === null))
         .map((e: any) => ({
           rank:         e.rank,
           match_score:  e.match_score,
@@ -161,6 +170,7 @@ export class TasteProfileService {
       const extraEatOuts = await this.prisma.eatOut.findMany({
         where: {
           deleted_at:   null,
+          restaurants:  { some: { deleted_at: null } },
           category:     { in: categories },
           eat_out_uuid: { notIn: existingUuids },
         },
@@ -194,18 +204,23 @@ export class TasteProfileService {
       baseRecommendations = await this.generateForUser(userId, tastePalette)
     }
 
-    const enriched = await this.enrichOnly(baseRecommendations, userLat, userLong)
+    if (!baseRecommendations || baseRecommendations.length === 0) {
+      baseRecommendations = await this.generateForUser(userId, tastePalette)
+    }
+
+    const filteredRecommendations = await this.filterRecommendationsWithRestaurants(baseRecommendations)
+    const enriched = await this.enrichOnly(filteredRecommendations, userLat, userLong)
 
     // Simpan raw (sebelum shuffle) ke cache agar setiap hit selalu re-shuffle
     await this.prisma.tasteProfileRecommendation.upsert({
       where:  { user_id: userId },
       create: {
         user_id:         userId,
-        recommendations: JSON.stringify(baseRecommendations),
+        recommendations: JSON.stringify(filteredRecommendations),
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
       update: {
-        recommendations: JSON.stringify(baseRecommendations),
+        recommendations: JSON.stringify(filteredRecommendations),
         generated_at:    new Date(),
         expires_at:      new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
@@ -238,7 +253,10 @@ export class TasteProfileService {
     if (matchedMaster && matchedMaster.eatOuts?.length > 0) {
       // Sort by match_score desc, exclude liked/unliked, limit 10
       recommendations = [...matchedMaster.eatOuts]
-        .filter((e: any) => !excludedUuids.has(e.eatOut.eat_out_uuid))
+        .filter((e: any) =>
+          !excludedUuids.has(e.eatOut.eat_out_uuid) &&
+          e.eatOut?.restaurants?.some((rel: any) => rel.deleted_at === null)
+        )
         .sort((a: any, b: any) => b.match_score - a.match_score)
         .slice(0, 10)
         .map((e: any, index: number) => ({
@@ -249,13 +267,16 @@ export class TasteProfileService {
           category:     e.eatOut.category,
           type_mood:    e.eatOut.type_mood,
         }))
-    } else {
+    }
+
+    if (!recommendations || recommendations.length === 0) {
       // Fallback: cari dari DB berdasarkan score similarity
       this.logger.log(`[generateForUser] no master match, fallback to DB score search for user ${userId}`)
    
       const eatOuts = await this.prisma.eatOut.findMany({
         where: {
           deleted_at: null,
+          restaurants: { some: { deleted_at: null } },
           ...(excludedUuids.size > 0 ? { eat_out_uuid: { notIn: [...excludedUuids] } } : {}),
         },
         select: {
@@ -303,6 +324,8 @@ export class TasteProfileService {
    
       this.logger.log(`[generateForUser] DB fallback found ${recommendations.length} recommendations`)
     }
+
+    recommendations = await this.filterRecommendationsWithRestaurants(recommendations)
    
     await this.prisma.tasteProfileRecommendation.upsert({
       where:  { user_id: userId },
@@ -396,6 +419,36 @@ export class TasteProfileService {
 
   // ==================== PRIVATE HELPERS ====================
 
+  private async filterRecommendationsWithRestaurants(recommendations: any[]): Promise<any[]> {
+    if (!Array.isArray(recommendations) || recommendations.length === 0) return []
+
+    const eatOutUuids = [...new Set(
+      recommendations
+        .map((rec: any) => rec?.eat_out_uuid)
+        .filter((uuid: any): uuid is string => typeof uuid === 'string' && uuid.length > 0)
+    )]
+
+    if (eatOutUuids.length === 0) return []
+
+    const validEatOuts = await this.prisma.eatOut.findMany({
+      where: {
+        deleted_at:   null,
+        eat_out_uuid: { in: eatOutUuids },
+        restaurants:  { some: { deleted_at: null } },
+      },
+      select: { eat_out_uuid: true },
+    })
+
+    const validUuidSet = new Set(validEatOuts.map((eatOut: any) => eatOut.eat_out_uuid))
+
+    return recommendations
+      .filter((rec: any) => rec?.eat_out_uuid && validUuidSet.has(rec.eat_out_uuid))
+      .map((rec: any, index: number) => ({
+        ...rec,
+        rank: index + 1,
+      }))
+  }
+
   // Enrich tanpa shuffle — untuk getRecommendations (urutan tetap)
   private async enrichOnly(
     recommendations: any[],
@@ -457,15 +510,6 @@ export class TasteProfileService {
             .sort((a: number, b: number) => a - b)[0] ?? null
           distance_km = nearest
         }
-
-
-
-
-
-
-
-
-
 
         return {
           ...rec,
