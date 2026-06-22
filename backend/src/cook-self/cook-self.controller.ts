@@ -29,7 +29,7 @@ export class CookSelfController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'List resep campuran (random 10, tanpa pagination)',
-    description: 'Menampilkan campuran user recipe dan master recipe secara random. Yang sudah di-like tidak ditampilkan.',
+    description: 'Menampilkan campuran user recipe dan master recipe secara random.',
   })
   getList(@Request() req: any) {
     return this.service.getList(req.user.id)

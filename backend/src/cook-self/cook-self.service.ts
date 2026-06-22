@@ -404,36 +404,15 @@ export class CookSelfService {
       where: { user_id: userId },
     })
 
-    // Ambil recipe_id yang sudah di-like
-    const likedMasterIds = await this.prisma.cookSelfLike.findMany({
-      where:   { user_id: userId, is_liked: true, master_recipe_id: { not: null } },
-      select:  { master_recipe_id: true },
-    })
-    const likedUserIds = await this.prisma.cookSelfLike.findMany({
-      where:   { user_id: userId, is_liked: true, user_recipe_id: { not: null } },
-      select:  { user_recipe_id: true },
-    })
-
-    const excludedMasterIds = likedMasterIds.map((l: any) => l.master_recipe_id)
-    const excludedUserIds   = likedUserIds.map((l: any) => l.user_recipe_id)
-
-    // Ambil semua master & user recipe yang belum di-like
+    // Ambil semua master & user recipe, termasuk yang sudah di-like user
     const [masterRecipes, userRecipes] = await Promise.all([
       this.prisma.masterCookSelfRecipe.findMany({
-        where: {
-          deleted_at: null,
-          ...(excludedMasterIds.length > 0 && { id: { notIn: excludedMasterIds } }),
-        },
+        where: { deleted_at: null },
       }),
       this.prisma.cookSelfRecipe.findMany({
-        where: {
-          user_id: userId,
-          ...(excludedUserIds.length > 0 && { id: { notIn: excludedUserIds } }),
-        },
+        where: { user_id: userId },
       }),
     ])
-
-
 
     // Format — sama seperti sebelumnya, exclude ingredients/steps/flavour dari recipe
     const formattedMaster = masterRecipes.map((m: any) => {
