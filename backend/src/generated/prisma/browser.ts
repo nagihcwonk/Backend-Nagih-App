@@ -132,3 +132,13 @@ export type Bookmark = Prisma.BookmarkModel
  * 
  */
 export type Feedback = Prisma.FeedbackModel
+/**
+ * Model SystemSetting
+ * 
+ */
+export type SystemSetting = Prisma.SystemSettingModel
+/**
+ * Model UserFeatureUsage
+ * 
+ */
+export type UserFeatureUsage = Prisma.UserFeatureUsageModel

@@ -33,6 +33,7 @@ import { MasterRecipeModule } from './master-recipe/master-recipe.module';
 import { ImageGenerationModule } from './image-generation/image-generation.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { OpenaiOnboardingModule } from './openai-onboarding/openai-onboarding.module';
+import { RestaurantGeneratorModule } from './restaurant-generator/restaurant-generator.module';
 
 @Module({
   imports: [
@@ -67,7 +68,8 @@ import { OpenaiOnboardingModule } from './openai-onboarding/openai-onboarding.mo
     MasterRecipeModule,
     ImageGenerationModule,
     FeedbackModule,
-    OpenaiOnboardingModule
+    OpenaiOnboardingModule,
+    RestaurantGeneratorModule
   ],
   controllers: [AppController],
   providers: [AppService],

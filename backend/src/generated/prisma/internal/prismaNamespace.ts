@@ -406,7 +406,9 @@ export const ModelName = {
   AiChatHistory: 'AiChatHistory',
   FoodDrink: 'FoodDrink',
   Bookmark: 'Bookmark',
-  Feedback: 'Feedback'
+  Feedback: 'Feedback',
+  SystemSetting: 'SystemSetting',
+  UserFeatureUsage: 'UserFeatureUsage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -422,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation" | "nearbyRestaurantCache" | "otpCode" | "masterTasteProfiles" | "masterTasteProfileEatOut" | "cookSelfRecipe" | "cookSelfLike" | "cookSelfHistory" | "masterCookSelfRecipe" | "userCookSelfProgress" | "aiChatHistory" | "foodDrink" | "bookmark" | "feedback"
+    modelProps: "user" | "session" | "onboarding" | "tastePalette" | "restaurant" | "eatOut" | "eatOutRestaurant" | "eatOutLike" | "eatOutHistory" | "tasteProfileRecommendation" | "nearbyRestaurantCache" | "otpCode" | "masterTasteProfiles" | "masterTasteProfileEatOut" | "cookSelfRecipe" | "cookSelfLike" | "cookSelfHistory" | "masterCookSelfRecipe" | "userCookSelfProgress" | "aiChatHistory" | "foodDrink" | "bookmark" | "feedback" | "systemSetting" | "userFeatureUsage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1944,6 +1946,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SystemSetting: {
+      payload: Prisma.$SystemSettingPayload<ExtArgs>
+      fields: Prisma.SystemSettingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SystemSettingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SystemSettingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload>
+        }
+        findFirst: {
+          args: Prisma.SystemSettingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SystemSettingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload>
+        }
+        findMany: {
+          args: Prisma.SystemSettingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload>[]
+        }
+        create: {
+          args: Prisma.SystemSettingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload>
+        }
+        createMany: {
+          args: Prisma.SystemSettingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SystemSettingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload>
+        }
+        update: {
+          args: Prisma.SystemSettingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload>
+        }
+        deleteMany: {
+          args: Prisma.SystemSettingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SystemSettingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SystemSettingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingPayload>
+        }
+        aggregate: {
+          args: Prisma.SystemSettingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSystemSetting>
+        }
+        groupBy: {
+          args: Prisma.SystemSettingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemSettingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SystemSettingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemSettingCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserFeatureUsage: {
+      payload: Prisma.$UserFeatureUsagePayload<ExtArgs>
+      fields: Prisma.UserFeatureUsageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserFeatureUsageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserFeatureUsageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload>
+        }
+        findFirst: {
+          args: Prisma.UserFeatureUsageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserFeatureUsageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload>
+        }
+        findMany: {
+          args: Prisma.UserFeatureUsageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload>[]
+        }
+        create: {
+          args: Prisma.UserFeatureUsageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload>
+        }
+        createMany: {
+          args: Prisma.UserFeatureUsageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.UserFeatureUsageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload>
+        }
+        update: {
+          args: Prisma.UserFeatureUsageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload>
+        }
+        deleteMany: {
+          args: Prisma.UserFeatureUsageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserFeatureUsageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.UserFeatureUsageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserFeatureUsagePayload>
+        }
+        aggregate: {
+          args: Prisma.UserFeatureUsageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserFeatureUsage>
+        }
+        groupBy: {
+          args: Prisma.UserFeatureUsageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserFeatureUsageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserFeatureUsageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserFeatureUsageCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2370,6 +2504,42 @@ export const FeedbackScalarFieldEnum = {
 export type FeedbackScalarFieldEnum = (typeof FeedbackScalarFieldEnum)[keyof typeof FeedbackScalarFieldEnum]
 
 
+export const SystemSettingScalarFieldEnum = {
+  id: 'id',
+  system_setting_uuid: 'system_setting_uuid',
+  key: 'key',
+  value: 'value',
+  type: 'type',
+  group: 'group',
+  description: 'description',
+  is_active: 'is_active',
+  created_by: 'created_by',
+  updated_by: 'updated_by',
+  deleted_by: 'deleted_by',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  deleted_at: 'deleted_at'
+} as const
+
+export type SystemSettingScalarFieldEnum = (typeof SystemSettingScalarFieldEnum)[keyof typeof SystemSettingScalarFieldEnum]
+
+
+export const UserFeatureUsageScalarFieldEnum = {
+  id: 'id',
+  user_feature_usage_uuid: 'user_feature_usage_uuid',
+  user_id: 'user_id',
+  feature_key: 'feature_key',
+  usage_count: 'usage_count',
+  limit_count: 'limit_count',
+  usage_date: 'usage_date',
+  last_used_at: 'last_used_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type UserFeatureUsageScalarFieldEnum = (typeof UserFeatureUsageScalarFieldEnum)[keyof typeof UserFeatureUsageScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2624,6 +2794,26 @@ export const FeedbackOrderByRelevanceFieldEnum = {
 export type FeedbackOrderByRelevanceFieldEnum = (typeof FeedbackOrderByRelevanceFieldEnum)[keyof typeof FeedbackOrderByRelevanceFieldEnum]
 
 
+export const SystemSettingOrderByRelevanceFieldEnum = {
+  system_setting_uuid: 'system_setting_uuid',
+  key: 'key',
+  value: 'value',
+  type: 'type',
+  group: 'group',
+  description: 'description'
+} as const
+
+export type SystemSettingOrderByRelevanceFieldEnum = (typeof SystemSettingOrderByRelevanceFieldEnum)[keyof typeof SystemSettingOrderByRelevanceFieldEnum]
+
+
+export const UserFeatureUsageOrderByRelevanceFieldEnum = {
+  user_feature_usage_uuid: 'user_feature_usage_uuid',
+  feature_key: 'feature_key'
+} as const
+
+export type UserFeatureUsageOrderByRelevanceFieldEnum = (typeof UserFeatureUsageOrderByRelevanceFieldEnum)[keyof typeof UserFeatureUsageOrderByRelevanceFieldEnum]
+
+
 
 /**
  * Field references
@@ -2803,6 +2993,8 @@ export type GlobalOmitConfig = {
   foodDrink?: Prisma.FoodDrinkOmit
   bookmark?: Prisma.BookmarkOmit
   feedback?: Prisma.FeedbackOmit
+  systemSetting?: Prisma.SystemSettingOmit
+  userFeatureUsage?: Prisma.UserFeatureUsageOmit
 }
 
 /* Types for Logging */

@@ -79,6 +79,13 @@ model User {
   bookmarks Bookmark[] @relation("UserBookmarks")
   feedbacks Feedback[] @relation("UserFeedbacks")
 
+  // tambahkan ini
+  systemSettingsCreated SystemSetting[] @relation("SystemSettingCreatedBy")
+  systemSettingsUpdated SystemSetting[] @relation("SystemSettingUpdatedBy")
+  systemSettingsDeleted SystemSetting[] @relation("SystemSettingDeletedBy")
+
+  featureUsages UserFeatureUsage[]
+
   @@map("users")
 }
 
@@ -552,4 +559,53 @@ model Feedback {
 
   @@index([user_id, created_at])
   @@map("feedbacks")
+}
+
+model SystemSetting {
+  id                  BigInt   @id @default(autoincrement())
+  system_setting_uuid String   @unique @default(uuid())
+
+  key                 String   @unique @db.VarChar(100)
+  value               String   @db.Text
+  type                String   @default("string") @db.VarChar(30)
+  group               String   @default("general") @db.VarChar(50)
+  description         String?  @db.Text
+  is_active           Boolean  @default(true)
+
+  created_by          BigInt?
+  updated_by          BigInt?
+  deleted_by          BigInt?
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+  deleted_at          DateTime?
+
+  createdBy User? @relation("SystemSettingCreatedBy", fields: [created_by], references: [id])
+  updatedBy User? @relation("SystemSettingUpdatedBy", fields: [updated_by], references: [id])
+  deletedBy User? @relation("SystemSettingDeletedBy", fields: [deleted_by], references: [id])
+
+  @@index([group])
+  @@map("system_settings")
+}
+
+model UserFeatureUsage {
+  id                      BigInt   @id @default(autoincrement())
+  user_feature_usage_uuid String   @unique @default(uuid())
+
+  user_id                 BigInt
+  feature_key             String   @db.VarChar(100)
+
+  usage_count             Int      @default(0)
+  limit_count             Int?
+  usage_date              DateTime @db.Date
+  last_used_at            DateTime?
+
+  created_at              DateTime @default(now())
+  updated_at              DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, feature_key])
+  @@index([feature_key])
+  @@index([usage_date])
+  @@map("user_feature_usages")
 }

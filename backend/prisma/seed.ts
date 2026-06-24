@@ -17,6 +17,7 @@ import { seedEatOutDescriptions } from './seeders/eat-out-description.seeder'
 import { patchEatOutCategoryAndRestaurant } from './seeders/patch-eat-out-restaurant.seeder'
 import { patchCookSelfImageUrl } from './seeders/cook-self-image-url.seeder'
 import { patchEatOutRating } from './seeders/patch-eat-out-rating.seeder'
+import { seedSystemSettings } from './seeders/system-setting.seeder'
 dotenv.config()
 
 const adapter = new PrismaMariaDb({
@@ -33,8 +34,8 @@ const prisma = new PrismaClient({ adapter })
 async function main() {
   console.log('🌱 Mulai seeding...\n')
 
-  console.log('👤 Seeding users...')
-  await seedUsers(prisma)
+  // console.log('👤 Seeding users...')
+  // await seedUsers(prisma)
 
   // console.log('🏪 Seeding restaurants...')
   // await seedRestaurants(prisma)
@@ -77,8 +78,11 @@ async function main() {
   // await patchCookSelfImageUrl(prisma);
 
 
-  console.log('patch eat out rating');
-  await patchEatOutRating(prisma);
+  // console.log('patch eat out rating');
+  // await patchEatOutRating(prisma);
+
+  console.log('⚙️ Seeding system settings...')
+  await seedSystemSettings(prisma)
   
   
 

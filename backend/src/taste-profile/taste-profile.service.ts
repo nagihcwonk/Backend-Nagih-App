@@ -573,80 +573,80 @@ export class TasteProfileService {
     })
   }
 
-  private async saveNearbyToDb(eatOutUuid: string, nearbyRestaurants: any[]) {
-    try {
-      const eatOut = await this.prisma.eatOut.findUnique({
-        where: { eat_out_uuid: eatOutUuid, deleted_at: null },
-      })
-      if (!eatOut) return
+  // private async saveNearbyToDb(eatOutUuid: string, nearbyRestaurants: any[]) {
+  //   try {
+  //     const eatOut = await this.prisma.eatOut.findUnique({
+  //       where: { eat_out_uuid: eatOutUuid, deleted_at: null },
+  //     })
+  //     if (!eatOut) return
 
-      for (const r of nearbyRestaurants) {
-        if (!r.place_id) continue
+  //     for (const r of nearbyRestaurants) {
+  //       if (!r.place_id) continue
 
-        let restaurantImageUrl: string | null = null
-        if (r.photo_url) {
-          try {
-            restaurantImageUrl = await this.googlePlaces.downloadPhoto(r.photo_url)
-          } catch {
-            this.logger.warn(`Failed to download restaurant photo: ${r.name}`)
-          }
-        }
+  //       let restaurantImageUrl: string | null = null
+  //       if (r.photo_url) {
+  //         try {
+  //           restaurantImageUrl = await this.googlePlaces.downloadPhoto(r.photo_url)
+  //         } catch {
+  //           this.logger.warn(`Failed to download restaurant photo: ${r.name}`)
+  //         }
+  //       }
 
-        const restaurant = await this.prisma.restaurant.upsert({
-          where:  { google_place_id: r.place_id },
-          create: {
-            name:            r.name,
-            address:         r.address         ?? '',
-            open_hours:      r.is_open_now ? 'Buka' : 'Tutup',
-            lat:             r.lat             ?? 0,
-            long:            r.long            ?? 0,
-            google_maps_url: r.google_maps_url ?? null,
-            google_place_id: r.place_id,
-            rating:          r.rating          ?? 0,
-            image_url:       restaurantImageUrl,
-          },
-          update: {
-            open_hours:      r.is_open_now ? 'Buka' : 'Tutup',
-            rating:          r.rating ?? 0,
-            google_maps_url: r.google_maps_url,
-            ...(restaurantImageUrl ? { image_url: restaurantImageUrl } : {}),
-          },
-        })
+  //       const restaurant = await this.prisma.restaurant.upsert({
+  //         where:  { google_place_id: r.place_id },
+  //         create: {
+  //           name:            r.name,
+  //           address:         r.address         ?? '',
+  //           open_hours:      r.is_open_now ? 'Buka' : 'Tutup',
+  //           lat:             r.lat             ?? 0,
+  //           long:            r.long            ?? 0,
+  //           google_maps_url: r.google_maps_url ?? null,
+  //           google_place_id: r.place_id,
+  //           rating:          r.rating          ?? 0,
+  //           image_url:       restaurantImageUrl,
+  //         },
+  //         update: {
+  //           open_hours:      r.is_open_now ? 'Buka' : 'Tutup',
+  //           rating:          r.rating ?? 0,
+  //           google_maps_url: r.google_maps_url,
+  //           ...(restaurantImageUrl ? { image_url: restaurantImageUrl } : {}),
+  //         },
+  //       })
 
-        const updateData: any = {}
-        if (!eatOut.image_url) {
-          const savedPath = await this.googlePlaces.searchAndDownloadPhoto(eatOut.title)
-          if (savedPath) updateData.image_url = savedPath
-        }
-        if (r.price_level !== null && r.price_level !== undefined && eatOut.price === 0) {
-          const priceMap: Record<number, number> = { 0: 0, 1: 25000, 2: 75000, 3: 200000, 4: 500000 }
-          updateData.price = priceMap[r.price_level] ?? 0
-        }
-        if (r.rating && r.rating > 0 && eatOut.rating === 0) {
-          updateData.rating = r.rating
-        }
-        if (Object.keys(updateData).length > 0) {
-          await this.prisma.eatOut.update({
-            where: { id: eatOut.id },
-            data:  updateData,
-          })
-        }
+  //       const updateData: any = {}
+  //       if (!eatOut.image_url) {
+  //         const savedPath = await this.googlePlaces.searchAndDownloadPhoto(eatOut.title)
+  //         if (savedPath) updateData.image_url = savedPath
+  //       }
+  //       if (r.price_level !== null && r.price_level !== undefined && eatOut.price === 0) {
+  //         const priceMap: Record<number, number> = { 0: 0, 1: 25000, 2: 75000, 3: 200000, 4: 500000 }
+  //         updateData.price = priceMap[r.price_level] ?? 0
+  //       }
+  //       if (r.rating && r.rating > 0 && eatOut.rating === 0) {
+  //         updateData.rating = r.rating
+  //       }
+  //       if (Object.keys(updateData).length > 0) {
+  //         await this.prisma.eatOut.update({
+  //           where: { id: eatOut.id },
+  //           data:  updateData,
+  //         })
+  //       }
 
-        await this.prisma.eatOutRestaurant.upsert({
-          where: {
-            eat_out_id_restaurant_id: {
-              eat_out_id:    eatOut.id,
-              restaurant_id: restaurant.id,
-            },
-          },
-          create: { eat_out_id: eatOut.id, restaurant_id: restaurant.id },
-          update: {},
-        })
-      }
-    } catch (error) {
-      this.logger.error(`Failed to save nearby for ${eatOutUuid}:`, error)
-    }
-  }
+  //       await this.prisma.eatOutRestaurant.upsert({
+  //         where: {
+  //           eat_out_id_restaurant_id: {
+  //             eat_out_id:    eatOut.id,
+  //             restaurant_id: restaurant.id,
+  //           },
+  //         },
+  //         create: { eat_out_id: eatOut.id, restaurant_id: restaurant.id },
+  //         update: {},
+  //       })
+  //     }
+  //   } catch (error) {
+  //     this.logger.error(`Failed to save nearby for ${eatOutUuid}:`, error)
+  //   }
+  // }
 
   private calculateDistance(lat1: number, long1: number, lat2: number, long2: number): number {
     const R    = 6371
