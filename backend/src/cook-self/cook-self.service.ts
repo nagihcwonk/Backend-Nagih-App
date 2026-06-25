@@ -22,6 +22,46 @@ export class CookSelfService {
       : this.generateUserRecipe(userId, dto.message!.trim(), sessionId)
   }
 
+  private ensureRecipeRequestSucceeded(payload: any) {
+    const candidate = Array.isArray(payload) ? payload[0] : payload
+    const statusCode = Number(
+      candidate?.statusCode
+      ?? candidate?.status
+      ?? candidate?.code
+      ?? candidate?.error?.statusCode
+      ?? candidate?.error?.status
+      ?? candidate?.error?.code,
+    )
+
+    if (statusCode === 404) {
+      throw new NotFoundException(this.extractRecipeErrorMessage(candidate))
+    }
+  }
+
+  private extractRecipeErrorMessage(payload: any) {
+    const rawMessage =
+      payload?.message
+      ?? payload?.error?.message
+      ?? payload?.data?.message
+      ?? payload?.error
+
+    if (Array.isArray(rawMessage)) {
+      return rawMessage[0] ?? 'Resep tidak ditemukan'
+    }
+
+    return typeof rawMessage === 'string' && rawMessage.trim()
+      ? rawMessage.trim()
+      : 'Resep tidak ditemukan'
+  }
+
+  private handleRecipeRequestError(error: any): never {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      throw new NotFoundException(this.extractRecipeErrorMessage(error.response.data))
+    }
+
+    throw new ServiceUnavailableException('Layanan resep sedang tidak tersedia, coba lagi nanti')
+  }
+
   // ==================== GENERATE MASTER (FIRST TIME / SYSTEM) ====================
 
   private async generateMasterRecipes(userId: number, sessionId: string) {
@@ -56,10 +96,15 @@ export class CookSelfService {
 
         responses.forEach(r => {
           const data = r.data
+          this.ensureRecipeRequestSucceeded(data)
           const recs = Array.isArray(data) ? data : [data]
           batchRecipes.push(...recs)
         })
       } catch (error) {
+        if (error instanceof NotFoundException) {
+          throw error
+        }
+
         this.logger.warn(`n8n attempt ${attempt} failed, retrying... Error: ${error}`)
         continue
       }
@@ -133,10 +178,15 @@ export class CookSelfService {
         { timeout: 60000 },
       )
       const data = response.data
+      this.ensureRecipeRequestSucceeded(data)
       recipes    = Array.isArray(data) ? data : [data]
     } catch (error) {
       this.logger.error(`n8n request failed:`, error)
-      throw new ServiceUnavailableException('Layanan resep sedang tidak tersedia, coba lagi nanti')
+      if (error instanceof NotFoundException) {
+        throw error
+      }
+
+      this.handleRecipeRequestError(error)
     }
 
     const tastePalette = await this.prisma.tastePalette.findUnique({

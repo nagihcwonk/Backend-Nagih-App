@@ -17,6 +17,7 @@ export class CookSelfController {
     summary: 'Request resep masak sendiri',
     description: 'message kosong = 5 resep general (master). message diisi = search per user.',
   })
+  @ApiResponse({ status: 404, description: 'Resep tidak ditemukan' })
   requestRecipe(
     @CurrentUser('id') userId: number,
     @Body() dto: RequestRecipeDto,
