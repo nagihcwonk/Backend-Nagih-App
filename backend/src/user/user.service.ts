@@ -16,6 +16,14 @@ const excludeFields = {
 export class UserService {
   constructor(private prisma: PrismaService) {}
 
+  private async clearAuditFields(delegate: any, userId: bigint) {
+    await Promise.all([
+      delegate.updateMany({ where: { created_by: userId }, data: { created_by: null } }),
+      delegate.updateMany({ where: { updated_by: userId }, data: { updated_by: null } }),
+      delegate.updateMany({ where: { deleted_by: userId }, data: { deleted_by: null } }),
+    ])
+  }
+
   async findAll(query: QueryUserDto) {
     const { page = 1, limit = 10, search, status } = query
     const skip = (page - 1) * limit
@@ -104,12 +112,46 @@ export class UserService {
     return this.update(user.user_uuid, dto)
   }
 
-  async remove(uuid: string) {
-    await this.findOne(uuid)
+  async removeByUserId(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where:  { id: userId },
+      select: { id: true },
+    })
+    if (!user) throw new NotFoundException('User tidak ditemukan')
 
-    await this.prisma.user.update({
-      where: { user_uuid: uuid },
-      data:  { deleted_at: new Date() },
+    const userRecipes = await this.prisma.cookSelfRecipe.findMany({
+      where:  { user_id: user.id },
+      select: { id: true },
+    })
+
+    await this.prisma.$transaction(async tx => {
+      const userRecipeIds = userRecipes.map(recipe => recipe.id)
+
+      if (userRecipeIds.length > 0) {
+        await tx.bookmark.deleteMany({
+          where: {
+            type:          'recipe',
+            recipe_source: 'user',
+            reference_id:  { in: userRecipeIds },
+          },
+        })
+      }
+
+      await Promise.all([
+        this.clearAuditFields(tx.user, user.id),
+        this.clearAuditFields(tx.session, user.id),
+        this.clearAuditFields(tx.onboarding, user.id),
+        this.clearAuditFields(tx.tastePalette, user.id),
+        this.clearAuditFields(tx.restaurant, user.id),
+        this.clearAuditFields(tx.eatOut, user.id),
+        this.clearAuditFields(tx.eatOutRestaurant, user.id),
+        this.clearAuditFields(tx.masterTasteProfiles, user.id),
+        this.clearAuditFields(tx.systemSetting, user.id),
+      ])
+
+      await tx.user.delete({
+        where: { id: user.id },
+      })
     })
 
     return { message: 'User berhasil dihapus', data: null }

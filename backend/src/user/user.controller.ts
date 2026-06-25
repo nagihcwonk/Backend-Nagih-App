@@ -78,10 +78,9 @@ export class UserController {
     return this.userService.updateStatus(uuid, dto)
   }
 
-  @Delete(':uuid')
-  @ApiOperation({ summary: 'Soft delete user (admin)' })
-  @ApiParam({ name: 'uuid', description: 'UUID user' })
-  remove(@Param('uuid') uuid: string) {
-    return this.userService.remove(uuid)
+  @Delete('me')
+  @ApiOperation({ summary: 'Hard delete akun user yang sedang login beserta data terkait' })
+  remove(@CurrentUser('id') userId: number) {
+    return this.userService.removeByUserId(userId)
   }
 }
