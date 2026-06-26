@@ -1096,12 +1096,12 @@ export class AiChatService {
     if (lower.includes('sesuai selera') || lower.includes('seleraku') || lower.includes('profil rasa')) return 'taste_recommendation'
 
     if (
-      lower.startsWith('carikan restoran') ||
-      lower.includes('restoran ') ||
-      lower.includes('restaurant ') ||
+      /\b(restoran|restaurant|resto|warung)\b/.test(lower) ||
       lower.includes('tempat makan') ||
-      lower.includes('warung ') ||
-      lower.includes('cari tempat')
+      lower.includes('cari tempat') ||
+      lower.includes('tempat yang jual') ||
+      lower.includes('tempat yang ada') ||
+      lower.includes('tempat buat')
     ) return 'find_place'
 
     if (
@@ -1143,14 +1143,22 @@ export class AiChatService {
       'sarankan', 'saran', 'rekomendasikan', 'rekomendasi', 'carikan', 'cari',
       'buatkan', 'buat', 'mau', 'pengen', 'lagi', 'aku', 'saya',
       'yang', 'enak', 'dong', 'donk', 'ya', 'yuk', 'deh', 'nih',
-      'tempat', 'restoran', 'warung', 'resep', 'masak', 'sendiri',
-      'sesuai', 'selera', 'profil', 'untukku',
+      'tempat', 'tempatnya', 'restoran', 'restaurant', 'resto', 'warung',
+      'makan', 'makanan', 'jual', 'ada', 'buat', 'cocok',
+      'resep', 'masak', 'sendiri', 'sesuai', 'selera', 'profil', 'untukku',
+      'terdekat', 'dekat', 'dimana', 'mana',
     ]
 
-    const words   = message.toLowerCase().split(' ')
+    const normalizedMessage = message
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+
+    const words   = normalizedMessage.split(' ')
     const keyword = words.filter(w => !stopWords.includes(w) && w.length > 1).join(' ')
 
-    return keyword.trim() || message
+    return keyword.trim() || normalizedMessage || message
   }
 
   private async saveChat(
