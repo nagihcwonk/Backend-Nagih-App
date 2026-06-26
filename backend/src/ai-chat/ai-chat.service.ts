@@ -232,24 +232,34 @@ export class AiChatService {
   ) {
     const keyword = this.extractKeyword(message)
    
-    const dbRestaurants = await this.prisma.restaurant.findMany({
+    const dbRestaurants = await this.prisma.eatOutRestaurant.findMany({
       where: {
         deleted_at: null,
-        OR: [
-          { name:    { contains: keyword } },
-          { address: { contains: keyword } },
-          ...keyword.split(' ').filter(w => w.length > 2).map(word => ({
-            name: { contains: word }
-          })),
-        ],
+        eatOut:      { deleted_at: null },
+        restaurant: {
+          deleted_at: null,
+          OR: [
+            { name:    { contains: keyword } },
+            { address: { contains: keyword } },
+            ...keyword.split(' ').filter(w => w.length > 2).map(word => ({
+              name: { contains: word }
+            })),
+          ],
+        },
+      },
+      include: {
+        eatOut:     true,
+        restaurant: true,
       },
       take: 1,
     })
    
     if (dbRestaurants.length > 0) {
-      const r           = dbRestaurants[0]
-      const distance_km = (lat && long && r.lat && r.long)
-        ? this.calculateDistance(lat, long, r.lat, r.long)
+      const rel         = dbRestaurants[0]
+      const eatOut      = rel.eatOut
+      const restaurant  = rel.restaurant
+      const distance_km = (lat && long && restaurant?.lat && restaurant?.long)
+        ? this.calculateDistance(lat, long, restaurant.lat, restaurant.long)
         : null
    
       return {
@@ -258,21 +268,24 @@ export class AiChatService {
         message:      `Siap! ini dia restoran **${keyword}** yang aku temukan:`,
         type:         'place_list',
         data:         {
-          ...r,
-          place_uuid:      r.restaurant_uuid,
-          type:            'restaurant',
-          title:           r.name ?? keyword,
-          category:        'restaurant',
-          description:     r.address ?? null,
+          eat_out_uuid:    eatOut.eat_out_uuid,
+          place_uuid:      eatOut.eat_out_uuid,
+          type:            'eat_out',
+          title:           eatOut.title,
+          category:        eatOut.category,
+          description:     eatOut.title_friendly ?? restaurant?.address ?? null,
           meta:            {
-            address:         r.address ?? null,
-            open_hours:      r.open_hours ?? null,
-            google_maps_url: r.google_maps_url ?? null,
-            rating:          r.rating ?? null,
+            eat_out_uuid:    eatOut.eat_out_uuid,
+            restaurant_uuid: restaurant?.restaurant_uuid ?? null,
+            address:         restaurant?.address ?? null,
+            open_hours:      restaurant?.open_hours ?? null,
+            google_maps_url: restaurant?.google_maps_url ?? null,
+            rating:          restaurant?.rating ?? null,
             distance_km,
           },
-          image_type:      r.image_url ? 'system' : null,
-          distance_km,
+          image_type:      eatOut.image_url ? 'system' : (restaurant?.image_url ? 'system' : null),
+          image_url:       eatOut.image_url ?? restaurant?.image_url ?? null,
+          restaurant:      restaurant ? { ...restaurant, distance_km } : null,
         },
         metadata:     { keyword, source: 'database' },
       }
@@ -728,22 +741,47 @@ export class AiChatService {
           }
         }
 
-        const places = restaurants.map((restaurant: any) => ({
-          place_id:        restaurant.place_id,
-          title:           restaurant.name ?? keyword,
-          category:        'restaurant',
-          description:     restaurant.address ?? null,
-          image_url:       restaurant.photo_url ?? null,
-          image_type:      restaurant.photo_url ? 'system' : null,
-          meta:            {
-            address:         restaurant.address ?? null,
-            google_maps_url: restaurant.google_maps_url ?? null,
-            rating:          restaurant.rating ?? null,
-            distance_km:     restaurant.distance_km ?? null,
-            is_open_now:     restaurant.is_open_now ?? null,
-            total_ratings:   restaurant.total_ratings ?? null,
-            price_level:     restaurant.price_level ?? null,
-          },
+        const places = await Promise.all(restaurants.map(async (restaurant: any) => {
+          const linkedRestaurant = await this.prisma.restaurant.findFirst({
+            where: {
+              deleted_at: null,
+              OR: [
+                { google_place_id: restaurant.place_id },
+                { name: { contains: restaurant.name } },
+              ],
+            },
+            include: {
+              eatOuts: {
+                where:   { deleted_at: null },
+                include: { eatOut: true },
+                take:    1,
+              },
+            },
+          })
+
+          const linkedEatOut = linkedRestaurant?.eatOuts?.[0]?.eatOut ?? null
+
+          return {
+            eat_out_uuid:    linkedEatOut?.eat_out_uuid ?? null,
+            place_id:        restaurant.place_id,
+            place_uuid:      linkedEatOut?.eat_out_uuid ?? restaurant.place_id,
+            title:           linkedEatOut?.title ?? restaurant.name ?? keyword,
+            category:        linkedEatOut?.category ?? 'restaurant',
+            description:     linkedEatOut?.title_friendly ?? restaurant.address ?? null,
+            image_url:       linkedEatOut?.image_url ?? restaurant.photo_url ?? null,
+            image_type:      (linkedEatOut?.image_url ?? restaurant.photo_url) ? 'system' : null,
+            meta:            {
+              eat_out_uuid:    linkedEatOut?.eat_out_uuid ?? null,
+              restaurant_uuid: linkedRestaurant?.restaurant_uuid ?? null,
+              address:         restaurant.address ?? null,
+              google_maps_url: restaurant.google_maps_url ?? null,
+              rating:          restaurant.rating ?? null,
+              distance_km:     restaurant.distance_km ?? null,
+              is_open_now:     restaurant.is_open_now ?? null,
+              total_ratings:   restaurant.total_ratings ?? null,
+              price_level:     restaurant.price_level ?? null,
+            },
+          }
         }))
 
         return {
