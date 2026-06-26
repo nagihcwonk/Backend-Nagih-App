@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Get, Req } from '@nestjs/common'
+import { Controller, Post, Body, Get, Req } from '@nestjs/common'
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody, ApiExcludeEndpoint } from '@nestjs/swagger'
 import { IsEmail, IsString, Length } from 'class-validator'
 import { ApiProperty } from '@nestjs/swagger'
@@ -6,7 +6,6 @@ import { AuthService } from './auth.service'
 import { RegisterDto } from './dto/register.dto'
 import { LoginDto } from './dto/login.dto'
 import { SocialLoginDto } from './dto/social-login.dto'
-import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard'
 
 export class VerifyOtpDto {
   @ApiProperty({ example: 'user@example.com' })
@@ -71,10 +70,9 @@ export class AuthController {
 
   @Post('logout')
   @ApiBearerAuth('JWT-auth')
-  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Logout' })
   logout(@Req() req: any) {
-    return this.authService.logout(req.user.id)
+    return this.authService.logout(req.headers?.authorization)
   }
 
   @Get('me')

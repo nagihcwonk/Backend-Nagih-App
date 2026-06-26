@@ -239,11 +239,31 @@ export class AuthService {
     return { message: 'Token diperbarui', data: tokens }
   }
 
-  async logout(userId: number) {
-    await this.prisma.user.update({
-      where: { id: userId },
-      data:  { refreshToken: null },
-    })
+  async logout(authHeader?: string) {
+    const accessToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : null
+
+    if (!accessToken) {
+      return { message: 'Logout berhasil', data: null }
+    }
+
+    try {
+      const payload = await this.jwtService.verifyAsync<{ sub: number }>(accessToken, {
+        secret: process.env.JWT_ACCESS_SECRET,
+      })
+
+      if (payload?.sub) {
+        await this.prisma.user.updateMany({
+          where: { id: payload.sub },
+          data:  { refreshToken: null },
+        })
+      }
+    } catch {
+      // Logout dibuat idempotent agar aplikasi tetap bisa menghapus sesi lokal
+      // meski access token sudah invalid atau user sudah terhapus dari database.
+    }
+
     return { message: 'Logout berhasil', data: null }
   }
 
