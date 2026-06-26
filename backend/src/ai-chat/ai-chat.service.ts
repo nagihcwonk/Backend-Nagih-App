@@ -334,11 +334,16 @@ export class AiChatService {
     }
    
     return {
-      intent:       'find_place',
-      action_label: `Mencarikan restoran ${keyword}`,
-      message:      `Maaf, aku belum nemuin tempat **${keyword}** di NAGIH. Coba kata kunci yang lebih spesifik ya!`,
-      type:         'not_found',
-      metadata:     { keyword },
+      intent:         'find_place',
+      action_label:   `Mencarikan restoran ${keyword}`,
+      message:        `Tempat atau restoran **${keyword}** belum ada di koleksi NAGIH. Mau aku carikan restoran terdekat untuk **${keyword}** sekarang?`,
+      type:           'confirm_generate',
+      pending_action: {
+        type:    'generate_place',
+        keyword,
+        message,
+      },
+      metadata: { keyword, source: 'not_found' },
     }
   }
 
@@ -700,6 +705,61 @@ export class AiChatService {
           intent:       'cook_self',
           action_label: 'Membuatkan resep masakan',
           message:      'Maaf, gagal generate resep. Coba lagi nanti ya!',
+          type:         'error',
+        }
+      }
+    }
+
+    if (pendingAction.type === 'generate_place') {
+      const keyword  = pendingAction.keyword
+      const userLat  = lat  ?? -6.2088
+      const userLong = long ?? 106.8456
+
+      try {
+        const restaurants = await this.googlePlaces.findNearbyRestaurants(keyword, userLat, userLong)
+
+        if (!restaurants.length) {
+          return {
+            intent:       'find_place',
+            action_label: `Mencarikan restoran ${keyword}`,
+            message:      `Maaf, aku tetap belum nemuin restoran **${keyword}** di sekitar lokasimu saat ini.`,
+            type:         'not_found',
+            metadata:     { keyword, source: 'google_places_not_found' },
+          }
+        }
+
+        const places = restaurants.map((restaurant: any) => ({
+          place_id:        restaurant.place_id,
+          title:           restaurant.name ?? keyword,
+          category:        'restaurant',
+          description:     restaurant.address ?? null,
+          image_url:       restaurant.photo_url ?? null,
+          image_type:      restaurant.photo_url ? 'system' : null,
+          meta:            {
+            address:         restaurant.address ?? null,
+            google_maps_url: restaurant.google_maps_url ?? null,
+            rating:          restaurant.rating ?? null,
+            distance_km:     restaurant.distance_km ?? null,
+            is_open_now:     restaurant.is_open_now ?? null,
+            total_ratings:   restaurant.total_ratings ?? null,
+            price_level:     restaurant.price_level ?? null,
+          },
+        }))
+
+        return {
+          intent:       'find_place',
+          action_label: `Mencarikan restoran ${keyword}`,
+          message:      `Oke! Aku sudah carikan beberapa restoran **${keyword}** di sekitar lokasimu. Pilih yang paling cocok ya!`,
+          type:         'place_list',
+          data:         places,
+          metadata:     { keyword, source: 'google_places' },
+        }
+      } catch (error) {
+        this.logger.error(`Generate place failed:`, error)
+        return {
+          intent:       'find_place',
+          action_label: `Mencarikan restoran ${keyword}`,
+          message:      'Maaf, gagal mencarikan restoran saat ini. Coba lagi nanti ya!',
           type:         'error',
         }
       }
